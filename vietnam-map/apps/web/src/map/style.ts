@@ -7,8 +7,9 @@ import type { StyleSpecification, ExpressionSpecification } from 'maplibre-gl';
 
 const TILES = import.meta.env.VITE_TILES_URL ?? 'http://localhost:8080/tiles/vietnam.pmtiles';
 const BOUNDARIES = import.meta.env.VITE_BOUNDARIES_URL ?? 'http://localhost:8080/boundaries/sovereignty-labels.geojson';
-// TODO trước khi ra mắt: tự host glyph trên CDN của Vietnam Map.
-const GLYPHS = 'https://protomaps.github.io/basemaps-assets/fonts/{fontstack}/{range}.pbf';
+// Glyph tự host (scripts/fetch-glyphs.sh, Noto Sans — SIL OFL). Không dùng CDN bên ngoài: glyph lỗi làm MapLibre
+// bỏ cả tile GeoJSON chứa nhãn, khiến điểm OCOP/KCN/CCN biến mất. Có thể trỏ CDN riêng bằng VITE_GLYPHS_URL.
+const GLYPHS = import.meta.env.VITE_GLYPHS_URL ?? new URL('fonts/{fontstack}/{range}.pbf', new URL(import.meta.env.BASE_URL, window.location.href)).href.replace(/%7B/g, '{').replace(/%7D/g, '}');
 
 export type MapLang = 'vi' | 'en' | 'zh' | 'ja' | 'ko';
 

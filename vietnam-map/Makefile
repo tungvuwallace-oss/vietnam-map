@@ -82,4 +82,5 @@ sync-worker:
 
 # Mỗi thị trường một bản build (một tên miền / CDN riêng). Không đặt VITE_EDITION thì người dùng tự chọn trong giao diện.
 build-editions:
+	bash scripts/fetch-glyphs.sh
 	for e in vn-us cn jp kr; do VITE_EDITION=$$e npm exec -w @vnmap/web -- vite build --outDir dist-$$e || exit 1; done

@@ -11,6 +11,7 @@ import { EDITIONS, isEdition, isLang, type Edition, type EditionId, type Lang } 
 type Dict = Record<string, string>;
 
 const vi: Dict = {
+  'ptype.city': 'Thành phố {name}', 'ptype.province': 'Tỉnh {name}',
   'route.from': 'Chọn điểm xuất phát…', 'route.searching': 'Đang tìm đường…', 'route.alternates': '{n} tuyến khác (màu nhạt)', 'report.title': 'Góp ý cho bản đồ', 'report.done': 'Cảm ơn bạn! Góp ý sẽ được biên tập viên duyệt trước khi hiển thị.', 'report.kind': 'Loại góp ý', 'report.k.report_issue': 'Báo lỗi bản đồ (đường, chỉ dẫn sai…)', 'report.k.new_place': 'Thêm địa điểm còn thiếu', 'report.k.edit_place': 'Sửa thông tin địa điểm', 'report.k.close_place': 'Địa điểm đã đóng cửa', 'report.name': 'Tên', 'report.category': 'Loại', 'report.c.amenity': 'Quán ăn, tiện ích', 'report.c.shop': 'Cửa hàng', 'report.c.tourism': 'Du lịch, lưu trú', 'report.c.historic': 'Di tích', 'report.c.craft': 'Làng nghề, thủ công', 'report.c.office': 'Doanh nghiệp, văn phòng', 'report.describe': 'Mô tả lỗi', 'report.note': 'Ghi chú (không bắt buộc)', 'report.cancel': 'Huỷ', 'report.submit': 'Gửi góp ý',
   'brand': 'Vietnam Map',
   'nav.map': 'Bản đồ', 'nav.invest': 'Nhà đầu tư', 'nav.coverage': 'Độ phủ dữ liệu',
@@ -69,6 +70,7 @@ const vi: Dict = {
 };
 
 const en: Dict = {
+  'ptype.city': '{name} City', 'ptype.province': '{name} Province',
   'route.from': 'Choose a starting point…', 'route.searching': 'Finding a route…', 'route.alternates': '{n} alternative route(s) (light colour)', 'report.title': 'Feedback on the map', 'report.done': 'Thank you! Editors will review your feedback before it appears.', 'report.kind': 'Type of feedback', 'report.k.report_issue': 'Report a map error (road, wrong directions…)', 'report.k.new_place': 'Add a missing place', 'report.k.edit_place': 'Edit place details', 'report.k.close_place': 'Place has closed', 'report.name': 'Name', 'report.category': 'Category', 'report.c.amenity': 'Food & amenities', 'report.c.shop': 'Shop', 'report.c.tourism': 'Tourism & lodging', 'report.c.historic': 'Historic site', 'report.c.craft': 'Craft village / handicraft', 'report.c.office': 'Business / office', 'report.describe': 'Describe the problem', 'report.note': 'Note (optional)', 'report.cancel': 'Cancel', 'report.submit': 'Send feedback',
   'unit.sản phẩm': 'products', 'unit.chủ thể': 'producers',
   'ind.OCOP-01': '3-star OCOP products', 'ind.OCOP-02': '4-star OCOP products', 'ind.OCOP-03': '5-star OCOP products', 'ind.OCOP-04': 'Valid OCOP products (total)', 'ind.OCOP-06': 'OCOP producers (total)', 'ind.OCOP-07': 'OCOP producers: enterprises', 'ind.OCOP-08': 'OCOP producers: cooperatives', 'ind.OCOP-09': 'OCOP producers: production units & household businesses', 'ind.OCOP-10': 'OCOP producers: cooperative groups',
@@ -129,6 +131,7 @@ const en: Dict = {
 };
 
 const zh: Dict = {
+  'ptype.city': '{name}市', 'ptype.province': '{name}省',
   'route.from': '选择出发地…', 'route.searching': '正在规划路线…', 'route.alternates': '另有 {n} 条路线（浅色）', 'report.title': '地图反馈', 'report.done': '谢谢！编辑审核后才会显示。', 'report.kind': '反馈类型', 'report.k.report_issue': '报告地图错误（道路、路线有误…）', 'report.k.new_place': '添加缺少的地点', 'report.k.edit_place': '修改地点信息', 'report.k.close_place': '地点已关闭', 'report.name': '名称', 'report.category': '类别', 'report.c.amenity': '餐饮与便民设施', 'report.c.shop': '商店', 'report.c.tourism': '旅游与住宿', 'report.c.historic': '历史遗迹', 'report.c.craft': '手工艺村', 'report.c.office': '企业 / 办公', 'report.describe': '问题描述', 'report.note': '备注（选填）', 'report.cancel': '取消', 'report.submit': '提交反馈',
   'unit.sản phẩm': '个产品', 'unit.chủ thể': '个主体',
   'ind.OCOP-01': '三星 OCOP 产品', 'ind.OCOP-02': '四星 OCOP 产品', 'ind.OCOP-03': '五星 OCOP 产品', 'ind.OCOP-04': '有效 OCOP 产品（合计）', 'ind.OCOP-06': 'OCOP 生产主体（合计）', 'ind.OCOP-07': 'OCOP 生产主体：企业', 'ind.OCOP-08': 'OCOP 生产主体：合作社', 'ind.OCOP-09': 'OCOP 生产主体：生产单位和个体工商户', 'ind.OCOP-10': 'OCOP 生产主体：合作组',
@@ -189,6 +192,7 @@ const zh: Dict = {
 };
 
 const ja: Dict = {
+  'ptype.city': '{name}市', 'ptype.province': '{name}省',
   'route.from': '出発地を選択…', 'route.searching': '経路を検索中…', 'route.alternates': 'ほかに {n} 経路（薄い色）', 'report.title': '地図へのフィードバック', 'report.done': 'ありがとうございます。編集者が確認した後に反映されます。', 'report.kind': '種類', 'report.k.report_issue': '地図の誤りを報告（道路・案内の誤りなど）', 'report.k.new_place': '不足している場所を追加', 'report.k.edit_place': '場所の情報を修正', 'report.k.close_place': '閉店・閉鎖した場所', 'report.name': '名称', 'report.category': 'カテゴリー', 'report.c.amenity': '飲食・生活施設', 'report.c.shop': '店舗', 'report.c.tourism': '観光・宿泊', 'report.c.historic': '史跡', 'report.c.craft': '伝統工芸村', 'report.c.office': '企業・オフィス', 'report.describe': '問題の内容', 'report.note': 'メモ（任意）', 'report.cancel': 'キャンセル', 'report.submit': '送信',
   'unit.sản phẩm': '製品', 'unit.chủ thể': '主体',
   'ind.OCOP-01': '3つ星 OCOP 製品', 'ind.OCOP-02': '4つ星 OCOP 製品', 'ind.OCOP-03': '5つ星 OCOP 製品', 'ind.OCOP-04': '有効な OCOP 製品（合計）', 'ind.OCOP-06': 'OCOP 生産主体（合計）', 'ind.OCOP-07': 'OCOP 生産主体：企業', 'ind.OCOP-08': 'OCOP 生産主体：協同組合', 'ind.OCOP-09': 'OCOP 生産主体：生産事業所・個人事業', 'ind.OCOP-10': 'OCOP 生産主体：協同グループ',
@@ -249,6 +253,7 @@ const ja: Dict = {
 };
 
 const ko: Dict = {
+  'ptype.city': '{name} 시', 'ptype.province': '{name} 성',
   'route.from': '출발지 선택…', 'route.searching': '경로 찾는 중…', 'route.alternates': '다른 경로 {n}개(연한 색)', 'report.title': '지도 피드백', 'report.done': '감사합니다! 편집자가 검토한 후 반영됩니다.', 'report.kind': '피드백 유형', 'report.k.report_issue': '지도 오류 신고(도로, 잘못된 안내 등)', 'report.k.new_place': '누락된 장소 추가', 'report.k.edit_place': '장소 정보 수정', 'report.k.close_place': '폐업한 장소', 'report.name': '이름', 'report.category': '분류', 'report.c.amenity': '음식점·편의시설', 'report.c.shop': '상점', 'report.c.tourism': '관광·숙박', 'report.c.historic': '유적지', 'report.c.craft': '공예 마을', 'report.c.office': '기업·사무실', 'report.describe': '문제 설명', 'report.note': '메모(선택)', 'report.cancel': '취소', 'report.submit': '피드백 보내기',
   'unit.sản phẩm': '개 제품', 'unit.chủ thể': '개 주체',
   'ind.OCOP-01': '3성 OCOP 제품', 'ind.OCOP-02': '4성 OCOP 제품', 'ind.OCOP-03': '5성 OCOP 제품', 'ind.OCOP-04': '유효 OCOP 제품(합계)', 'ind.OCOP-06': 'OCOP 생산 주체(합계)', 'ind.OCOP-07': 'OCOP 생산 주체: 기업', 'ind.OCOP-08': 'OCOP 생산 주체: 협동조합', 'ind.OCOP-09': 'OCOP 생산 주체: 생산시설·개인사업자', 'ind.OCOP-10': 'OCOP 생산 주체: 협동조',

@@ -4,6 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "glyphs": "bash ../../scripts/fetch-glyphs.sh",
+    "predev": "npm run -s glyphs",
+    "prebuild": "npm run -s glyphs",
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview"

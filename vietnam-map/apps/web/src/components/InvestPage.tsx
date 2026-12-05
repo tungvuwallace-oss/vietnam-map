@@ -64,7 +64,7 @@ function ProvinceList() {
           const asOf = p.indicators[0]?.as_of;
           return (
             <a key={p.id} className="province-card" href={`#/invest/${encodeURIComponent(p.id)}`}>
-              <h3>{p.name_local}</h3>
+              <h3>{provinceTitle(p, lang, t)}</h3>
               {p.name_local !== p.name && <div className="muted tiny">{p.name}</div>}
               <dl>
                 {HEAD.map(([code, key]) => (
@@ -96,7 +96,7 @@ function ProvinceProfile({ id }: { id: string }) {
   return (
     <main>
       <a href="#/invest">{t('common.back')}</a>
-      <h1>{p.name_local}</h1>
+      <h1>{provinceTitle(p, lang, t)}</h1>
       {p.name_local !== p.name && <div className="muted">{t('invest.originalName')}: {p.name}</div>}
       <div className="actions"><button className="primary" onClick={() => setInquiry({ type: 'province', id: p.id, name: p.name_local })}>{t('invest.contact')}</button></div>
 
@@ -134,4 +134,18 @@ function ProvinceProfile({ id }: { id: string }) {
       {inquiry && <InquiryDialog target={inquiry} onClose={() => setInquiry(null)} />}
     </main>
   );
+}
+
+/**
+ * Tên tỉnh/thành cho giao diện. Tên chính thức trong CSDL có thể mang tiền tố loại đơn vị ("Thành phố Hà Nội").
+ * Giao diện ngoại ngữ: nếu chưa có tên đa ngữ từ nguồn được phép, bỏ tiền tố tiếng Việt và ghi loại đơn vị đã dịch
+ * (thuật ngữ hành chính chung) — không tự dịch hay phiên âm tên riêng.
+ */
+export function provinceTitle(p: { name_local: string; name_local_lang?: string; province_type?: string | null }, lang: string, t: (k: string) => string): string {
+  if (lang === 'vi' || p.name_local_lang !== 'vi' || !p.province_type) return p.name_local;
+  const key = p.province_type === 'Thành phố' ? 'ptype.city' : p.province_type === 'Tỉnh' ? 'ptype.province' : null;
+  if (!key) return p.name_local;
+  const prefix = p.province_type + ' ';
+  const bare = p.name_local.startsWith(prefix) ? p.name_local.slice(prefix.length) : p.name_local;
+  return t(key).replace('{name}', bare);
 }

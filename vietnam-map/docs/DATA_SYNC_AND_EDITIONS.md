@@ -105,7 +105,9 @@ make sync / POST /admin/sync/:adapter (thủ công) ─┘            │
 ## 5. Còn lại sau đợt này
 
 - Chỉ đường (hướng dẫn rẽ, thời gian, quãng đường) và form góp ý đã dịch cho cả 5 ngôn ngữ (API `/route?lang=`). Trang quản trị giữ tiếng Việt.
-- Nhãn bản đồ nền theo ngôn ngữ giao diện: dùng `name:en/zh/ja/ko` của OSM (ODbL) nếu có, kèm tên tiếng Việt nhỏ bên dưới; không có thì hiện tên tiếng Việt, không tự dịch. Nhãn chủ quyền Biển Đông không đổi. Chữ Hán/Kana/Hangul do MapLibre vẽ bằng font của máy người dùng (`localIdeographFontFamily` mặc định), vì bộ glyph Noto Sans hiện dùng không có các dải ký tự này.
+- Nhãn bản đồ nền theo ngôn ngữ giao diện: dùng `name:en/zh/ja/ko` của OSM (ODbL) nếu có, kèm tên tiếng Việt nhỏ bên dưới; không có thì hiện tên tiếng Việt, không tự dịch. Nhãn chủ quyền Biển Đông không đổi. Chữ Hán/Kana/Hangul do MapLibre vẽ bằng font của máy người dùng (`localIdeographFontFamily` mặc định), vì bộ glyph Noto Sans không có các dải ký tự này.
+- Glyph tự host: `scripts/fetch-glyphs.sh` tải Noto Sans (SIL OFL 1.1, kèm `OFL.txt`) về `apps/web/public/fonts`, tự chạy trước `npm run dev/build` và `make build-editions`. Lý do: khi glyph từ CDN lỗi, MapLibre bỏ cả tile chứa nhãn và **mọi điểm OCOP/KCN/CCN biến mất** (đã tái hiện khi chạy thử). Có thể trỏ CDN riêng bằng `VITE_GLYPHS_URL`.
+- Trang nhà đầu tư: tên tỉnh/thành ở giao diện ngoại ngữ bỏ tiền tố "Thành phố"/"Tỉnh" và ghi loại đơn vị đã dịch (ví dụ "Hà Nội市", "Hà Nội City"). Tên riêng giữ nguyên tiếng Việt cho tới khi có tên đa ngữ từ nguồn được phép.
 - Tên đa ngữ cho 34 tỉnh phụ thuộc quyết định ở mục 4.2.
 - Toạ độ KCN từ investvietnam cần đối chiếu ranh giới tỉnh (cần `admin_areas.geom`) trước khi công khai.
 - Liên hệ cơ quan nhận chuyển tiếp yêu cầu nhà đầu tư (Sở Tài chính / BQL KCN từng tỉnh): hiện quản trị viên nhập tay ở `forwarded_to`.
