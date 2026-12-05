@@ -16,8 +16,9 @@ OpenStreetMap (Geofabrik)
 | --- | --- |
 | `pipeline/` | Tải OSM, nhập PostGIS (`osm2pgsql/vietnam.lua`), schema SQL, build PMTiles, cắt gói theo tỉnh, lớp chủ quyền |
 | `packages/core` | Thư viện dùng chung web ↔ API ↔ (sau này) mobile: bỏ dấu, chuẩn hoá viết tắt, tách địa chỉ VN, polyline, phương tiện, câu chỉ đường tiếng Việt, chấm rủi ro đóng góp |
-| `services/api` | API Fastify: `/search`, `/reverse`, `/places`, `/route`, `/contributions`, `/admin/contributions` |
-| `apps/web` | Web app React + MapLibre: tìm kiếm, thẻ địa điểm, chỉ đường 4 phương tiện, góp ý, trang duyệt `/#/admin` |
+| `services/api` | API Fastify: `/search`, `/reverse`, `/places`, `/route`, `/contributions`, `/admin/contributions`; lớp kinh tế `/api/map/*`, quản trị `/admin/econ/*`; CLI `npm run econ` |
+| `apps/web` | Web app React + MapLibre: tìm kiếm, thẻ địa điểm, chỉ đường 4 phương tiện, góp ý, trang duyệt `/#/admin`; lớp OCOP/KCN/CCN, quản trị dữ liệu `/#/admin/econ`, độ phủ `/#/coverage` |
+| `docs/ECON_DATA_PLAN.md` | Kiểm kê, mô hình dữ liệu, ma trận nguồn, kế hoạch cho lớp dữ liệu OCOP · KCN · CCN |
 | `infra/` | Cấu hình tile server (Caddy) |
 
 ## Chạy lần đầu
@@ -36,6 +37,22 @@ make dev          # API http://localhost:3001 · web http://localhost:5173
 
 Trang duyệt góp ý: `http://localhost:5173/#/admin`, nhập `ADMIN_TOKEN`.
 
+## Lớp dữ liệu kinh tế: OCOP · KCN · CCN
+
+Dữ liệu chủ thể/sản phẩm OCOP, khu và cụm công nghiệp nằm ở schema `econ`, mỗi bản ghi đều có nguồn, ngày thu thập,
+trạng thái xác minh, lịch sử sửa. Chi tiết: [`docs/ECON_DATA_PLAN.md`](docs/ECON_DATA_PLAN.md).
+
+```bash
+make econ-migrate            # tạo schema econ (DB tạo mới bằng docker compose đã tự chạy)
+make econ-seed               # 7 nguồn + 34 tỉnh/thành
+make econ-import DIR=../vietnam_map_local_economic_data_starter/data/processed
+make econ-report             # tỉnh còn thiếu dữ liệu, bản ghi thiếu toạ độ, hàng đợi duyệt
+```
+
+Hoặc nhập CSV trên web tại `/#/admin/econ`. Bản đồ chỉ hiện địa điểm có toạ độ đủ chính xác (rooftop/parcel/street);
+khu **quy hoạch** vẽ vòng rỗng và ranh giới nét đứt, không bao giờ trông như khu đang hoạt động; sản phẩm OCOP quá
+`valid_until` tự hiện "hết hạn". Số liệu tổng hợp quốc gia chỉ xem ở `/#/coverage`, không thành điểm trên bản đồ.
+
 Cập nhật dữ liệu hằng tuần: chạy lại `make data tiles index`; Valhalla cần `force_rebuild=True` một lần.
 
 ## Thử API
@@ -44,6 +61,9 @@ Cập nhật dữ liệu hằng tuần: chạy lại `make data tiles index`; Va
 curl "localhost:3001/search?q=ho guom&lat=21.03&lng=105.85"
 curl "localhost:3001/route?from=105.852,21.0285&to=105.8342,21.0368&mode=motorbike"
 curl "localhost:3001/reverse?lat=21.0285&lng=105.852"
+curl "localhost:3001/api/map/industrial-parks?province=Bắc Ninh&display=operating"
+curl "localhost:3001/api/map/ocop/entities?bbox=105.5,20.8,106.2,21.3&rating=4"
+curl "localhost:3001/api/map/coverage"
 curl -X POST localhost:3001/contributions -H 'content-type: application/json' \
   -d '{"kind":"report_issue","payload":{"lat":21.03,"lng":105.85,"message":"Phố này cấm xe máy giờ cao điểm"}}'
 ```
@@ -51,7 +71,9 @@ curl -X POST localhost:3001/contributions -H 'content-type: application/json' \
 ## Test
 
 ```bash
-npm test   # 13 test: bỏ dấu, viết tắt, tách địa chỉ, polyline, chỉ đường tiếng Việt, rủi ro, truy vấn tìm kiếm
+npm test   # 22 test core: bỏ dấu, viết tắt, địa chỉ, polyline, chỉ đường, rủi ro góp ý, kiểm tra dữ liệu OCOP/KCN/CCN, trạng thái, trùng lặp, CSV
+# + 4 test tích hợp PostGIS (nhập → xuất bản → duyệt/gộp → API), chạy khi có CSDL test riêng:
+TEST_DATABASE_URL=postgres://vnmap:vnmap_dev@localhost:5432/vnmap_test npm test
 ```
 
 ## Tiến độ so với kế hoạch
@@ -67,8 +89,9 @@ npm test   # 13 test: bỏ dấu, viết tắt, tách địa chỉ, polyline, ch
 - [x] Báo lỗi, thêm/sửa/báo đóng cửa địa điểm; hàng đợi duyệt theo mức rủi ro
 - [x] Ẩn ranh giới tranh chấp của OSM, nhãn Hoàng Sa / Trường Sa / Biển Đông (toạ độ tạm, **phải duyệt**)
 - [x] Bảng sẵn cho OCOP, doanh nghiệp, ánh xạ địa chỉ cũ → mới
-- [ ] Nhập dữ liệu OCOP và du lịch của 1–2 tỉnh thí điểm (chờ chọn tỉnh + nguồn)
-- [ ] Lớp khu công nghiệp từ nguồn công khai
+- [x] Khung nhập dữ liệu OCOP / KCN / CCN có nguồn gốc, kiểm tra, hàng đợi duyệt, audit, API + lớp bản đồ (`docs/ECON_DATA_PLAN.md`)
+- [ ] Nhập dữ liệu OCOP và du lịch của 1–2 tỉnh thí điểm (chờ chọn tỉnh + nguồn — repo hiện chỉ có template rỗng)
+- [ ] Dữ liệu khu/cụm công nghiệp từ nguồn chính thức (chờ quyền truy cập / thoả thuận dữ liệu, xem mục 5 của tài liệu)
 - [ ] Điền bảng `app.admin_unit_mapping` từ nghị quyết sắp xếp đơn vị hành chính
 - [ ] Tìm theo số nhà (đã có `osm.addresses`, chưa đưa vào index)
 

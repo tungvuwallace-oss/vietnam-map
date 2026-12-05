@@ -72,3 +72,63 @@ input, select, textarea { font: inherit; width: 100%; padding: 10px 12px; border
 @media (max-width: 640px) {
   .sidebar { width: auto; right: 12px; }
 }
+
+/* ── Lớp dữ liệu kinh tế ── */
+a.button { display: inline-block; text-decoration: none; color: inherit; border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; margin: 0 6px 6px 0; font-size: 14px; }
+button.link { border: none; background: none; padding: 0; color: var(--blue); text-align: left; }
+.tiny { font-size: 12px; margin-top: 8px; }
+.info { color: #1e6e3a; font-size: 14px; margin-top: 8px; }
+.bad { color: var(--red); }
+
+.layers { padding: 12px 14px; }
+.layers-head { font-weight: 600; margin-bottom: 6px; }
+.layer-toggle { display: flex; align-items: center; gap: 8px; padding: 4px 0; font-size: 14px; cursor: pointer; }
+.layer-toggle input { width: auto; }
+.layer-toggle small { margin-left: auto; }
+.swatch { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--muted); margin: 6px 0 2px 20px; }
+.legend span { display: inline-flex; align-items: center; gap: 4px; }
+.legend .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid transparent; }
+.legend .dot.hollow { background: #fff; border-width: 2px; }
+.legend .line { display: inline-block; width: 16px; border-top: 2px solid #6a1b9a; }
+.legend .line.dashed { border-top-style: dashed; }
+
+.vbadge { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 10px; background: #f1f3f4; color: var(--muted); }
+.vbadge.v-official_verified { background: #e6f4ea; color: #137333; }
+.vbadge.v-cross_checked { background: #e8f0fe; color: #1a5fb4; }
+.vbadge.v-unverified { background: #fef7e0; color: #8a5a00; }
+.status-pill { display: inline-block; margin-top: 8px; font-size: 13px; padding: 3px 10px; border-radius: 12px; background: #f1f3f4; }
+.status-pill.s-operating, .status-pill.s-partially_operating { background: #f3e5f5; color: #6a1b9a; }
+.status-pill.s-under_construction { background: #fff3e0; color: #a14d00; }
+.status-pill.s-planned { background: #fff; border: 1.5px dashed #6a1b9a; color: #6a1b9a; }
+.status-pill.s-inactive, .status-pill.s-unknown { color: var(--muted); }
+.panel.econ dl { grid-template-columns: 120px 1fr; }
+.provenance { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 10px; font-size: 13px; display: flex; flex-direction: column; gap: 4px; }
+.products h3 { font-size: 15px; margin: 10px 0 6px; }
+.products ul { list-style: none; margin: 0; padding: 0; font-size: 14px; }
+.products li { padding: 6px 0; border-bottom: 1px solid #f1f3f4; }
+.products li.dim { opacity: .65; }
+.stars { color: #b8860b; }
+.small-line { font-size: 12px; margin-top: 2px; }
+.cert.c-valid { color: #137333; }
+.cert.c-expired, .cert.c-revoked { color: var(--red); }
+.results-head { font-size: 12px; color: var(--muted); padding: 6px 10px 2px; }
+
+.admin-nav { display: flex; gap: 16px; font-size: 14px; margin-bottom: 8px; flex-wrap: wrap; }
+.admin .token { flex-wrap: wrap; max-width: 760px; }
+.admin .token input { flex: 1; min-width: 200px; }
+.tabs { display: flex; gap: 6px; margin: 16px 0 8px; }
+.tabs button.active { background: #e8f0fe; border-color: var(--blue); color: var(--blue); font-weight: 600; }
+.filters { margin: 8px 0; max-width: 320px; }
+.admin td.actions { flex-wrap: wrap; margin: 0; }
+.admin td.actions button { padding: 4px 10px; font-size: 13px; }
+.admin tr.prio-1 td:first-child { border-left: 3px solid var(--red); }
+.dialog.wide { width: min(980px, 96vw); max-height: 90vh; overflow: auto; }
+.kv th { width: 200px; color: var(--muted); font-weight: normal; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 16px 0; }
+.tile { border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+.tile-value { font-size: 28px; font-weight: 700; }
+.tile-label { font-size: 14px; }
+.admin tr.empty td { color: var(--muted); }
+.bar-cell { width: 120px; }
+.bar { display: block; height: 8px; border-radius: 4px; background: #2e7d32; min-width: 0; }

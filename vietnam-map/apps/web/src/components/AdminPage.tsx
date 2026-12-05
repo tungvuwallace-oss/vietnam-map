@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api';
+import { AdminNav } from './AdminNav';
 
 const KIND_LABEL: Record<string, string> = {
   report_issue: 'Báo lỗi', new_place: 'Thêm địa điểm', edit_place: 'Sửa địa điểm',
@@ -34,6 +35,7 @@ export function AdminPage() {
 
   return (
     <div className="admin">
+      <AdminNav current="contrib" />
       <h1>Duyệt đóng góp</h1>
       <form onSubmit={(e) => { e.preventDefault(); load(); }} className="token">
         <input type="password" placeholder="Token quản trị" value={token} onChange={(e) => setToken(e.target.value)} />

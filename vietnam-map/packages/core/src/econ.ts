@@ -528,6 +528,10 @@ function bigrams(s: string): Map<string, number> {
   return m;
 }
 
+function numbersOf(name: string): string {
+  return (name.match(/\d+/g) ?? []).join(' ');
+}
+
 /** Hệ số Dice trên bigram ký tự, 0–1. */
 export function nameSimilarity(a: string, b: string): number {
   const x = bigrams(coreName(a)), y = bigrams(coreName(b));
@@ -576,6 +580,8 @@ export function findDuplicateCandidates(records: DedupeRecord[], fuzzyThreshold 
     if (!prov) continue;
     for (let i = 0; i < rs.length; i++) {
       for (let j = i + 1; j < rs.length; j++) {
+        // "CCN số 1" và "CCN số 2" là hai khu khác nhau: phần số khác nhau thì không ghép theo tên.
+        if (numbersOf(rs[i]!.name) !== numbersOf(rs[j]!.name)) continue;
         const s = nameSimilarity(rs[i]!.name, rs[j]!.name);
         if (s >= fuzzyThreshold) push(rs[i]!.id, rs[j]!.id, 'similar_name_same_province', Math.round(s * 100) / 100);
       }

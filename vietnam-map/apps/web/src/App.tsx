@@ -8,6 +8,13 @@ import { SearchBox } from './components/SearchBox';
 import { PlacePanel } from './components/PlacePanel';
 import { RoutePanel } from './components/RoutePanel';
 import { ReportDialog } from './components/ReportDialog';
+import { LayerPanel } from './components/LayerPanel';
+import { EconPanel } from './components/EconPanel';
+import type { EconFeatureKind } from './econApi';
+import {
+  addEconLayers, loadEconLayer, setEconVisibility, refreshBoundaries, zoomToCluster,
+  POINT_LAYERS, CLUSTER_LAYERS, LAYER_INFO, type EconLayerKey,
+} from './map/econLayers';
 
 const protocol = new Protocol();
 maplibregl.addProtocol('pmtiles', protocol.tile);
@@ -27,10 +34,17 @@ export function App() {
   const map = useRef<MlMap | null>(null);
   const marker = useRef<maplibregl.Marker | null>(null);
   const [picked, setPicked] = useState<Picked | null>(null);
+  const [mapReady, setMapReady] = useState(false);
   const [userPos, setUserPos] = useState<{ lat: number; lng: number } | null>(null);
   const [routing, setRouting] = useState<{ from: Picked | null; to: Picked } | null>(null);
   const [routes, setRoutes] = useState<Route[]>([]);
   const [report, setReport] = useState<Picked | null>(null);
+  const [layers, setLayers] = useState<Record<EconLayerKey, boolean>>({ ocop: true, parks: true, clusters: true });
+  const [counts, setCounts] = useState<Partial<Record<EconLayerKey, number>>>({});
+  const [layerError, setLayerError] = useState<string | null>(null);
+  const [econ, setEcon] = useState<{ kind: EconFeatureKind; id: string } | null>(null);
+  const layersRef = useRef(layers);
+  layersRef.current = layers;
 
   // Khởi tạo bản đồ
   useEffect(() => {
@@ -50,16 +64,40 @@ export function App() {
     m.addControl(geo, 'bottom-right');
     m.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-left');
 
-    m.on('load', () => {
+    // 'style.load' thay vì 'load': 'load' không bao giờ bắn nếu tile nền lỗi (vd tile server chưa chạy),
+    // còn lớp phủ (tuyến đường, OCOP/KCN/CCN) vẫn phải dùng được.
+    m.on('style.load', () => {
+      if (m.getSource('route')) return;
+      addEconLayers(m);
       m.addSource('route', { type: 'geojson', data: EMPTY });
       m.addLayer({ id: 'route-alt', type: 'line', source: 'route', filter: ['!=', ['get', 'main'], true],
         layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#9db4cc', 'line-width': 6 } });
       m.addLayer({ id: 'route-main', type: 'line', source: 'route', filter: ['==', ['get', 'main'], true],
         layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#1a73e8', 'line-width': 7 } });
+      setMapReady(true);
     });
+
+    // Lớp kinh tế: bấm cụm → phóng to, bấm điểm/ranh giới → mở thẻ chi tiết
+    const econHit = (point: maplibregl.PointLike) => {
+      const ids = [...CLUSTER_LAYERS, ...POINT_LAYERS, 'econ-boundary-fill'].filter((id) => m.getLayer(id));
+      return m.queryRenderedFeatures(point, { layers: ids })[0];
+    };
+    m.on('mousemove', (e) => { m.getCanvas().style.cursor = econHit(e.point) ? 'pointer' : ''; });
+    m.on('moveend', () => refreshBoundaries(m, layersRef.current));
 
     // Bấm vào bản đồ → tra địa chỉ tại điểm đó
     m.on('click', async (e) => {
+      const hit = econHit(e.point);
+      if (hit) {
+        const layerId = hit.layer.id;
+        if (layerId.endsWith('-cluster')) { zoomToCluster(m, layerId, hit); return; }
+        const p = hit.properties as Record<string, any>;
+        const isOcop = layerId === 'econ-ocop-point';
+        setPicked(null);
+        setEcon({ kind: isOcop ? 'ocop' : 'industrial', id: String(layerId === 'econ-boundary-fill' ? p.asset_id : p.id) });
+        return;
+      }
+      setEcon(null);
       const { lng, lat } = e.lngLat;
       setPicked({ lng, lat, label: 'Đang tra địa chỉ…' });
       try {
@@ -80,6 +118,21 @@ export function App() {
     map.current = m;
     return () => { m.remove(); map.current = null; };
   }, []);
+
+  // Bật/tắt và tải lớp kinh tế
+  useEffect(() => {
+    const m = map.current;
+    if (!m || !mapReady) return;
+    (Object.keys(layers) as EconLayerKey[]).forEach((k) => {
+      setEconVisibility(m, k, layers[k]);
+      if (layers[k]) {
+        loadEconLayer(m, k)
+          .then((n) => { if (n >= 0) setCounts((c) => ({ ...c, [k]: n })); })
+          .catch(() => setLayerError(`Chưa tải được lớp ${LAYER_INFO[k].label} — kiểm tra API.`));
+      }
+    });
+    refreshBoundaries(m, layers);
+  }, [layers, mapReady]);
 
   // Marker cho điểm đang chọn
   useEffect(() => {
@@ -143,8 +196,31 @@ export function App() {
           />
         ) : (
           <>
-            <SearchBox near={userPos ?? undefined} onSelect={selectHit} />
-            {picked && (
+            <SearchBox
+              near={userPos ?? undefined}
+              onSelect={(h) => { setEcon(null); selectHit(h); }}
+              onSelectEcon={(h) => {
+                setPicked(null);
+                let kind: EconFeatureKind = h.type === 'industrial_park' || h.type === 'industrial_cluster' ? 'industrial' : 'ocop';
+                let id = h.id;
+                if (h.type === 'ocop_product') { if (!h.entity_id) return; id = h.entity_id; kind = 'ocop'; } // sản phẩm → mở chủ thể
+                setEcon({ kind, id });
+                if (h.has_point && h.lat != null && h.lng != null) map.current?.flyTo({ center: [h.lng, h.lat], zoom: 14 });
+              }}
+            />
+            {econ && (
+              <EconPanel
+                kind={econ.kind}
+                id={econ.id}
+                onOpen={(kind, id) => setEcon({ kind, id })}
+                onClose={() => setEcon(null)}
+                onDirections={(lng, lat, label) => startRoute({ lng, lat, label })}
+              />
+            )}
+            {!econ && !picked && (
+              <LayerPanel active={layers} counts={counts} error={layerError} onToggle={(k) => setLayers((l) => ({ ...l, [k]: !l[k] }))} />
+            )}
+            {!econ && picked && (
               <PlacePanel
                 picked={picked}
                 onDirections={() => startRoute(picked)}

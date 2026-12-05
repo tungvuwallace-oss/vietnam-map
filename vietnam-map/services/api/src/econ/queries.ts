@@ -167,17 +167,17 @@ export async function econSearch(db: Db, q: Query) {
   const lim = num(q, 'limit', { min: 1, max: 50, def: 20 })!;
   const rows = (await db.query(
     `(SELECT 'ocop_entity' AS type, e.id, e.display_name AS name, e.province_name_current AS province, e.verification_status,
-             (m.id IS NOT NULL) AS has_point, ST_Y(m.geom) AS lat, ST_X(m.geom) AS lng, similarity(app.vn_ascii(e.display_name), $1) AS score
+             (m.id IS NOT NULL) AS has_point, ST_Y(m.geom) AS lat, ST_X(m.geom) AS lng, similarity(app.vn_ascii(e.display_name), $1) AS score, e.id AS entity_id
       FROM econ.ocop_entities e LEFT JOIN econ.v_map_ocop_entities m ON m.id = e.id
       WHERE e.verification_status <> 'rejected' AND e.merged_into IS NULL AND app.vn_ascii(e.display_name) LIKE $2)
      UNION ALL
      (SELECT 'ocop_product', p.id, p.product_name, e.province_name_current, p.verification_status,
-             (m.id IS NOT NULL), ST_Y(m.geom), ST_X(m.geom), similarity(app.vn_ascii(p.product_name), $1)
+             (m.id IS NOT NULL), ST_Y(m.geom), ST_X(m.geom), similarity(app.vn_ascii(p.product_name), $1), p.entity_id
       FROM econ.v_ocop_products_public p JOIN econ.ocop_entities e ON e.id = p.entity_id LEFT JOIN econ.v_map_ocop_entities m ON m.id = p.entity_id
       WHERE e.merged_into IS NULL AND app.vn_ascii(p.product_name) LIKE $2)
      UNION ALL
      (SELECT a.asset_type, a.id, a.name, a.province_name_current, a.verification_status,
-             (a.centroid IS NOT NULL), ST_Y(a.centroid), ST_X(a.centroid), similarity(app.vn_ascii(a.name), $1)
+             (a.centroid IS NOT NULL), ST_Y(a.centroid), ST_X(a.centroid), similarity(app.vn_ascii(a.name), $1), NULL
       FROM econ.industrial_assets a
       WHERE a.verification_status <> 'rejected' AND a.merged_into IS NULL AND app.vn_ascii(a.name) LIKE $2)
      ORDER BY score DESC LIMIT $3`, [norm, like, lim])).rows;

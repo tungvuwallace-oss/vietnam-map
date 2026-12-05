@@ -120,12 +120,15 @@ test('findDuplicateCandidates: thận trọng, không tự gộp', () => {
     { id: 'd', name: 'HTX Chè Thái Nguyên Xanh', province: 'Tuyên Quang' },
     { id: 'e', name: 'HTX Mật ong Bản Thử', address: 'Thôn 1, xã A', province: 'Lào Cai' },
     { id: 'f', name: 'HTX  mật ong bản thử', address: 'thôn 1 xã a', province: 'Lào Cai' },
+    { id: 'g', name: 'Cụm công nghiệp Thử Nghiệm 1', province: 'Hà Tĩnh' },
+    { id: 'h', name: 'Cụm công nghiệp Thử Nghiệm 2', province: 'Hà Tĩnh' },
   ]);
   const pairs = Object.fromEntries(c.map((x) => [`${x.a}${x.b}`, x.reason]));
   assert.equal(pairs.ab, 'same_tax_id');
   assert.equal(pairs.ac, 'similar_name_same_province');
   assert.equal(pairs.ef, 'same_name_address');
   assert.equal(pairs.cd, undefined, 'khác tỉnh, không có MST → không ghép theo tên');
+  assert.equal(pairs.gh, undefined, 'chỉ khác số thứ tự → không ghép theo tên');
   assert.ok(nameSimilarity('Chè Tân Cương', 'Mật ong Hà Giang') < 0.5);
 });
 
