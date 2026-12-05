@@ -46,7 +46,11 @@ export function App() {
   const [sector, setSector] = useState<string | null>(null);
   const [counts, setCounts] = useState<Partial<Record<EconLayerKey, number>>>({});
   const [layerError, setLayerError] = useState<string | null>(null);
-  const [econ, setEcon] = useState<{ kind: EconFeatureKind; id: string } | null>(null);
+  // "?ocop=<id>" mở sẵn thẻ chủ thể OCOP (vd liên kết "Xem trang công khai" từ cổng doanh nghiệp).
+  const [econ, setEcon] = useState<{ kind: EconFeatureKind; id: string } | null>(() => {
+    const id = new URLSearchParams(window.location.search).get('ocop');
+    return id ? { kind: 'ocop', id } : null;
+  });
   const [inquiry, setInquiry] = useState<InquiryTarget | null>(null);
   const { t, lang } = useI18n();
   const langRef = useRef(lang);

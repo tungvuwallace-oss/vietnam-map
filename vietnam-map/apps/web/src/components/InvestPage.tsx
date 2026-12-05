@@ -6,6 +6,7 @@ import { useI18n } from '../i18n';
 import { LangBar, TopNav } from './LangBar';
 import { InquiryDialog, type InquiryTarget } from './InquiryDialog';
 import { VerificationBadge } from './Provenance';
+import { SelfText } from './BizProfile';
 
 const HEAD = [['OCOP-06', 'invest.ocopEntities'], ['OCOP-04', 'invest.ocopValid'], ['OCOP-03', 'invest.ocop5']] as const;
 
@@ -181,6 +182,12 @@ function OcopProducts({ rows, counts }: { rows: OcopProductRow[]; counts: Record
                   <td>
                     <strong>{r.product_name}</strong> {r.star_rating && <span className="stars">{'★'.repeat(r.star_rating)}</span>}
                     <div className="muted tiny">{t('invest.producer')}: {r.entity_name} · {tl('et', r.entity_type)}</div>
+                    {r.profile_description && Object.keys(r.profile_description).length > 0 && (
+                      <div className="tiny"><span className="self-badge tiny">{t('bizpub.selfDeclared')}</span> <SelfText value={r.profile_description} /></div>
+                    )}
+                    {r.entity_seeking && r.entity_seeking.length > 0 && (
+                      <div className="tiny">{t('bizpub.seeking')}: {r.entity_seeking.map((x) => t(`bizpub.seek.${x}`)).join(', ')}</div>
+                    )}
                   </td>
                   <td><span className={`sector-chip sc-${r.sector_code ?? 'none'}`}>{label(r.sector_code)}</span>
                     {r.product_group && <div className="muted tiny">{t('sector.sourceGroup')}: {r.product_group}</div>}</td>

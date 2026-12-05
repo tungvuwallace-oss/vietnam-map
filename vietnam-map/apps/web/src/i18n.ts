@@ -6,6 +6,7 @@
 // Ngôn ngữ:  ?lang= → lựa chọn đã lưu (nếu thuộc phiên bản) → ngôn ngữ mặc định của phiên bản.
 
 import { useSyncExternalStore } from 'react';
+import { BIZ_DICTS } from './biz-i18n';
 import { EDITIONS, isEdition, isLang, type Edition, type EditionId, type Lang } from '@vnmap/core';
 
 type Dict = Record<string, string>;
@@ -318,7 +319,9 @@ const ko: Dict = {
   'inq.err.land_need_ha': '헥타르 값이 올바르지 않습니다', 'inq.err.generic': '보내지 못했습니다: {msg}', 'inq.chooseCountry': '— 선택 —',
 };
 
-export const DICTS: Record<Lang, Dict> = { vi, en, zh, ja, ko };
+export const DICTS: Record<Lang, Dict> = {
+  vi: { ...vi, ...BIZ_DICTS.vi }, en: { ...en, ...BIZ_DICTS.en }, zh: { ...zh, ...BIZ_DICTS.zh }, ja: { ...ja, ...BIZ_DICTS.ja }, ko: { ...ko, ...BIZ_DICTS.ko },
+};
 export const LANG_NAME: Record<Lang, string> = { vi: 'Tiếng Việt', en: 'English', zh: '中文（简体）', ja: '日本語', ko: '한국어' };
 
 // ───────────── Trạng thái phiên bản / ngôn ngữ ─────────────

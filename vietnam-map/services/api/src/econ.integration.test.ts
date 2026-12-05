@@ -16,6 +16,9 @@ import { buildApp } from './app.ts';
 import { stageCsv, publishBatch } from './econ/importer.ts';
 import { resolveReview, correctRecord } from './econ/review.ts';
 import { thanhHoaSample } from './sync/test-xlsx.ts';
+import { MemoryMailer } from './biz/mailer.ts';
+import { bizLimits } from './routes/biz.ts';
+import { BIZ_TERMS_VERSION } from '@vnmap/core';
 
 const URL = process.env.TEST_DATABASE_URL;
 const skip = !URL && 'đặt TEST_DATABASE_URL để chạy test tích hợp PostGIS';
@@ -24,6 +27,7 @@ const TOKEN = 'test-admin-token-123456';
 
 let db: Db;
 let app: Awaited<ReturnType<typeof buildApp>>;
+const mailer = new MemoryMailer();
 
 const PROV = { verification_status: 'unverified', source_id: 'SRC-TEST', source_url: 'https://example.org/test-list', collected_at: '2026-11-20T09:00:00+07:00' };
 const csv = (rows: Array<Record<string, unknown>>) => toCsv(Object.keys(Object.assign({}, ...rows)), rows);
@@ -41,7 +45,7 @@ before(async () => {
   for (const f of (await readdir(SQL_DIR)).filter((x) => x.endsWith('.sql')).sort()) await db.query(await readFile(path.join(SQL_DIR, f), 'utf8'));
   await db.query(`INSERT INTO econ.admin_areas (province_id, province_name) VALUES ('VN-P-T1', 'Thái Nguyên'), ('VN-P-T2', 'Lào Cai')`);
   config.adminToken = TOKEN;
-  app = await buildApp(db);
+  app = await buildApp(db, { mailer });
 });
 
 after(async () => {
@@ -343,4 +347,120 @@ test('API nhà đầu tư: phiên bản, hồ sơ tỉnh có chỉ tiêu, tên �
   assert.equal(del.statusCode, 204);
   const sync = (await app.inject({ url: '/admin/sync', headers: { authorization: `Bearer ${TOKEN}` } })).json();
   assert.ok(sync.adapters.some((a: any) => a.adapter === 'mtqg-ocop' && a.last_status === 'unchanged'));
+});
+
+test('cổng doanh nghiệp: đăng ký, xác minh, nhận quyền, tự cập nhật hồ sơ; vị trí tự khai chỉ lên bản đồ khi được duyệt', { skip }, async () => {
+  for (const l of Object.values(bizLimits)) l.reset();
+  await load('ocop_entities.csv', [{ ...PROV, id: 'EB1', entity_type: 'cooperative', display_name: 'HTX TEST Miến Dong', province_name_current: 'Thái Nguyên', commune_name_current: 'Xã TEST' }]);
+  await load('ocop_products.csv', [{ ...PROV, id: 'PB1', entity_id: 'EB1', product_name: 'Miến TEST', product_group: 'Thực phẩm', star_rating: 4, recognition_decision_no: 'QĐ-TEST-9', recognition_date: '2025-06-01', valid_until: '2028-06-01', certification_status: 'valid' }]);
+  const admin = { authorization: `Bearer ${TOKEN}`, 'x-reviewer': 'tester' };
+  const post = (url: string, payload: unknown, headers: Record<string, string> = {}) => app.inject({ method: 'POST', url, payload: payload as any, headers });
+
+  // Đăng ký: mật khẩu yếu / thiếu điều khoản bị từ chối; email trùng trả phản hồi giống hệt (không lộ tài khoản tồn tại).
+  assert.equal((await post('/api/biz/register', { email: 'owner@example.org', password: 'short', accept_terms: true, terms_version: BIZ_TERMS_VERSION })).json().code, 'password_too_short');
+  assert.equal((await post('/api/biz/register', { email: 'owner@example.org', password: 'MatKhau12345' })).json().code, 'terms_required');
+  const reg = await post('/api/biz/register', { email: 'Owner@Example.org', password: 'MatKhau12345', accept_terms: true, terms_version: BIZ_TERMS_VERSION, lang: 'en' });
+  assert.equal(reg.statusCode, 202);
+  assert.equal(reg.json().dev_token, undefined, 'không bao giờ trả token khi chưa bật BIZ_DEV_ECHO_TOKENS');
+  const dup = await post('/api/biz/register', { email: 'owner@example.org', password: 'KhacHan98765', accept_terms: true, terms_version: BIZ_TERMS_VERSION });
+  assert.equal(dup.statusCode, 202);
+  assert.deepEqual(mailer.sent.map((m) => m.kind), ['verify_email', 'account_exists']);
+  const verifyToken = new globalThis.URL(mailer.sent[0].link!.replace('#/', '')).searchParams.get('token')!;
+  const row = (await db.query(`SELECT email, password_hash FROM econ.business_accounts`)).rows;
+  assert.equal(row.length, 1);
+  assert.match(row[0].password_hash, /^scrypt\$/);
+  assert.equal((await db.query(`SELECT count(*)::int AS n FROM econ.business_tokens WHERE token_sha256 = $1`, [verifyToken])).rows[0].n, 0, 'chỉ lưu SHA-256 của token');
+
+  // Chưa xác minh thì không đăng nhập được.
+  const creds = { email: 'owner@example.org', password: 'MatKhau12345' };
+  assert.equal((await post('/api/biz/login', creds)).json().code, 'email_unverified');
+  assert.equal((await post('/api/biz/verify', { token: verifyToken })).statusCode, 200);
+  assert.equal((await post('/api/biz/verify', { token: verifyToken })).statusCode, 400, 'token chỉ dùng một lần');
+  assert.equal((await post('/api/biz/login', { ...creds, password: 'SaiMatKhau999' })).statusCode, 401);
+  const login = (await post('/api/biz/login', creds)).json();
+  const h = { authorization: `Bearer ${login.token}` };
+  assert.equal((await app.inject({ url: '/api/biz/me' })).statusCode, 401);
+  assert.equal((await app.inject({ url: '/api/biz/me', headers: h })).json().account.email, 'owner@example.org');
+  assert.equal((await app.inject({ url: '/api/biz/me', headers: admin })).statusCode, 401, 'token quản trị không phải phiên doanh nghiệp');
+
+  // Chưa được duyệt thì không sửa được hồ sơ.
+  const put = (url: string, payload: unknown) => app.inject({ method: 'PUT', url, payload: payload as any, headers: h });
+  assert.equal((await put('/api/biz/entities/EB1/profile', { description: { vi: 'x' } })).statusCode, 403);
+  assert.equal((await post('/api/biz/claims', { entity_id: 'EB1' }, h)).statusCode, 400, 'cần thông tin đối chiếu');
+  const claim = await post('/api/biz/claims', { entity_id: 'EB1', role_title: 'Giám đốc', evidence: 'MST 4600000099 (TEST)', contact_phone: '0900 000 000' }, h);
+  assert.equal(claim.statusCode, 201);
+  assert.equal((await post('/api/biz/claims', { entity_id: 'EB1', evidence: 'lần 2' }, h)).statusCode, 409);
+  assert.equal((await app.inject({ url: '/admin/biz/claims' })).statusCode, 401);
+  const pending = (await app.inject({ url: '/admin/biz/claims?status=pending', headers: admin })).json().results;
+  assert.equal(pending[0].contact_phone, '0900 000 000', 'SĐT xác minh chỉ quản trị viên thấy');
+  assert.equal((await app.inject({ method: 'PATCH', url: `/admin/biz/claims/${claim.json().id}`, headers: admin, payload: { status: 'approved', note: 'Đã gọi xác minh (TEST)' } })).json().status, 'approved');
+  assert.equal(mailer.sent.at(-1)!.kind, 'claim_decided');
+
+  // Phần chính thức chỉ đọc; phần tự khai được kiểm tra và lưu kèm lịch sử.
+  const edit = (await app.inject({ url: '/api/biz/entities/EB1', headers: h })).json();
+  assert.equal(edit.official.display_name, 'HTX TEST Miến Dong');
+  assert.equal(edit.products[0].id, 'PB1');
+  const bad = await put('/api/biz/entities/EB1/profile', { seeking: ['gold'], website: 'not a url', location: { lat: 13.75, lng: 100.5 } });
+  assert.equal(bad.statusCode, 400);
+  assert.equal(bad.json().errors.length, 3);
+  const saved = await put('/api/biz/entities/EB1/profile', {
+    display_name: 'Tên bị bỏ qua', description: { vi: 'Miến dong làm thủ công (TEST)', en: 'Handmade arrowroot noodles (TEST)', ja: '手作りの春雨（TEST）' },
+    seeking: ['export', 'distribution'], website: 'example.org', export_markets: ['jp', 'KR'], employees_range: '10-49', location: { lat: 21.6, lng: 105.8 },
+  });
+  assert.equal(saved.statusCode, 200);
+  assert.equal(saved.json().location_status, 'pending');
+  assert.equal(saved.json().website, 'https://example.org/');
+  assert.deepEqual(saved.json().export_markets, ['JP', 'KR']);
+  assert.equal((await db.query(`SELECT display_name FROM econ.ocop_entities WHERE id = 'EB1'`)).rows[0].display_name, 'HTX TEST Miến Dong', 'không sửa được tên chính thức');
+  assert.equal((await put('/api/biz/products/PB1/profile', { description: { en: 'Arrowroot glass noodles 500g (TEST)' }, min_order: '100 kg' })).statusCode, 200);
+  assert.equal((await put('/api/biz/products/P1/profile', { min_order: '1' })).statusCode, 403, 'không sửa sản phẩm của chủ thể khác');
+
+  // Công khai: nhãn tự khai; vị trí chưa duyệt chưa lên bản đồ.
+  let pub = (await app.inject({ url: '/api/map/ocop/entities/EB1' })).json();
+  assert.equal(pub.profile.self_declared, true);
+  assert.equal(pub.profile.location, null);
+  assert.equal(pub.entity.geometry, null);
+  assert.equal(pub.managed_by_owner, true);
+  assert.equal(pub.products[0].profile.min_order, '100 kg');
+  const ids = async () => (await app.inject({ url: '/api/map/ocop/entities' })).json().features.map((f: any) => f.id);
+  assert.ok(!(await ids()).includes('EB1'));
+  assert.equal((await app.inject({ method: 'PATCH', url: '/admin/biz/entity-profiles/EB1', headers: admin, payload: { location_status: 'approved' } })).json().location_status, 'approved');
+  assert.ok((await ids()).includes('EB1'));
+  const feat = (await app.inject({ url: '/api/map/ocop/entities' })).json().features.find((f: any) => f.id === 'EB1');
+  assert.equal(feat.properties.location_source, 'self_declared');
+  pub = (await app.inject({ url: '/api/map/ocop/entities/EB1' })).json();
+  assert.equal(pub.entity.location_source, 'self_declared');
+  // Đổi vị trí → quay lại chờ duyệt và rời bản đồ.
+  await put('/api/biz/entities/EB1/profile', { location: { lat: 21.61, lng: 105.81 } });
+  assert.ok(!(await ids()).includes('EB1'));
+
+  // Tìm theo mô tả tự khai, bằng ngôn ngữ khác.
+  for (const q of ['arrowroot', '春雨']) {
+    const r = (await app.inject({ url: `/api/map/search?q=${encodeURIComponent(q)}` })).json();
+    assert.ok(r.results.some((x: any) => x.id === 'EB1'), q);
+  }
+  const inv = (await app.inject({ url: '/api/invest/provinces/VN-P-T1?edition=jp' })).json();
+  assert.equal(inv.ocop_products.find((x: any) => x.id === 'PB1').profile_description.en, 'Arrowroot glass noodles 500g (TEST)');
+
+  // Quản trị viên ẩn hồ sơ → biến mất khỏi công khai; lịch sử ghi lại.
+  await app.inject({ method: 'PATCH', url: '/admin/biz/entity-profiles/EB1', headers: admin, payload: { hidden: true, hidden_reason: 'Nội dung quảng cáo sai (TEST)' } });
+  assert.equal((await app.inject({ url: '/api/map/ocop/entities/EB1' })).json().profile, null);
+  assert.ok((await app.inject({ url: '/api/biz/entities/EB1/revisions', headers: h })).json().results.length >= 3);
+
+  // Quên mật khẩu → đặt lại → phiên cũ bị huỷ; khoá tài khoản; xoá tài khoản giữ hồ sơ của chủ thể.
+  assert.equal((await post('/api/biz/password/forgot', { email: 'nobody@example.org' })).statusCode, 202);
+  await post('/api/biz/password/forgot', { email: 'owner@example.org' });
+  const resetToken = new globalThis.URL(mailer.sent.at(-1)!.link!.replace('#/', '')).searchParams.get('token')!;
+  assert.equal((await post('/api/biz/password/reset', { token: resetToken, password: 'MatKhauMoi2026' })).statusCode, 200);
+  assert.equal((await app.inject({ url: '/api/biz/me', headers: h })).statusCode, 401);
+  const h2 = { authorization: `Bearer ${(await post('/api/biz/login', { ...creds, password: 'MatKhauMoi2026' })).json().token}` };
+  const accId = (await app.inject({ url: '/api/biz/me', headers: h2 })).json().account.id;
+  await app.inject({ method: 'PATCH', url: `/admin/biz/accounts/${accId}`, headers: admin, payload: { status: 'suspended' } });
+  assert.equal((await app.inject({ url: '/api/biz/me', headers: h2 })).statusCode, 401);
+  await app.inject({ method: 'PATCH', url: `/admin/biz/accounts/${accId}`, headers: admin, payload: { status: 'active' } });
+  const h3 = { authorization: `Bearer ${(await post('/api/biz/login', { ...creds, password: 'MatKhauMoi2026' })).json().token}` };
+  assert.equal((await app.inject({ method: 'DELETE', url: '/api/biz/me', headers: h3, payload: { password: 'MatKhauMoi2026' } })).statusCode, 204);
+  assert.equal((await db.query(`SELECT count(*)::int AS n FROM econ.business_accounts`)).rows[0].n, 0);
+  assert.equal((await db.query(`SELECT count(*)::int AS n FROM econ.entity_claims`)).rows[0].n, 0);
+  assert.equal((await db.query(`SELECT count(*)::int AS n FROM econ.entity_profiles WHERE entity_id = 'EB1'`)).rows[0].n, 1);
 });

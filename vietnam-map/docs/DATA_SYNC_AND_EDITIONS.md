@@ -110,6 +110,11 @@ make sync / POST /admin/sync/:adapter (thủ công) ─┘            │
 | 9 | **moit.gov.vn** | robots.txt cấm `/data/`, `/pages/`, `/content/download/`. | Không thu thập các đường dẫn này. | Danh mục CCN theo tỉnh cần xin Bộ Công Thương hoặc Sở Công Thương từng tỉnh, hoặc lấy từ quyết định công bố trên công báo. |
 | 10 | **opendata.thanhhoa.gov.vn** (Cổng dữ liệu mở Thanh Hoá — Sở NN&MT, CKAN) | Bộ dữ liệu **không ghi giấy phép**; `robots.txt` trả 403 (theo RFC 9309 nghĩa là không giới hạn). | **Đã mở (05/12/2026):** chủ dự án quyết định dùng theo diện dữ liệu mở (NĐ 47/2020/NĐ-CP), có ghi nguồn. Adapter `ocop-thanhhoa`, `license_status = facts_attribution`. | Nên xin Sở NN&MT Thanh Hoá xác nhận bằng văn bản. Muốn dừng công khai: `UPDATE econ.sources SET redistribution_allowed = false WHERE source_id = 'SRC-OCOP-THANHHOA'`. |
 | 11 | **data.sonla.gov.vn** (Cổng dữ liệu mở Sơn La) | Trang **không ghi giấy phép**. API JSON `/api/json-dataset/1221` trả **401 (cần xác thực)**. | **Đã mở (05/12/2026)** theo cùng quyết định. Adapter `ocop-sonla` chỉ đọc bảng HTML công khai (robots.txt cho phép), **không dùng API** và không vượt captcha. | Như dòng 10 (`SRC-OCOP-SONLA`). Muốn lấy thêm trường như nhóm sản phẩm hay số quyết định thì xin quyền API từ đơn vị quản lý cổng. |
+| 12 | **opendata.quangngai.gov.vn** (Cổng dữ liệu mở Quảng Ngãi) | Kết nối bị **ngắt (connection reset)** từ môi trường thu thập ngày 05/12/2026; chưa đọc được robots.txt hay điều khoản. | Chưa nạp. Không thử vượt. | Thử lại từ mạng/máy chủ khác, hoặc xin Sở/đơn vị quản lý cổng cung cấp file. |
+| 13 | **opendata.dienbien.gov.vn** (Cổng dữ liệu mở Điện Biên) | **Lỗi chứng chỉ TLS** ("unable to get local issuer certificate" — máy chủ không gửi đủ chuỗi chứng chỉ). | Chưa nạp. **Không tắt kiểm tra TLS.** | Đề nghị đơn vị quản trị cổng cấu hình đủ chuỗi chứng chỉ trung gian. |
+| 14 | **open.data.gov.vn**, **data.gov.vn** (Cổng dữ liệu quốc gia) | Trả **502** qua proxy ngày 05/12/2026 (máy chủ không phản hồi). | Chưa nạp; adapter chưa viết. | Thử lại sau; nếu cổng có bộ dữ liệu OCOP theo tỉnh thì đây là nguồn tốt nhất cho cả 34 tỉnh. |
+| 15 | **ocop.mard.gov.vn** (Hệ thống OCOP của Bộ NN&MT) | **Connection reset**. | Chưa nạp. | Xin Văn phòng Điều phối NTM Trung ương quyền truy cập/xuất dữ liệu chính thức. |
+| 16 | **data.haiphong.gov.vn** (Cổng dữ liệu mở Hải Phòng) | **403** cho cả `robots.txt` và CKAN API — máy chủ chủ động từ chối. | Chưa nạp. Theo quy tắc dự án **không thử lại** yêu cầu bị 403. | Xin phép đơn vị quản lý cổng (hoặc đề nghị đưa vào danh sách cho phép). |
 
 **Nguyên tắc giữ nguyên:**
 - không bịa tên, toạ độ hay trạng thái;
@@ -142,6 +147,10 @@ Mục đích: nhà đầu tư nước ngoài tìm được nhà sản xuất the
   - Tên sản phẩm giữ nguyên tiếng Việt như nguồn, không tự dịch.
   - Hiện CSDL mới có số liệu tổng hợp từ mtqg, chưa có danh sách sản phẩm thật. Danh sách theo tỉnh cần nhập từ quyết định công nhận OCOP của UBND tỉnh hoặc danh mục của Sở, có ghi nguồn; nhập qua CSV ở trang quản trị.
   - Nguồn nào có cột nhóm sản phẩm thì ngành được tự phân loại.
+
+## 4c. Cổng doanh nghiệp (tự cập nhật hồ sơ)
+
+Chủ thể OCOP tự tạo tài khoản và cập nhật thông tin **tự khai**. Thông tin chính thức vẫn chỉ lấy từ nguồn nhà nước. Chi tiết xem [BUSINESS_PORTAL.md](BUSINESS_PORTAL.md).
 
 ## 5. Còn lại sau đợt này
 

@@ -82,10 +82,15 @@ export async function investProvinceDetail(db: Db, id: string, q: Query) {
   const products = (await db.query(
     `SELECT p.id, p.product_name, p.product_group, p.sector_code, p.star_rating, p.public_status, p.valid_until,
             p.verification_status, p.source_id, p.source_url, p.entity_id, e.display_name AS entity_name, e.entity_type,
-            (m.id IS NOT NULL) AS has_point
+            (m.id IS NOT NULL) AS has_point,
+            -- Phần tự khai (doanh nghiệp tự cung cấp): mô tả đa ngữ của sản phẩm và nhu cầu hợp tác của chủ thể.
+            CASE WHEN NOT pp.hidden THEN pp.description END AS profile_description,
+            CASE WHEN NOT ep.hidden THEN ep.seeking END AS entity_seeking
      FROM econ.v_ocop_products_public p
      JOIN econ.ocop_entities e ON e.id = p.entity_id AND e.verification_status <> 'rejected' AND e.merged_into IS NULL
      LEFT JOIN econ.v_map_ocop_entities m ON m.id = p.entity_id
+     LEFT JOIN econ.product_profiles pp ON pp.product_id = p.id
+     LEFT JOIN econ.entity_profiles ep ON ep.entity_id = p.entity_id
      WHERE app.vn_ascii(e.province_name_current) = app.vn_ascii($1)
      ORDER BY p.public_status = 'valid' DESC, p.star_rating DESC NULLS LAST, p.product_name LIMIT 500`, [p.name])).rows;
   const sectorCounts: Record<string, { products: number; entities: number }> = {};

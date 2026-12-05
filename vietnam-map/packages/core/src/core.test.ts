@@ -125,3 +125,27 @@ test('ngành OCOP: tìm bằng nhiều ngôn ngữ, không khớp nửa từ', a
   assert.deepEqual(matchOcopSectors('do'), []);
   for (const l of ['vi', 'en', 'zh', 'ja', 'ko'] as const) for (const s of OCOP_SECTORS) assert.ok(OCOP_SECTOR_LABEL[l][s], `${l}.${s}`);
 });
+
+test('cổng doanh nghiệp: kiểm tra hồ sơ tự khai', async () => {
+  const { validateEntityProfile, validateProductProfile, passwordProblem, pickText, isEmail } = await import('./business.ts');
+  assert.equal(passwordProblem('ngan'), 'password_too_short');
+  assert.equal(passwordProblem('chuabaogiocoso'), 'password_needs_letter_and_digit');
+  assert.equal(passwordProblem('MatKhau12345'), null);
+  assert.ok(isEmail('a.b@example.org') && !isEmail('a@b') && !isEmail('x <y@z.vn>'));
+  const ok = validateEntityProfile({ description: { vi: '  Giới thiệu \u0007 ', ja: '' }, seeking: ['export', 'export'], website: 'example.org/a', export_markets: ['jp'], founded_year: '2015', location: { lat: 21.0000004, lng: 105.8 } });
+  assert.ok(ok.ok);
+  if (ok.ok) {
+    assert.deepEqual(ok.value.description, { vi: 'Giới thiệu' });
+    assert.deepEqual(ok.value.seeking, ['export']);
+    assert.equal(ok.value.website, 'https://example.org/a');
+    assert.deepEqual(ok.value.export_markets, ['JP']);
+    assert.equal(ok.value.founded_year, 2015);
+    assert.deepEqual(ok.value.location, { lat: 21, lng: 105.8 });
+    assert.ok(!('public_email' in ok.value), 'trường không gửi thì không đổi');
+  }
+  const bad = validateEntityProfile({ description: { fr: 'x' }, website: 'javascript:alert(1)', public_email: 'nope', employees_range: '5', location: { lat: 35.68, lng: 139.69 } });
+  assert.ok(!bad.ok && bad.errors.length === 5);
+  assert.ok(validateProductProfile({ description: { en: 'x'.repeat(5000) } }).ok === false);
+  assert.deepEqual(pickText({ en: 'Hi', vi: 'Chào' }, ['ja', 'en']), { text: 'Hi', lang: 'en' });
+  assert.equal(pickText({}, ['vi']), null);
+});

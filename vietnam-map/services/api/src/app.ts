@@ -8,12 +8,15 @@ import { mapRoutes } from './routes/map.ts';
 import { econAdminRoutes } from './routes/econAdmin.ts';
 import { investRoutes } from './routes/invest.ts';
 import { investAdminRoutes } from './routes/investAdmin.ts';
+import { bizRoutes } from './routes/biz.ts';
+import { bizAdminRoutes } from './routes/bizAdmin.ts';
+import { createMailer, type Mailer } from './biz/mailer.ts';
 
-export async function buildApp(db: Db, opts: { logger?: boolean; rawDir?: string } = {}) {
+export async function buildApp(db: Db, opts: { logger?: boolean; rawDir?: string; mailer?: Mailer } = {}) {
   const app = Fastify({ logger: opts.logger ?? false });
   await app.register(cors, {
     origin: config.corsOrigin === '*' ? true : config.corsOrigin.split(','),
-    methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['content-type', 'authorization', 'x-reviewer'],
   });
   app.addContentTypeParser(['text/csv', 'text/plain'], { parseAs: 'string', bodyLimit: 20 * 1024 * 1024 }, (_req, body, done) => done(null, body));
@@ -32,5 +35,8 @@ export async function buildApp(db: Db, opts: { logger?: boolean; rawDir?: string
   await app.register(econAdminRoutes, { db });
   await app.register(investRoutes, { db });
   await app.register(investAdminRoutes, { db, rawDir: opts.rawDir });
+  const mailer = opts.mailer ?? createMailer();
+  await app.register(bizRoutes, { db, mailer });
+  await app.register(bizAdminRoutes, { db, mailer });
   return app;
 }

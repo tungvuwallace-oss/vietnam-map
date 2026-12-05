@@ -29,6 +29,7 @@ async function reportWrong(lang: Lang, kind: EconFeatureKind, id: string, name: 
 
 /** Thẻ chi tiết chủ thể OCOP hoặc KCN/CCN, luôn kèm nguồn gốc và trạng thái xác minh. */
 import { SectorChips, useSectorLabel } from './SectorChips';
+import { BizProfileBlock, BizProductBlock } from './BizProfile';
 
 export function EconPanel({ kind, id, onClose, onDirections, onOpen, onInquire }: Props) {
   const { t, tl, num: fmt, date: day, lang } = useI18n();
@@ -79,6 +80,7 @@ export function EconPanel({ kind, id, onClose, onDirections, onOpen, onInquire }
             {rec.public_phone && <><dt>{t('econ.phone')}</dt><dd><a href={`tel:${rec.public_phone}`}>{rec.public_phone}</a></dd></>}
             {rec.website && <><dt>{t('econ.website')}</dt><dd><a href={rec.website} target="_blank" rel="noreferrer">{rec.website}</a></dd></>}
             {!pt && <><dt>{t('econ.location')}</dt><dd className="muted">{t('econ.noPoint')}</dd></>}
+            {pt && rec.location_source === 'self_declared' && <><dt>{t('econ.location')}</dt><dd className="muted">{t('bizpub.locSelf')}</dd></>}
           </>
         ) : (
           <>
@@ -98,6 +100,8 @@ export function EconPanel({ kind, id, onClose, onDirections, onOpen, onInquire }
         )}
       </dl>
 
+      {kind === 'ocop' && <BizProfileBlock profile={data.profile} />}
+
       {kind === 'ocop' && (
         <div className="products">
           <h3>{t('econ.products', { n: data.products.length })}</h3>
@@ -111,6 +115,7 @@ export function EconPanel({ kind, id, onClose, onDirections, onOpen, onInquire }
                   {p.product_group && (lang !== 'vi' || !p.sector_code) && <span className="muted"> · {t('sector.sourceGroup')}: {p.product_group}</span>}
                 </div>
                 {p.product_description && <div className="small-line">{p.product_description}</div>}
+                <BizProductBlock profile={p.profile} />
                 <div className="muted small-line">
                   <span className={`cert c-${p.public_status}`}>{tl('cert', p.public_status)}</span>
                   {p.valid_until && ` · ${t('econ.validUntil', { d: day(p.valid_until) })}`}
@@ -131,6 +136,8 @@ export function EconPanel({ kind, id, onClose, onDirections, onOpen, onInquire }
         {pt && <button className={kind === 'industrial' && onInquire ? '' : 'primary'} onClick={() => onDirections(pt[0], pt[1], local ?? name)}>{t('common.directions')}</button>}
         <button onClick={() => reportWrong(lang, kind, id, name, pt)}>{t('econ.report')}</button>
       </div>
+      {kind === 'ocop' && !data.managed_by_owner && <a className="small biz-claim-link" href={`#/biz/claim/${encodeURIComponent(id)}`}>{t('bizpub.claim')}</a>}
+      {kind === 'ocop' && data.managed_by_owner && <div className="muted tiny">{t('bizpub.managed')}</div>}
     </section>
   );
 }

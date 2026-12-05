@@ -11,6 +11,14 @@ export const config = {
   opensearchUrl: process.env.OPENSEARCH_URL ?? '',
   adminToken: process.env.ADMIN_TOKEN ?? '',
   corsOrigin: process.env.CORS_ORIGIN ?? '*',
+  /** Địa chỉ web công khai, dùng để dựng liên kết trong email (xác minh, đặt lại mật khẩu). */
+  publicWebUrl: (process.env.PUBLIC_WEB_URL ?? 'http://localhost:5173').replace(/\/+$/, ''),
+  /** SMTP để gửi email cổng doanh nghiệp, vd smtps://user:pass@smtp.example.com:465. Trống → chỉ ghi log (dev). */
+  smtpUrl: process.env.SMTP_URL ?? '',
+  mailFrom: process.env.MAIL_FROM ?? 'Vietnam Map <no-reply@localhost>',
+  production: process.env.NODE_ENV === 'production',
+  /** CHỈ dev/test: trả token xác minh/đặt lại trong phản hồi API khi chưa có SMTP. Luôn tắt khi NODE_ENV=production. */
+  bizDevEchoTokens: process.env.NODE_ENV !== 'production' && process.env.BIZ_DEV_ECHO_TOKENS === '1',
 };
 
 export function assertAdminToken(): void {

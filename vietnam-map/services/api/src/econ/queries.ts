@@ -4,6 +4,7 @@ import { LEGAL_STATUSES, OPERATING_STATUSES, VERIFICATION_STATUSES, ENTITY_TYPES
 import type { Db } from '../db.ts';
 import { HttpError, Where, list, num, spatialFilters, limit, type Query } from '../params.ts';
 import { attachLocalNames, editionOf } from '../invest/queries.ts';
+import { entityProfile, productProfiles, publicEntityProfile, publicProductProfile } from '../biz/profiles.ts';
 
 const DISPLAY = ['operating', 'partially_operating', 'under_construction', 'established', 'planned', 'inactive', 'unknown'] as const;
 
@@ -37,7 +38,7 @@ export async function ocopEntitiesFC(db: Db, q: Query): Promise<FeatureCollectio
   const rows = (await db.query(
     `SELECT id, display_name AS name, entity_type, province_name_current AS province, commune_name_current AS commune,
             products_valid, max_star, sectors, product_names, verification_status, geocode_precision, last_verified_at,
-            ST_AsGeoJSON(geom, 6)::json AS geometry
+            location_source, has_profile, ST_AsGeoJSON(geom, 6)::json AS geometry
      FROM econ.v_map_ocop_entities ${w} ORDER BY id LIMIT ${lim}`, w.params)).rows;
   return toFC(rows, { layer: 'ocop_entities', count: rows.length, truncated: rows.length === lim });
 }
@@ -134,6 +135,13 @@ export async function ocopEntityDetail(db: Db, id: string) {
   if (!e) throw new HttpError(404, 'Không tìm thấy chủ thể OCOP');
   if (e.merged_into) return { redirect: e.merged_into };
   if (!e.point_published) e.geometry = null;
+  // Hồ sơ tự khai (đã duyệt quyền quản lý): luôn gắn nhãn "doanh nghiệp tự cung cấp", tách khỏi dữ liệu chính thức.
+  const profile = publicEntityProfile(await entityProfile(db, id));
+  e.location_source = e.point_published ? 'official' : null;
+  if (!e.point_published && profile?.location) {
+    e.geometry = { type: 'Point', coordinates: [profile.location.lng, profile.location.lat] };
+    e.location_source = 'self_declared';
+  }
   const products = (await db.query(
     `SELECT id, product_name, product_group, sector_code, product_description, star_rating, recognition_decision_no, recognition_date, valid_until,
             certification_status, public_status, product_image_url, ${PROVENANCE_COLS}
@@ -143,7 +151,10 @@ export async function ocopEntityDetail(db: Db, id: string) {
             CASE WHEN geocode_precision IN ('rooftop','parcel','street') THEN ST_AsGeoJSON(geom, 6)::json END AS geometry
      FROM econ.ocop_locations WHERE entity_id = $1 AND verification_status <> 'rejected'`, [id])).rows;
   e.sectors = [...new Set(products.map((p: any) => p.sector_code).filter(Boolean))].sort();
-  return { entity: e, products, locations, source: await sourceOf(db, e.source_id) };
+  const pp = await productProfiles(db, products.map((p: any) => p.id));
+  for (const p of products) p.profile = publicProductProfile(pp.get(p.id));
+  const managed = (await db.query(`SELECT EXISTS (SELECT 1 FROM econ.entity_claims WHERE entity_id = $1 AND status = 'approved') AS m`, [id])).rows[0].m;
+  return { entity: e, products, locations, profile, managed_by_owner: managed, source: await sourceOf(db, e.source_id) };
 }
 
 export async function industrialDetail(db: Db, id: string, q: Query = {}) {
@@ -183,6 +194,13 @@ export async function econSearch(db: Db, q: Query) {
              (m.id IS NOT NULL), ST_Y(m.geom), ST_X(m.geom), similarity(app.vn_ascii(p.product_name), $1), p.entity_id
       FROM econ.v_ocop_products_public p JOIN econ.ocop_entities e ON e.id = p.entity_id LEFT JOIN econ.v_map_ocop_entities m ON m.id = p.entity_id
       WHERE e.merged_into IS NULL AND app.vn_ascii(p.product_name) LIKE $2)
+     UNION ALL
+     (SELECT 'ocop_entity', e.id, e.display_name, e.province_name_current, e.verification_status,
+             (m.id IS NOT NULL), ST_Y(m.geom), ST_X(m.geom), 0.25::real, e.id
+      FROM econ.entity_profiles pr JOIN econ.ocop_entities e ON e.id = pr.entity_id LEFT JOIN econ.v_map_ocop_entities m ON m.id = e.id
+      WHERE NOT pr.hidden AND e.verification_status <> 'rejected' AND e.merged_into IS NULL
+        AND app.vn_ascii(e.display_name) NOT LIKE $2
+        AND app.vn_ascii(concat_ws(' ', pr.description::text, pr.cooperation_note::text, array_to_string(pr.certifications, ' '))) LIKE $2)
      UNION ALL
      (SELECT a.asset_type, a.id, a.name, a.province_name_current, a.verification_status,
              (a.centroid IS NOT NULL), ST_Y(a.centroid), ST_X(a.centroid), similarity(app.vn_ascii(a.name), $1), NULL

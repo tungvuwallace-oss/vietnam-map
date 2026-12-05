@@ -8,15 +8,19 @@ import { EconAdminPage } from './components/EconAdminPage';
 import { CoveragePage } from './components/CoveragePage';
 import { InvestPage } from './components/InvestPage';
 import { InvestAdminPage } from './components/InvestAdminPage';
+import { BizPage } from './components/BizPage';
+import { BizAdminPage } from './components/BizAdminPage';
 
 // Bản đồ dùng hash "#zoom/lat/lng"; các trang khác dùng "#/…".
 function page() {
   const h = window.location.hash;
   if (h.startsWith('#/admin/econ')) return <EconAdminPage />;
   if (h.startsWith('#/admin/invest')) return <InvestAdminPage />;
+  if (h.startsWith('#/admin/biz')) return <BizAdminPage />;
   if (h.startsWith('#/admin')) return <AdminPage />;
   if (h.startsWith('#/coverage')) return <CoveragePage />;
   if (h.startsWith('#/invest')) return <InvestPage />;
+  if (h.startsWith('#/biz')) return <BizPage />;
   return <App />;
 }
 

@@ -19,12 +19,13 @@ export function LangBar() {
   );
 }
 
-export function TopNav({ current }: { current: 'map' | 'invest' }) {
+export function TopNav({ current }: { current: 'map' | 'invest' | 'biz' }) {
   const { t } = useI18n();
   return (
     <nav className="topnav">
       <a href="#5/16/106" className={current === 'map' ? 'active' : ''}>{t('nav.map')}</a>
       <a href="#/invest" className={current === 'invest' ? 'active' : ''}>{t('nav.invest')}</a>
+      <a href="#/biz" className={current === 'biz' ? 'active' : ''}>{t('nav.biz')}</a>
     </nav>
   );
 }

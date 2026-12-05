@@ -108,6 +108,8 @@ export interface OcopProductRow {
   id: string; product_name: string; product_group: string | null; sector_code: string | null; star_rating: number | null;
   public_status: string; valid_until: string | null; verification_status: string; source_id: string; source_url: string;
   entity_id: string; entity_name: string; entity_type: string; has_point: boolean;
+  /** Phần doanh nghiệp tự cung cấp (đa ngữ). */
+  profile_description?: Partial<Record<string, string>> | null; entity_seeking?: string[] | null;
 }
 
 export const investApi = {
