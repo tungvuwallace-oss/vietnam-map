@@ -1,4 +1,4 @@
-// Style MapLibre cho bản đồ nền PMTiles (schema OpenMapTiles do Planetiler build), nhãn tiếng Việt.
+// Style MapLibre cho bản đồ nền PMTiles (schema OpenMapTiles do Planetiler build), nhãn theo ngôn ngữ giao diện (mặc định tiếng Việt).
 // Quy tắc chủ quyền (xem pipeline/boundaries/README.md):
 //  - ẩn mọi đường ranh giới OSM có disputed=1 hoặc maritime=1;
 //  - ẩn nhãn biển/đảo OSM trong khung Biển Đông, thay bằng lớp sovereignty-labels.geojson do Vietnam Map kiểm soát.
@@ -10,7 +10,33 @@ const BOUNDARIES = import.meta.env.VITE_BOUNDARIES_URL ?? 'http://localhost:8080
 // TODO trước khi ra mắt: tự host glyph trên CDN của Vietnam Map.
 const GLYPHS = 'https://protomaps.github.io/basemaps-assets/fonts/{fontstack}/{range}.pbf';
 
-const NAME: ExpressionSpecification = ['coalesce', ['get', 'name:vi'], ['get', 'name'], ['get', 'name:latin']];
+export type MapLang = 'vi' | 'en' | 'zh' | 'ja' | 'ko';
+
+/** Một dòng: tên theo ngôn ngữ giao diện → tên tiếng Việt → tên gốc. Dùng cho nhãn chạy theo đường. */
+export function lineName(lang: MapLang = 'vi'): ExpressionSpecification {
+  if (lang === 'vi') return ['coalesce', ['get', 'name:vi'], ['get', 'name'], ['get', 'name:latin']];
+  return ['coalesce', ['get', `name:${lang}`], ['get', 'name:vi'], ['get', 'name'], ['get', 'name:latin']];
+}
+
+/**
+ * Nhãn điểm: với giao diện ngoại ngữ, nếu OSM có tên ngôn ngữ đó thì hiện thêm tên tiếng Việt nhỏ bên dưới
+ * (để khớp biển báo, địa chỉ). Không có tên ngôn ngữ đó → chỉ hiện tên tiếng Việt; không tự dịch.
+ */
+export function pointName(lang: MapLang = 'vi'): ExpressionSpecification {
+  if (lang === 'vi') return lineName('vi');
+  const local = ['get', `name:${lang}`] as ExpressionSpecification;
+  const vi = ['coalesce', ['get', 'name:vi'], ['get', 'name']] as ExpressionSpecification;
+  return ['case',
+    ['all', ['has', `name:${lang}`], ['!=', local, vi]],
+    ['format', local, {}, '\n', {}, vi, { 'font-scale': 0.8 }],
+    lineName(lang)];
+}
+
+/** Lớp nền dùng nhãn tên OSM: [id, kiểu nhãn]. Lớp chủ quyền không nằm ở đây — nhãn của nó do Vietnam Map kiểm soát. */
+export const BASEMAP_LABEL_LAYERS: Array<[string, 'line' | 'point']> = [
+  ['water-name', 'point'], ['road-name', 'line'], ['place-minor', 'point'], ['place-town', 'point'],
+  ['place-city', 'point'], ['place-island', 'point'], ['place-country', 'point'],
+];
 const FONT = ['Noto Sans Regular'];
 const FONT_BOLD = ['Noto Sans Medium'];
 
@@ -20,7 +46,8 @@ const EAST_SEA: ExpressionSpecification = ['within', {
   coordinates: [[[108.8, 6.0], [118.0, 6.0], [118.0, 21.0], [108.8, 21.0], [108.8, 6.0]]],
 }];
 
-export function buildStyle(): StyleSpecification {
+export function buildStyle(lang: MapLang = 'vi'): StyleSpecification {
+  const NAME = pointName(lang);
   return {
     version: 8,
     glyphs: GLYPHS,
@@ -64,7 +91,7 @@ export function buildStyle(): StyleSpecification {
         layout: { 'text-field': NAME, 'text-font': ['Noto Sans Italic'], 'text-size': 12 },
         paint: { 'text-color': '#4a7fa0', 'text-halo-color': '#fff', 'text-halo-width': 1 } },
       { id: 'road-name', type: 'symbol', source: 'basemap', 'source-layer': 'transportation_name', minzoom: 13,
-        layout: { 'symbol-placement': 'line', 'text-field': NAME, 'text-font': FONT, 'text-size': 11 },
+        layout: { 'symbol-placement': 'line', 'text-field': lineName(lang), 'text-font': FONT, 'text-size': 11 },
         paint: { 'text-color': '#555', 'text-halo-color': '#fff', 'text-halo-width': 1.2 } },
       { id: 'place-minor', type: 'symbol', source: 'basemap', 'source-layer': 'place', minzoom: 11,
         filter: ['all', ['in', ['get', 'class'], ['literal', ['village', 'suburb', 'quarter', 'neighbourhood', 'hamlet']]], ['!', EAST_SEA]],

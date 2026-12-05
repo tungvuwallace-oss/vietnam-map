@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import maplibregl, { type Map as MlMap, type GeoJSONSource } from 'maplibre-gl';
 import { Protocol } from 'pmtiles';
 import type { TravelMode } from '@vnmap/core';
-import { buildStyle } from './map/style';
+import { buildStyle, BASEMAP_LABEL_LAYERS, lineName, pointName } from './map/style';
 import { api, type Place, type PlaceHit, type Route } from './api';
 import { SearchBox } from './components/SearchBox';
 import { PlacePanel } from './components/PlacePanel';
@@ -53,12 +53,21 @@ export function App() {
   const layersRef = useRef(layers);
   layersRef.current = layers;
 
+  // Nhãn bản đồ nền theo ngôn ngữ giao diện
+  useEffect(() => {
+    const m = map.current;
+    if (!m || !mapReady) return;
+    for (const [id, kind] of BASEMAP_LABEL_LAYERS) {
+      if (m.getLayer(id)) m.setLayoutProperty(id, 'text-field', kind === 'line' ? lineName(lang) : pointName(lang));
+    }
+  }, [lang, mapReady]);
+
   // Khởi tạo bản đồ
   useEffect(() => {
     if (!container.current || map.current) return;
     const m = new maplibregl.Map({
       container: container.current,
-      style: buildStyle(),
+      style: buildStyle(langRef.current),
       center: VIETNAM_CENTER,
       zoom: 5,
       maxBounds: [[95, 2], [125, 27]],
