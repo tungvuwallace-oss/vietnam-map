@@ -1,5 +1,5 @@
 import { EDITION_IDS, type EditionId, type Lang } from '@vnmap/core';
-import { useI18n, setLang, setEdition, LANG_NAME } from '../i18n';
+import { useI18n, setLang, setEdition, LANG_NAME, translate } from '../i18n';
 
 /** Chọn ngôn ngữ (trong phiên bản) và — nếu bản build không cố định — chọn phiên bản thị trường. */
 export function LangBar() {
@@ -19,8 +19,10 @@ export function LangBar() {
   );
 }
 
-export function TopNav({ current }: { current: 'map' | 'invest' | 'biz' }) {
-  const { t } = useI18n();
+/** `lang` ghi đè ngôn ngữ chung (vd cổng doanh nghiệp có bộ chọn Việt/Anh riêng). */
+export function TopNav({ current, lang: forced }: { current: 'map' | 'invest' | 'biz'; lang?: Lang }) {
+  const { t: tg } = useI18n();
+  const t = (k: string) => (forced ? translate(forced, k) : tg(k));
   return (
     <nav className="topnav">
       <a href="#5/16/106" className={current === 'map' ? 'active' : ''}>{t('nav.map')}</a>

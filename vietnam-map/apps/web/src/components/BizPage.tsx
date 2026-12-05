@@ -40,7 +40,7 @@ export function BizPage() {
     <div className="page invest biz">
       <header className="page-head">
         <div className="brand">{t('brand')}</div>
-        <TopNav current="biz" />
+        <TopNav current="biz" lang={pl} />
         <div className="langbar">
           <select aria-label="Language" value={pl} onChange={(e) => { const l = e.target.value as PL; setPl(l); store.set(l); }}>
             <option value="vi">Tiếng Việt</option><option value="en">English</option>
@@ -284,7 +284,7 @@ function LangTabs({ value, onChange, label, rows = 4, max }: { value: Partial<Re
 }
 const x2html = (l: Lang) => (l === 'zh' ? 'zh-CN' : l);
 
-function EntityEditor({ t, id, setAuthed }: Ctx & { id: string }) {
+function EntityEditor({ t, pl, id, setAuthed }: Ctx & { id: string }) {
   const [data, setData] = useState<Awaited<ReturnType<typeof bizApi.entity>> | null>(null);
   const [f, setF] = useState<any>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -335,8 +335,8 @@ function EntityEditor({ t, id, setAuthed }: Ctx & { id: string }) {
         <h3>{t('biz.official')}</h3>
         <p className="muted small">{t('biz.officialNote')}</p>
         <dl>
-          <dt>{translate('vi', 'econ.province')}</dt><dd>{[o.commune_name_current, o.province_name_current].filter(Boolean).join(', ')}</dd>
-          {o.address_current && <><dt>{translate('vi', 'econ.address')}</dt><dd>{o.address_current}</dd></>}
+          <dt>{t('econ.province')}</dt><dd>{[o.commune_name_current, o.province_name_current].filter(Boolean).join(', ')}</dd>
+          {o.address_current && <><dt>{t('econ.address')}</dt><dd>{o.address_current}</dd></>}
           <dt>Nguồn / Source</dt><dd><a href={o.source_url} target="_blank" rel="noreferrer">{o.source_id}</a></dd>
         </dl>
         <a href={`?ocop=${encodeURIComponent(id)}#6/16/106`} target="_blank" rel="noreferrer" className="small">{t('biz.viewPublic')}</a>
@@ -386,7 +386,7 @@ function EntityEditor({ t, id, setAuthed }: Ctx & { id: string }) {
       </form>
 
       <h3>{t('biz.products')} ({data.products.length})</h3>
-      {data.products.map((pr) => <ProductEditor key={pr.id} t={t} product={pr} />)}
+      {data.products.map((pr) => <ProductEditor key={pr.id} t={t} pl={pl} product={pr} />)}
 
       <h3>{t('biz.history')}</h3>
       {history === null ? <button onClick={() => bizApi.revisions(id).then((r) => setHistory(r.results))}>{t('biz.history')}</button> : (
@@ -396,7 +396,7 @@ function EntityEditor({ t, id, setAuthed }: Ctx & { id: string }) {
   );
 }
 
-function ProductEditor({ t, product }: { t: Ctx['t']; product: any }) {
+function ProductEditor({ t, pl, product }: { t: Ctx['t']; pl: PL; product: any }) {
   const p = product.profile ?? {};
   const [f, setF] = useState({ description: p.description ?? {}, specifications: p.specifications ?? '', annual_output: p.annual_output ?? '', min_order: p.min_order ?? '' });
   const [msg, setMsg] = useState<ReactNode>(null);
@@ -407,7 +407,7 @@ function ProductEditor({ t, product }: { t: Ctx['t']; product: any }) {
     }}>
       <div>
         <strong>{product.product_name}</strong> {product.star_rating && <span className="stars">{'★'.repeat(product.star_rating)}</span>}{' '}
-        {product.sector_code && <SectorChips codes={[product.sector_code]} />}
+        {product.sector_code && <SectorChips codes={[product.sector_code]} lang={pl} />}
         <div className="muted small">{product.recognition_decision_no ?? ''} {product.valid_until ? `· ${product.valid_until}` : ''} · {product.public_status}</div>
       </div>
       {p.hidden && <div className="error">{t('biz.hiddenByAdmin', { reason: p.hidden_reason ?? '' })}</div>}
