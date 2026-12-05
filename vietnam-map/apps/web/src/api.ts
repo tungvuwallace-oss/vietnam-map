@@ -54,8 +54,8 @@ export const api = {
     get<{ address: { housenumber: string; street?: string } | null; place: { id: number; name: string } | null; admin: Array<{ name: string; level: number }> | null }>(
       `/reverse?lat=${lat}&lng=${lng}`,
     ),
-  route: (from: [number, number], to: [number, number], mode: TravelMode) =>
-    get<{ routes: Route[] }>(`/route?from=${from.join(',')}&to=${to.join(',')}&mode=${mode}`),
+  route: (from: [number, number], to: [number, number], mode: TravelMode, lang = 'vi') =>
+    get<{ routes: Route[] }>(`/route?from=${from.join(',')}&to=${to.join(',')}&mode=${mode}&lang=${lang}`),
   contribute: async (kind: string, payload: Record<string, unknown>) => {
     const res = await fetch(`${API}/contributions`, {
       method: 'POST',

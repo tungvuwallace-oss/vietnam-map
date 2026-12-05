@@ -104,7 +104,7 @@ make sync / POST /admin/sync/:adapter (thủ công) ─┘            │
 
 ## 5. Còn lại sau đợt này
 
-- RoutePanel và ReportDialog (chỉ đường, góp ý chung) chưa dịch; trang quản trị giữ tiếng Việt.
+- Chỉ đường (hướng dẫn rẽ, thời gian, quãng đường) và form góp ý đã dịch cho cả 5 ngôn ngữ (API `/route?lang=`). Trang quản trị giữ tiếng Việt.
 - Tên đa ngữ cho 34 tỉnh phụ thuộc quyết định ở mục 4.2.
 - Toạ độ KCN từ investvietnam cần đối chiếu ranh giới tỉnh (cần `admin_areas.geom`) trước khi công khai.
 - Liên hệ cơ quan nhận chuyển tiếp yêu cầu nhà đầu tư (Sở Tài chính / BQL KCN từng tỉnh): hiện quản trị viên nhập tay ở `forwarded_to`.

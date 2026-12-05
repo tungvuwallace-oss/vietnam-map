@@ -1,15 +1,14 @@
 import { useState, type FormEvent } from 'react';
 import type { Picked } from '../App';
 import { api } from '../api';
+import { useI18n } from '../i18n';
 
 type Kind = 'report_issue' | 'new_place' | 'edit_place' | 'close_place';
 
-const CATEGORIES: Array<[string, string]> = [
-  ['amenity', 'Quán ăn, tiện ích'], ['shop', 'Cửa hàng'], ['tourism', 'Du lịch, lưu trú'],
-  ['historic', 'Di tích'], ['craft', 'Làng nghề, thủ công'], ['office', 'Doanh nghiệp, văn phòng'],
-];
+const CATEGORIES = ['amenity', 'shop', 'tourism', 'historic', 'craft', 'office'];
 
 export function ReportDialog({ at, onClose }: { at: Picked; onClose: () => void }) {
+  const { t } = useI18n();
   const hasPlace = Boolean(at.place);
   const [kind, setKind] = useState<Kind>(hasPlace ? 'edit_place' : 'report_issue');
   const [message, setMessage] = useState('');
@@ -47,47 +46,47 @@ export function ReportDialog({ at, onClose }: { at: Picked; onClose: () => void 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
       <form className="dialog" onClick={(e) => e.stopPropagation()} onSubmit={submit}>
-        <h2>Góp ý cho bản đồ</h2>
+        <h2>{t('report.title')}</h2>
         {state === 'done' ? (
           <>
-            <p>Cảm ơn bạn! Góp ý sẽ được biên tập viên duyệt trước khi hiển thị.</p>
-            <div className="actions"><button type="button" className="primary" onClick={onClose}>Đóng</button></div>
+            <p>{t('report.done')}</p>
+            <div className="actions"><button type="button" className="primary" onClick={onClose}>{t('common.close')}</button></div>
           </>
         ) : (
           <>
-            <label>Loại góp ý
+            <label>{t('report.kind')}
               <select value={kind} onChange={(e) => setKind(e.target.value as Kind)}>
-                <option value="report_issue">Báo lỗi bản đồ (đường, chỉ dẫn sai…)</option>
-                {!hasPlace && <option value="new_place">Thêm địa điểm còn thiếu</option>}
-                {hasPlace && <option value="edit_place">Sửa thông tin địa điểm</option>}
-                {hasPlace && <option value="close_place">Địa điểm đã đóng cửa</option>}
+                <option value="report_issue">{t('report.k.report_issue')}</option>
+                {!hasPlace && <option value="new_place">{t('report.k.new_place')}</option>}
+                {hasPlace && <option value="edit_place">{t('report.k.edit_place')}</option>}
+                {hasPlace && <option value="close_place">{t('report.k.close_place')}</option>}
               </select>
             </label>
 
             {(kind === 'new_place' || kind === 'edit_place') && (
               <>
-                <label>Tên<input value={name} onChange={(e) => setName(e.target.value)} required minLength={2} /></label>
+                <label>{t('report.name')}<input value={name} onChange={(e) => setName(e.target.value)} required minLength={2} /></label>
                 {kind === 'new_place' && (
-                  <label>Loại
+                  <label>{t('report.category')}
                     <select value={category} onChange={(e) => setCategory(e.target.value)}>
-                      {CATEGORIES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                      {CATEGORIES.map((v) => <option key={v} value={v}>{t(`report.c.${v}`)}</option>)}
                     </select>
                   </label>
                 )}
-                <label>Điện thoại<input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" /></label>
+                <label>{t('econ.phone')}<input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" /></label>
               </>
             )}
 
-            <label>{kind === 'report_issue' ? 'Mô tả lỗi' : 'Ghi chú (không bắt buộc)'}
+            <label>{kind === 'report_issue' ? t('report.describe') : t('report.note')}
               <textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={3}
                 required={kind === 'report_issue' || kind === 'close_place'} minLength={kind === 'report_issue' ? 5 : 0} />
             </label>
 
             {state === 'error' && <div className="error">{error}</div>}
             <div className="actions">
-              <button type="button" onClick={onClose}>Huỷ</button>
+              <button type="button" onClick={onClose}>{t('report.cancel')}</button>
               <button type="submit" className="primary" disabled={state === 'sending'}>
-                {state === 'sending' ? 'Đang gửi…' : 'Gửi góp ý'}
+                {state === 'sending' ? t('inq.sending') : t('report.submit')}
               </button>
             </div>
           </>

@@ -2,8 +2,8 @@
 
 import type { FastifyInstance } from 'fastify';
 import {
-  normalizeQuery, isTravelMode, buildValhallaRoute, decodePolyline, viInstruction,
-  assessRisk, validateContribution, type ValhallaManeuver,
+  normalizeQuery, isTravelMode, buildValhallaRoute, decodePolyline, routeInstruction, isLang,
+  assessRisk, validateContribution, type ValhallaManeuver, type Lang,
 } from '@vnmap/core';
 import type { Db } from '../db.ts';
 import { config } from '../config.ts';
@@ -78,7 +78,8 @@ export async function coreRoutes(app: FastifyInstance, { db }: { db: Db }) {
     const data = (await res.json().catch(() => ({}))) as any;
     if (!res.ok) throw new HttpError(res.status === 400 ? 404 : 502, data?.error_code === 442 ? 'Không tìm được đường đi giữa hai điểm' : 'Không tìm được đường đi');
     const trips = [data.trip, ...(data.alternates ?? []).map((a: any) => a.trip)].filter(Boolean);
-    return { routes: trips.map(toRoute) };
+    const lang = isLang(q.lang) ? q.lang : 'vi';
+    return { routes: trips.map((t) => toRoute(t, lang)) };
   });
 
   app.post('/contributions', async (req, reply) => {
@@ -122,14 +123,14 @@ export async function coreRoutes(app: FastifyInstance, { db }: { db: Db }) {
   });
 }
 
-function toRoute(trip: any) {
+function toRoute(trip: any, lang: Lang) {
   const legs: any[] = trip.legs ?? [];
   const coordinates = legs.flatMap((l) => decodePolyline(l.shape, 6));
   return {
     distanceKm: trip.summary?.length ?? 0,
     durationS: trip.summary?.time ?? 0,
     geometry: { type: 'LineString' as const, coordinates },
-    steps: legs.flatMap((l) => (l.maneuvers ?? []).map((m: ValhallaManeuver) => ({ text: viInstruction(m), distanceKm: m.length, durationS: m.time }))),
+    steps: legs.flatMap((l) => (l.maneuvers ?? []).map((m: ValhallaManeuver) => ({ text: routeInstruction(m, lang), distanceKm: m.length, durationS: m.time }))),
   };
 }
 

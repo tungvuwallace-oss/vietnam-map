@@ -204,7 +204,7 @@ export function App() {
             routes={routes}
             onRoute={async (mode: TravelMode) => {
               if (!routing.from) return;
-              const res = await api.route([routing.from.lng, routing.from.lat], [routing.to.lng, routing.to.lat], mode);
+              const res = await api.route([routing.from.lng, routing.from.lat], [routing.to.lng, routing.to.lat], mode, lang);
               setRoutes(res.routes);
             }}
             onClose={closeRoute}

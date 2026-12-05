@@ -101,3 +101,16 @@ test('validateContribution', () => {
   assert.ok(!validateContribution('hack', {}).ok);
   assert.ok(validateContribution('report_issue', { message: 'Đường này cấm xe máy' }).ok);
 });
+
+test('hướng dẫn chỉ đường đa ngữ', async () => {
+  const { routeInstruction, formatDuration: fd, formatDistance: fdist, TRAVEL_MODE_LABEL } = await import('./index.ts');
+  const m = { type: 10, street_names: ['Tràng Tiền'], length: 0.3, time: 60 };
+  assert.equal(routeInstruction(m, 'en'), 'Turn right onto Tràng Tiền');
+  assert.equal(routeInstruction(m, 'zh'), '右转，进入Tràng Tiền');
+  assert.equal(routeInstruction({ type: 26, roundabout_exit_count: 3, length: 0, time: 0 }, 'ko'), '회전교차로 진입 후 3번째 출구');
+  assert.equal(routeInstruction({ type: 4, length: 0, time: 0 }, 'ja'), '目的地に到着しました');
+  assert.equal(fd(3900, 'en'), '1 h 5 min');
+  assert.equal(fd(600, 'ko'), '10분');
+  assert.equal(fdist(3.24, 'en'), '3.2 km');
+  assert.equal(TRAVEL_MODE_LABEL.zh.motorbike, '摩托车');
+});
