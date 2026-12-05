@@ -15,6 +15,7 @@ import { config } from './config.ts';
 import { buildApp } from './app.ts';
 import { stageCsv, publishBatch } from './econ/importer.ts';
 import { resolveReview, correctRecord } from './econ/review.ts';
+import { thanhHoaSample } from './sync/test-xlsx.ts';
 
 const URL = process.env.TEST_DATABASE_URL;
 const skip = !URL && 'đặt TEST_DATABASE_URL để chạy test tích hợp PostGIS';
@@ -245,6 +246,31 @@ test('đồng bộ mtqg: ghi số liệu tổng hợp, tên tỉnh cũ vào hàn
   // số liệu tổng hợp không bao giờ thành điểm
   const pts = await db.query(`SELECT count(*)::int AS n FROM econ.v_map_ocop_entities`);
   assert.ok(pts.rows[0].n >= 0);
+});
+
+test('đồng bộ OCOP cấp tỉnh: XLSX trên CKAN → chủ thể + sản phẩm có ngành, không có toạ độ, không dữ liệu cá nhân; lần sau "unchanged"', { skip }, async () => {
+  const XLSX_URL = 'https://opendata.thanhhoa.gov.vn/dataset/x/resource/y/download/con-thoi-han.xlsx';
+  const ckan = () => new Response(JSON.stringify({ success: true, result: { resources: [
+    { name: 'Danh sách cũ.xlsx', format: 'XLSX', url: 'https://opendata.thanhhoa.gov.vn/old.xlsx', last_modified: '2026-08-01T00:00:00' },
+    { name: 'Danh sách sản phẩm OCOP còn thời hạn (cập nhật 31_07_2026).xlsx', format: 'XLSX', url: XLSX_URL, last_modified: '2026-07-31T00:00:00' },
+  ] } }));
+  const server = fakeServer({
+    'https://opendata.thanhhoa.gov.vn/robots.txt': () => new Response('Access to this file is forbidden.', { status: 403 }),
+    'https://opendata.thanhhoa.gov.vn/api/3/action/package_show?id=danh-sach-cac-san-pham-ocop-tinh-thanh-hoa': ckan,
+    [XLSX_URL]: () => new Response(thanhHoaSample()),
+  });
+  resetFetcherState();
+  const [r] = await runSync(db, ['ocop-thanhhoa'], { ...SYNC, fetchImpl: server });
+  assert.equal(r!.status, 'ok', r!.message);
+  const prods = (await db.query(`SELECT p.product_name, p.sector_code, p.valid_until::text, e.entity_type, e.commune_name_current, e.public_phone, (e.geom IS NULL) AS no_point
+    FROM econ.ocop_products p JOIN econ.ocop_entities e ON e.id = p.entity_id WHERE p.source_id = 'SRC-OCOP-THANHHOA' ORDER BY p.product_name`)).rows;
+  assert.deepEqual(prods.map((x) => [x.product_name, x.sector_code]).sort(), [['Bánh TEST', 'food'], ['Chả TEST', 'food'], ['Cây cảnh TEST', null], ['Rượu TEST', 'beverage']].sort());
+  assert.ok(prods.every((x) => x.public_phone === null && x.no_point), 'không lưu điện thoại, không có điểm trên bản đồ');
+  const src = (await db.query(`SELECT redistribution_allowed, license_status FROM econ.sources WHERE source_id = 'SRC-OCOP-THANHHOA'`)).rows[0];
+  assert.deepEqual(src, { redistribution_allowed: true, license_status: 'facts_attribution' });
+  resetFetcherState();
+  const [again] = await runSync(db, ['ocop-thanhhoa'], { ...SYNC, fetchImpl: server });
+  assert.equal(again!.status, 'unchanged');
 });
 
 test('đồng bộ: robots.txt cấm → blocked, đếm lỗi liên tiếp; nguồn chưa cho phép → chỉ staging', { skip }, async () => {

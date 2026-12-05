@@ -26,7 +26,9 @@ export interface FetchResult {
   url: string;
   status: number;           // 200 hoặc 304
   notModified: boolean;
-  text: string;             // rỗng nếu 304
+  text: string;             // rỗng nếu 304 hoặc binary
+  /** Nội dung gốc khi gọi với binary: true (vd file XLSX). */
+  bytes?: Uint8Array;
   sha256: string;           // của text (rỗng nếu 304)
   etag?: string;
   lastModified?: string;
@@ -42,6 +44,8 @@ export interface FetchOptions {
   /** Tên file khi lưu bản gốc. */
   rawName?: string;
   timeoutMs?: number;
+  /** Đọc nội dung dạng nhị phân (bytes) thay vì văn bản. */
+  binary?: boolean;
 }
 
 export interface FetcherOptions {
@@ -134,18 +138,19 @@ export class PoliteFetcher {
         continue;
       }
       if (!res.ok) throw new AccessBarrier('network', `${u.host} trả về HTTP ${res.status} sau ${attempt + 1} lần thử`, url, res.status);
-      const text = await res.text();
-      const sha256 = createHash('sha256').update(text).digest('hex');
+      const bytes = opts.binary ? new Uint8Array(await res.arrayBuffer()) : undefined;
+      const text = bytes ? '' : await res.text();
+      const sha256 = createHash('sha256').update(bytes ?? text).digest('hex');
       const out: FetchResult = {
-        url, status: res.status, notModified: false, text, sha256,
+        url, status: res.status, notModified: false, text, sha256, ...(bytes ? { bytes } : {}),
         etag: res.headers.get('etag') ?? undefined, lastModified: res.headers.get('last-modified') ?? undefined,
       };
-      if (this.o.rawDir) out.rawPath = await this.keepRaw(text, sha256, opts.rawName ?? (u.pathname.split('/').pop() || 'index'));
+      if (this.o.rawDir) out.rawPath = await this.keepRaw(bytes ?? text, sha256, opts.rawName ?? (u.pathname.split('/').pop() || 'index'));
       return out;
     }
   }
 
-  private async keepRaw(text: string, sha: string, name: string): Promise<string> {
+  private async keepRaw(text: string | Uint8Array, sha: string, name: string): Promise<string> {
     const day = new Date().toISOString().slice(0, 10);
     const safe = name.normalize('NFD').replace(/[^\w.-]+/g, '_').slice(0, 80);
     const dest = path.join(this.o.rawDir!, this.o.adapter, day, `${sha.slice(0, 8)}-${safe}`);

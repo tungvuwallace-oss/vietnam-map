@@ -57,6 +57,8 @@ make sync / POST /admin/sync/:adapter (thủ công) ─┘            │
 | `mtqg-ocop` | mtqg.gov.vn, chỉ tiêu OCOP-01…10 | 24 h | `econ.aggregate_stats` (toàn quốc + 34 tỉnh) | Có (số liệu tổng hợp, ghi nguồn; không bao giờ thành điểm) |
 | `investvietnam-zones` | investvietnam.gov.vn, bản đồ KCN (vi + en) | 7 ngày | staging `industrial_parks` / `industrial_clusters`, `i18n_names` (en) | **Không**, đến khi có văn bản cho phép |
 | `wikidata-labels` | Wikidata SPARQL (CC0) | 7 ngày | `i18n_names` vi/en/zh/ja/ko cho tỉnh và KCN khớp chắc chắn | Có |
+| `ocop-thanhhoa` | Cổng dữ liệu mở Thanh Hoá (CKAN, file XLSX) | 7 ngày | `ocop_entities`, `ocop_products` (có ngành) | Có — theo quyết định dùng diện dữ liệu mở (mục 4, dòng 10) |
+| `ocop-sonla` | Cổng dữ liệu mở Sơn La (bảng HTML công khai) | 7 ngày | `ocop_entities`, `ocop_products` | Có — như trên (mục 4, dòng 11) |
 | `osm-industrial` | OpenStreetMap / Overpass (ODbL) | 7 ngày | `osm_industrial_candidates` (chỉ là ứng viên) | Không; người duyệt gắn vào khu |
 | `maintenance` | — | 24 h | Chứng nhận OCOP hết hạn → hàng đợi duyệt; xoá yêu cầu nhà đầu tư quá hạn | — |
 
@@ -80,6 +82,18 @@ make sync / POST /admin/sync/:adapter (thủ công) ─┘            │
   - Toạ độ có chỗ đặt sai tỉnh, ví dụ "KCN Đại Kim" gắn đường dẫn bac-ninh nhưng toạ độ nằm ở phía nam đồng bằng sông Hồng. Toạ độ chỉ được coi là "nguồn công bố, chưa đối chiếu".
 - **wikidata-labels — bị chặn bởi robots.txt** (xem mục 4).
 - **osm-industrial — bị chặn ở tầng mạng** (xem mục 4).
+- **ocop-thanhhoa — thành công.**
+  - 441 sản phẩm còn thời hạn (file cập nhật 31/07/2026), 347 chủ thể. Khớp chỉ tiêu chính thức OCOP-04 của mtqg (446).
+  - Ngành: thực phẩm 360, đồ uống 37, lưu niệm – thủ công 30, thảo dược 13; 1 "sinh vật cảnh" để chưa phân loại.
+  - Ngày hết hạn = 36 tháng từ ngày quyết định, chỉ điền khi khớp "Năm hết hạn" của nguồn. Đến 05/12/2026 có 128 sản phẩm đã qua hạn, hiển thị là hết hạn.
+- **ocop-sonla — thành công.**
+  - 209 dòng (trang cập nhật 11/10/2026) → 186 sản phẩm, 123 chủ thể. 23 dòng lặp y hệt được gộp.
+  - Mã `14-123-72-2025` được nguồn dùng cho hai sản phẩm khác nhau: giữ cả hai và ghi chú để người duyệt xét.
+  - Nguồn không có nhóm sản phẩm, nên ngành là "chưa phân loại".
+- **Chung cho hai nguồn OCOP cấp tỉnh:**
+  - không có toạ độ, nên không đặt điểm trên bản đồ;
+  - không lưu tên người đại diện, số điện thoại;
+  - mọi bản ghi để "chưa xác minh"; tên gần giống cùng tỉnh vào hàng đợi duyệt, không tự gộp.
 
 ## 4. Rào cản giấy phép / truy cập — CẦN ANH/CHỊ QUYẾT ĐỊNH
 
@@ -94,8 +108,8 @@ make sync / POST /admin/sync/:adapter (thủ công) ─┘            │
 | 7 | **fia.mpi.gov.vn, www.gso.gov.vn** | HTTP 502. | Không thu thập được. | Thử lại sau; GSO/NSO có thể cung cấp dữ liệu theo yêu cầu chính thức. |
 | 8 | **vbpl.vn** | HTTP 403 (từ chối truy cập tự động). | Không thử lại, không vượt chặn. | Dùng congbao.chinhphu.vn / vanban.chinhphu.vn, hoặc xin quyền truy cập. |
 | 9 | **moit.gov.vn** | robots.txt cấm `/data/`, `/pages/`, `/content/download/`. | Không thu thập các đường dẫn này. | Danh mục CCN theo tỉnh cần xin Bộ Công Thương hoặc Sở Công Thương từng tỉnh, hoặc lấy từ quyết định công bố trên công báo. |
-| 10 | **opendata.thanhhoa.gov.vn** (Cổng dữ liệu mở Thanh Hoá — Sở NN&MT, CKAN) | Có danh sách sản phẩm OCOP còn hiệu lực dạng XLSX (cập nhật 31/07/2026): tên sản phẩm, số sao, số/ngày quyết định, cơ quan ban hành. **Bộ dữ liệu không ghi giấy phép**; `robots.txt` trả 403. Lệnh tải file bị bộ kiểm duyệt của phiên làm việc chặn (05/12/2026). | Chưa tải, chưa nạp. Host đã được thêm vào môi trường mạng. | Anh/chị xác nhận được phép dùng: theo NĐ 47/2020/NĐ-CP, "dữ liệu mở" là dữ liệu được tự do truy cập, sử dụng, chia sẻ (cần ghi nguồn). Hoặc xin Sở NN&MT Thanh Hoá xác nhận bằng văn bản. |
-| 11 | **data.sonla.gov.vn** (Cổng dữ liệu mở Sơn La) | Có "Dữ liệu tổng hợp về sản phẩm OCOP" (khoảng 211 bản ghi, cập nhật 08/04/2026). Trang công bố API JSON (`/api/json-dataset/1221`) nhưng **không ghi giấy phép**, và trang có captcha. `robots.txt` cho phép tất cả. | Chưa tải dữ liệu, chỉ xem trang mô tả. | Như mục 10. Nếu API yêu cầu captcha thì không tự động hoá: xin file hoặc quyền truy cập từ đơn vị quản lý. |
+| 10 | **opendata.thanhhoa.gov.vn** (Cổng dữ liệu mở Thanh Hoá — Sở NN&MT, CKAN) | Bộ dữ liệu **không ghi giấy phép**; `robots.txt` trả 403 (theo RFC 9309 nghĩa là không giới hạn). | **Đã mở (05/12/2026):** chủ dự án quyết định dùng theo diện dữ liệu mở (NĐ 47/2020/NĐ-CP), có ghi nguồn. Adapter `ocop-thanhhoa`, `license_status = facts_attribution`. | Nên xin Sở NN&MT Thanh Hoá xác nhận bằng văn bản. Muốn dừng công khai: `UPDATE econ.sources SET redistribution_allowed = false WHERE source_id = 'SRC-OCOP-THANHHOA'`. |
+| 11 | **data.sonla.gov.vn** (Cổng dữ liệu mở Sơn La) | Trang **không ghi giấy phép**. API JSON `/api/json-dataset/1221` trả **401 (cần xác thực)**. | **Đã mở (05/12/2026)** theo cùng quyết định. Adapter `ocop-sonla` chỉ đọc bảng HTML công khai (robots.txt cho phép), **không dùng API** và không vượt captcha. | Như dòng 10 (`SRC-OCOP-SONLA`). Muốn lấy thêm trường như nhóm sản phẩm hay số quyết định thì xin quyền API từ đơn vị quản lý cổng. |
 
 **Nguyên tắc giữ nguyên:**
 - không bịa tên, toạ độ hay trạng thái;
