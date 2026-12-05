@@ -1,0 +1,5 @@
+node_modules/
+dist/
+.env
+# Dữ liệu tải về / sinh ra (OSM, tile, đồ thị Valhalla, bản sao file nguồn). Không đưa lên git.
+data/
