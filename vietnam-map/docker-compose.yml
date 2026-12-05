@@ -65,7 +65,8 @@ services:
     container_name: vnmap-sync
     profiles: ["sync"]
     working_dir: /app
-    command: sh -c "npm ci --no-audit --no-fund && npm run econ -w @vnmap/api -- migrate && npm run sync:worker -w @vnmap/api"
+    # python3 + pdfplumber: trích bảng phụ lục PDF của quyết định công nhận OCOP (adapter ocop-qd-*).
+    command: sh -c "apk add --no-cache python3 py3-pip >/dev/null && pip install -q --break-system-packages -r services/api/scripts/requirements.txt && npm ci --no-audit --no-fund && npm run econ -w @vnmap/api -- migrate && npm run sync:worker -w @vnmap/api"
     environment:
       DATABASE_URL: postgres://${PGUSER:-vnmap}:${PGPASSWORD:-vnmap_dev}@db:5432/${PGDATABASE:-vnmap}
       SYNC_TICK_MINUTES: ${SYNC_TICK_MINUTES:-60}

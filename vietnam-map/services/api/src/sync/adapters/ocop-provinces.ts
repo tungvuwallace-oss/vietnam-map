@@ -13,6 +13,7 @@ import { toCsv, matchProvince, ECON_SCHEMAS } from '@vnmap/core';
 import { stageCsv, publishBatch } from '../../econ/importer.ts';
 import { readXlsxFirstSheet, parseThanhHoaOcop, parseSonLaOcopPage, type LocalOcopRecord } from '../ocop-local.ts';
 import { stableHash } from '../parsers.ts';
+import { extractPdfTables, parseOcopDecisionTables, type DecisionMeta } from '../ocop-decision.ts';
 import { sourceAllowsRedistribution } from '../sources.ts';
 import type { SyncAdapter, SyncContext, SyncOutcome } from '../types.ts';
 
@@ -52,7 +53,10 @@ export function buildOcopRows(records: LocalOcopRecord[], o: {
     // Chỉ điền khi khớp "Năm hết hạn" mà chính nguồn ghi; lệch → để trống và ghi chú.
     let validUntil = '';
     const notes: string[] = [];
-    if (r.recognition_date && r.expiry_year) {
+    if (r.valid_until) {
+      validUntil = r.valid_until;
+      notes.push('Thời hạn theo điều khoản của chính quyết định công nhận.');
+    } else if (r.recognition_date && r.expiry_year) {
       const calc = addMonths(r.recognition_date, 36);
       if (Number(calc.slice(0, 4)) === r.expiry_year) validUntil = calc;
       else notes.push(`Năm hết hạn theo nguồn (${r.expiry_year}) không khớp 36 tháng từ ngày quyết định — chưa điền ngày hết hạn.`);
@@ -177,3 +181,61 @@ export const ocopSonLa: SyncAdapter = {
       { pages: last, updated_at: first.updatedAt, truncated: first.lastPage > SL_MAX_PAGES });
   },
 };
+
+// ── Quyết định công nhận OCOP của UBND tỉnh (phụ lục PDF trên cổng thông tin điện tử tỉnh) ──
+// Mỗi văn bản được người vận hành đọc và đăng ký ở đây (số, ngày, thời hạn, tổng số sản phẩm theo Điều 1).
+// Thêm quyết định mới = thêm một mục vào `documents`. Parser tự đối chiếu số sản phẩm từng mục; lệch thì không xuất bản.
+
+export interface DecisionDoc extends DecisionMeta { page_url: string; file_url: string; title: string }
+
+export interface DecisionAdapterConfig { id: string; sourceId: string; prefix: string; province: string; title: string; documents: DecisionDoc[] }
+
+export const OCOP_DECISION_SETS: DecisionAdapterConfig[] = [
+  {
+    id: 'ocop-qd-phutho',
+    sourceId: 'SRC-OCOP-QD-PHUTHO',
+    prefix: 'PT',
+    province: 'Phú Thọ',
+    title: 'Quyết định công nhận sản phẩm OCOP — UBND tỉnh Phú Thọ',
+    documents: [
+      {
+        decision_no: '2774/QĐ-UBND', decision_date: '2026-08-20', valid_until: '2029-08-20', expected_products: 15,
+        issuer: 'UBND tỉnh Phú Thọ',
+        title: 'QĐ 2774/QĐ-UBND ngày 20/8/2026 công nhận kết quả đánh giá và cấp Giấy chứng nhận sản phẩm OCOP tỉnh Phú Thọ năm 2026 (đợt 1)',
+        page_url: 'https://phutho.gov.vn/15-san-pham-duoc-cap-giay-chung-nhan-ocop-cap-tinh-dot-1-nam-2026-114973',
+        file_url: 'https://phutho.gov.vn/Lists/ContentNews/Attachments/114973/2082026Q%C4%902774cong%20nhan%20san%20pham%20ocop%20dot%201%20-%202026.pdf',
+      },
+    ],
+  },
+];
+
+export function decisionAdapter(cfg: DecisionAdapterConfig): SyncAdapter {
+  return {
+    id: cfg.id, sourceId: cfg.sourceId, title: cfg.title, intervalHours: 24 * 30,
+    async run(ctx) {
+      const province = await provinceName(ctx, cfg.province);
+      const all: Built = { entities: [], products: [], duplicateRows: 0, codeConflicts: 0 };
+      const records: LocalOcopRecord[] = [];
+      const docs: Record<string, unknown>[] = [];
+      for (const d of cfg.documents) {
+        const file = await ctx.fetcher.fetch(d.file_url, { binary: true, rawName: `${d.decision_no.replace(/\W+/g, '_')}.pdf` });
+        const parsed = parseOcopDecisionTables(await extractPdfTables(file.bytes!), d);
+        if (parsed.problems.length) throw new Error(`${d.decision_no}: ${parsed.problems.join('; ')}`);
+        records.push(...parsed.records);
+        const b = buildOcopRows(parsed.records, {
+          prefix: cfg.prefix, sourceId: cfg.sourceId, sourceUrl: d.page_url, sourceTitle: d.title, province,
+          collectedAt: new Date().toISOString(), asOf: null,
+        });
+        // Cùng chủ thể có thể xuất hiện ở nhiều quyết định: giữ bản ghi chủ thể đầu tiên.
+        const seen = new Set(all.entities.map((e) => e.id));
+        all.entities.push(...b.entities.filter((e) => !seen.has(e.id!)));
+        all.products.push(...b.products);
+        all.duplicateRows += b.duplicateRows;
+        docs.push({ decision_no: d.decision_no, products: parsed.records.length, sections: parsed.sections });
+      }
+      return load(ctx, cfg.sourceId, cfg.prefix, all, stableHash(records), records.length, { documents: docs });
+    },
+  };
+}
+
+export const ocopDecisionAdapters: SyncAdapter[] = OCOP_DECISION_SETS.map(decisionAdapter);

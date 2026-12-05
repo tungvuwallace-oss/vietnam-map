@@ -102,6 +102,20 @@ export const SYNC_SOURCES: SourceSpec[] = [
     update_frequency: 'Không cố định (trang ghi "Ngày cập nhật")',
     permission_note: 'Chủ dự án quyết định dùng theo diện dữ liệu mở ngày 05/12/2026. Nên xin đơn vị quản lý cổng xác nhận bằng văn bản. Nguồn không có nhóm sản phẩm → ngành "chưa phân loại".',
   },
+  {
+    source_id: 'SRC-OCOP-QD-PHUTHO',
+    source_owner: 'UBND tỉnh Phú Thọ',
+    source_name: 'Quyết định công nhận sản phẩm OCOP của Chủ tịch UBND tỉnh Phú Thọ (phụ lục danh sách)',
+    source_url: 'https://phutho.gov.vn/',
+    source_type: 'OFFICIAL_LEGAL',
+    license_status: 'open',
+    redistribution_allowed: true,
+    attribution: 'UBND tỉnh Phú Thọ — Cổng thông tin điện tử tỉnh (phutho.gov.vn)',
+    license_or_terms: 'Văn bản hành chính của cơ quan nhà nước — không thuộc đối tượng bảo hộ quyền tác giả (Luật Sở hữu trí tuệ, Điều 15). Nội dung là thông tin sự kiện; dùng có ghi nguồn và số văn bản.',
+    access_method: 'Tải file PDF đính kèm bài đăng (robots.txt cho phép /Lists/); trích bảng phụ lục theo đường kẻ, không OCR.',
+    update_frequency: 'Theo từng đợt công nhận (thường 2 đợt/năm)',
+    permission_note: 'Không cần xin phép (văn bản hành chính). Phụ lục không có nhóm sản phẩm → ngành "chưa phân loại"; không có toạ độ. Không lưu người đại diện/số điện thoại.',
+  },
 ];
 
 /** Tạo/cập nhật mô tả nguồn. Không ghi đè license_status/redistribution_allowed nếu người vận hành đã đổi. */

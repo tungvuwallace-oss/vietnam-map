@@ -132,6 +132,8 @@ export interface LocalOcopRecord {
   issuer: string | null;
   /** Năm hết hạn theo nguồn (Thanh Hoá) — không phải ngày. */
   expiry_year: number | null;
+  /** Ngày hết hạn khi chính văn bản nguồn quy định thời hạn (vd quyết định: "36 tháng kể từ ngày hiệu lực"). */
+  valid_until?: string | null;
   /** valid / expired / unknown theo phần/trạng thái mà nguồn ghi. */
   status: 'valid' | 'expired' | 'unknown';
   entity_name: string;

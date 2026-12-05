@@ -25,6 +25,7 @@ help:
 setup:
 	@[ -f .env ] || cp .env.example .env
 	npm install
+	-python3 -m pip install -q -r services/api/scripts/requirements.txt  # trích bảng PDF quyết định OCOP
 
 infra:
 	docker compose up -d db search tiles

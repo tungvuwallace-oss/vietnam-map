@@ -59,6 +59,7 @@ make sync / POST /admin/sync/:adapter (thủ công) ─┘            │
 | `wikidata-labels` | Wikidata SPARQL (CC0) | 7 ngày | `i18n_names` vi/en/zh/ja/ko cho tỉnh và KCN khớp chắc chắn | Có |
 | `ocop-thanhhoa` | Cổng dữ liệu mở Thanh Hoá (CKAN, file XLSX) | 7 ngày | `ocop_entities`, `ocop_products` (có ngành) | Có — theo quyết định dùng diện dữ liệu mở (mục 4, dòng 10) |
 | `ocop-sonla` | Cổng dữ liệu mở Sơn La (bảng HTML công khai) | 7 ngày | `ocop_entities`, `ocop_products` | Có — như trên (mục 4, dòng 11) |
+| `ocop-qd-phutho` (khung `ocop-qd-*`) | Quyết định công nhận OCOP của UBND tỉnh — phụ lục PDF trên cổng thông tin điện tử tỉnh | 30 ngày | `ocop_entities`, `ocop_products` | **Không cần** — văn bản hành chính (Luật SHTT Điều 15) |
 | `osm-industrial` | OpenStreetMap / Overpass (ODbL) | 7 ngày | `osm_industrial_candidates` (chỉ là ứng viên) | Không; người duyệt gắn vào khu |
 | `maintenance` | — | 24 h | Chứng nhận OCOP hết hạn → hàng đợi duyệt; xoá yêu cầu nhà đầu tư quá hạn | — |
 
@@ -90,7 +91,11 @@ make sync / POST /admin/sync/:adapter (thủ công) ─┘            │
   - 209 dòng (trang cập nhật 11/10/2026) → 186 sản phẩm, 123 chủ thể. 23 dòng lặp y hệt được gộp.
   - Mã `14-123-72-2025` được nguồn dùng cho hai sản phẩm khác nhau: giữ cả hai và ghi chú để người duyệt xét.
   - Nguồn không có nhóm sản phẩm, nên ngành là "chưa phân loại".
-- **Chung cho hai nguồn OCOP cấp tỉnh:**
+- **ocop-qd-phutho — thành công.**
+  - QĐ 2774/QĐ-UBND ngày 20/8/2026 (đợt 1/2026): 15 sản phẩm, 6 chủ thể. Khớp từng mục của phụ lục (9 lần đầu + 1 nâng hạng + 5 công nhận lại) và tổng số ở Điều 1.
+  - Hạn = 20/8/2029 theo đúng điều khoản "36 tháng kể từ ngày quyết định có hiệu lực" của văn bản.
+  - Phụ lục không có nhóm sản phẩm, nên ngành là "chưa phân loại" (không đoán theo tên).
+- **Chung cho các nguồn OCOP cấp tỉnh:**
   - không có toạ độ, nên không đặt điểm trên bản đồ;
   - không lưu tên người đại diện, số điện thoại;
   - mọi bản ghi để "chưa xác minh"; tên gần giống cùng tỉnh vào hàng đợi duyệt, không tự gộp.
@@ -115,6 +120,9 @@ make sync / POST /admin/sync/:adapter (thủ công) ─┘            │
 | 14 | **open.data.gov.vn**, **data.gov.vn** (Cổng dữ liệu quốc gia) | Trả **502** qua proxy ngày 05/12/2026 (máy chủ không phản hồi). | Chưa nạp; adapter chưa viết. | Thử lại sau; nếu cổng có bộ dữ liệu OCOP theo tỉnh thì đây là nguồn tốt nhất cho cả 34 tỉnh. |
 | 15 | **ocop.mard.gov.vn** (Hệ thống OCOP của Bộ NN&MT) | **Connection reset**. | Chưa nạp. | Xin Văn phòng Điều phối NTM Trung ương quyền truy cập/xuất dữ liệu chính thức. |
 | 16 | **data.haiphong.gov.vn** (Cổng dữ liệu mở Hải Phòng) | **403** cho cả `robots.txt` và CKAN API — máy chủ chủ động từ chối. | Chưa nạp. Theo quy tắc dự án **không thử lại** yêu cầu bị 403. | Xin phép đơn vị quản lý cổng (hoặc đề nghị đưa vào danh sách cho phép). |
+| 17 | **hochiminhcity.gov.vn** (Cổng TTĐT TP.HCM — phụ lục OCOP 4 sao 2023) | Máy chủ trả **trang thử thách JavaScript chống bot** thay cho nội dung, cả với robots.txt. | Chưa nạp. Đây là cơ chế kiểm soát truy cập → **không vượt**. | Văn bản hành chính không cần xin phép về nội dung, nhưng cần đơn vị quản trị cổng cho phép truy cập tự động (hoặc gửi file). |
+| 18 | **laichau.gov.vn** (Danh sách OCOP Lai Châu đến 31/12/2025: 191 còn hạn, 104 hết hạn) | Bài đăng của Sở NN&MT có liên kết PDF nhưng **liên kết hỏng** — máy chủ trả trang 404 (cả ảnh cùng thư mục). | Chưa nạp. | Báo Sở NN&MT / Ban biên tập cổng sửa liên kết; khi có file thì thêm vào khung `ocop-qd-*`. |
+| 19 | **laocai.gov.vn** (QĐ 2537/QĐ-UBND, 58 sản phẩm đợt 1/2026) | **Connection reset** — nhiều khả năng chặn truy cập từ nước ngoài như Quảng Ngãi. | Chưa nạp. | Chạy worker từ máy chủ tại Việt Nam. |
 
 **Nguyên tắc giữ nguyên:**
 - không bịa tên, toạ độ hay trạng thái;
@@ -147,6 +155,17 @@ Mục đích: nhà đầu tư nước ngoài tìm được nhà sản xuất the
   - Tên sản phẩm giữ nguyên tiếng Việt như nguồn, không tự dịch.
   - Hiện CSDL mới có số liệu tổng hợp từ mtqg, chưa có danh sách sản phẩm thật. Danh sách theo tỉnh cần nhập từ quyết định công nhận OCOP của UBND tỉnh hoặc danh mục của Sở, có ghi nguồn; nhập qua CSV ở trang quản trị.
   - Nguồn nào có cột nhóm sản phẩm thì ngành được tự phân loại.
+
+### Quyết định công nhận OCOP của UBND tỉnh (không cần xin phép)
+
+Quyết định công nhận và phụ lục danh sách là **văn bản hành chính** — không thuộc đối tượng bảo hộ quyền tác giả (Luật Sở hữu trí tuệ, Điều 15); tên chủ thể, sản phẩm, số sao, số quyết định là thông tin sự kiện. Khung adapter `ocop-qd-*` (`services/api/src/sync/adapters/ocop-provinces.ts`, `OCOP_DECISION_SETS`):
+
+- Tải PDF đính kèm (tuân robots.txt, ≥3 giây/host), trích bảng theo đường kẻ bằng `services/api/scripts/pdf_tables.py` (pdfplumber). **Không OCR**: PDF scan bị bỏ qua và báo lỗi.
+- Ô gộp (một chủ thể nhiều sản phẩm) được điền xuống trong cùng mục; dòng mục và tiêu đề lặp mỗi trang bị bỏ qua.
+- **Đối chiếu số lượng**: số sản phẩm đọc được phải khớp số ghi ở từng mục ("…: 09 sản phẩm") và tổng số ở Điều 1 (người vận hành nhập khi đăng ký văn bản). Lệch → dừng, không xuất bản.
+- Hạn công nhận lấy theo điều khoản thời hạn của chính quyết định. Không có nhóm sản phẩm → ngành "chưa phân loại". Không toạ độ (chỉ có xã). Không lưu người đại diện, điện thoại, điểm hội đồng.
+- **Thêm quyết định mới**: đọc văn bản, thêm một mục vào `documents` (số, ngày, hạn, tổng số sản phẩm, URL trang và file), thêm host vào danh sách mạng nếu cần, chạy `npm run econ -w services/api -- sync ocop-qd-<tỉnh> --dry-run` rồi chạy thật. Tỉnh mới: thêm một mục vào `OCOP_DECISION_SETS` và một nguồn `SRC-OCOP-QD-<TỈNH>` trong `sync/sources.ts`.
+- Cần `python3` + `pip install -r services/api/scripts/requirements.txt` (đã thêm vào `make setup` và container `sync-worker`).
 
 ### Các tỉnh còn lại (rà soát 05/12/2026)
 

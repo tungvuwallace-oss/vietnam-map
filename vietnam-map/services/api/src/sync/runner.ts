@@ -11,10 +11,10 @@ import { investVietnamZones } from './adapters/investvietnam.ts';
 import { wikidataLabels } from './adapters/wikidata.ts';
 import { osmIndustrial } from './adapters/osm.ts';
 import { maintenance } from './adapters/maintenance.ts';
-import { ocopThanhHoa, ocopSonLa } from './adapters/ocop-provinces.ts';
+import { ocopThanhHoa, ocopSonLa, ocopDecisionAdapters } from './adapters/ocop-provinces.ts';
 
 /** Thứ tự có ý nghĩa: KCN trước, rồi nhãn Wikidata (cần KCN đã có để khớp). */
-export const ADAPTERS: SyncAdapter[] = [maintenance, mtqgOcop, ocopThanhHoa, ocopSonLa, investVietnamZones, wikidataLabels, osmIndustrial];
+export const ADAPTERS: SyncAdapter[] = [maintenance, mtqgOcop, ocopThanhHoa, ocopSonLa, ...ocopDecisionAdapters, investVietnamZones, wikidataLabels, osmIndustrial];
 
 export function findSyncAdapter(id: string): SyncAdapter | undefined {
   return ADAPTERS.find((a) => a.id === id);
