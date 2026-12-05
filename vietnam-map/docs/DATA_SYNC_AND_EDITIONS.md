@@ -94,7 +94,8 @@ make sync / POST /admin/sync/:adapter (thủ công) ─┘            │
 | 7 | **fia.mpi.gov.vn, www.gso.gov.vn** | HTTP 502. | Không thu thập được. | Thử lại sau; GSO/NSO có thể cung cấp dữ liệu theo yêu cầu chính thức. |
 | 8 | **vbpl.vn** | HTTP 403 (từ chối truy cập tự động). | Không thử lại, không vượt chặn. | Dùng congbao.chinhphu.vn / vanban.chinhphu.vn, hoặc xin quyền truy cập. |
 | 9 | **moit.gov.vn** | robots.txt cấm `/data/`, `/pages/`, `/content/download/`. | Không thu thập các đường dẫn này. | Danh mục CCN theo tỉnh cần xin Bộ Công Thương hoặc Sở Công Thương từng tỉnh, hoặc lấy từ quyết định công bố trên công báo. |
-
+| 10 | **opendata.thanhhoa.gov.vn** (Cổng dữ liệu mở Thanh Hoá — Sở NN&MT, CKAN) | Có danh sách sản phẩm OCOP còn hiệu lực dạng XLSX (cập nhật 31/07/2026): tên sản phẩm, số sao, số/ngày quyết định, cơ quan ban hành. **Bộ dữ liệu không ghi giấy phép**; `robots.txt` trả 403. Lệnh tải file bị bộ kiểm duyệt của phiên làm việc chặn (05/12/2026). | Chưa tải, chưa nạp. Host đã được thêm vào môi trường mạng. | Anh/chị xác nhận được phép dùng: theo NĐ 47/2020/NĐ-CP, "dữ liệu mở" là dữ liệu được tự do truy cập, sử dụng, chia sẻ (cần ghi nguồn). Hoặc xin Sở NN&MT Thanh Hoá xác nhận bằng văn bản. |
+| 11 | **data.sonla.gov.vn** (Cổng dữ liệu mở Sơn La) | Có "Dữ liệu tổng hợp về sản phẩm OCOP" (khoảng 211 bản ghi, cập nhật 08/04/2026). Trang công bố API JSON (`/api/json-dataset/1221`) nhưng **không ghi giấy phép**, và trang có captcha. `robots.txt` cho phép tất cả. | Chưa tải dữ liệu, chỉ xem trang mô tả. | Như mục 10. Nếu API yêu cầu captcha thì không tự động hoá: xin file hoặc quyền truy cập từ đơn vị quản lý. |
 **Nguyên tắc giữ nguyên:**
 - không bịa tên, toạ độ hay trạng thái;
 - KCN từ investvietnam luôn để `legal_status = unknown`, `verification_status = unverified`;
