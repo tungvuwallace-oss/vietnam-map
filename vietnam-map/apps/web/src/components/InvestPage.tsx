@@ -1,0 +1,137 @@
+import { useEffect, useMemo, useState } from 'react';
+import { investApi, type InvestProvince, type Attribution } from '../econApi';
+import { useI18n } from '../i18n';
+import { LangBar, TopNav } from './LangBar';
+import { InquiryDialog, type InquiryTarget } from './InquiryDialog';
+import { VerificationBadge } from './Provenance';
+
+const HEAD = [['OCOP-06', 'invest.ocopEntities'], ['OCOP-04', 'invest.ocopValid'], ['OCOP-03', 'invest.ocop5']] as const;
+
+function Sources({ list }: { list: Attribution[] }) {
+  const { t, date } = useI18n();
+  if (!list.length) return null;
+  return (
+    <div className="muted tiny sources">
+      {t('common.source')}: {list.map((s) => (
+        <span key={s.source_id}><a href={s.source_url} target="_blank" rel="noreferrer">{s.attribution || s.source_name}</a>{s.last_accessed_at && ` (${date(s.last_accessed_at)})`} </span>
+      ))}
+    </div>
+  );
+}
+
+/** Trang nhà đầu tư: #/invest (34 tỉnh) và #/invest/<province_id> (hồ sơ tỉnh). */
+export function InvestPage() {
+  const { t, edition, lang } = useI18n();
+  const [hash, setHash] = useState(window.location.hash);
+  useEffect(() => { const h = () => setHash(window.location.hash); window.addEventListener('hashchange', h); return () => window.removeEventListener('hashchange', h); }, []);
+  const id = decodeURIComponent(hash.replace(/^#\/invest\/?/, ''));
+  return (
+    <div className="page invest">
+      <header className="page-head">
+        <div className="brand">{t('brand')}</div>
+        <TopNav current="invest" />
+        <LangBar />
+      </header>
+      {id ? <ProvinceProfile id={id} key={`${id}-${edition.id}-${lang}`} /> : <ProvinceList key={`${edition.id}-${lang}`} />}
+    </div>
+  );
+}
+
+function ProvinceList() {
+  const { t, edition, lang, num, date } = useI18n();
+  const [data, setData] = useState<{ results: InvestProvince[]; sources: Attribution[] } | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [filter, setFilter] = useState('');
+  useEffect(() => { investApi.provinces(edition.id, lang).then(setData).catch((e) => setError(e.message)); }, [edition.id, lang]);
+  const rows = useMemo(() => {
+    const f = filter.trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+    const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+    return (data?.results ?? []).filter((p) => !f || norm(p.name).includes(f) || norm(p.name_local).includes(f));
+  }, [data, filter]);
+  return (
+    <main>
+      <h1>{t('invest.title')}</h1>
+      <p className="lead">{t('invest.lead')}</p>
+      <div className="guides">
+        {t('invest.guides')}: {edition.officialGuides.map((g) => <a key={g.url} href={g.url} target="_blank" rel="noreferrer">{g.label}</a>)}
+      </div>
+      <input className="filter" placeholder={t('invest.search')} value={filter} onChange={(e) => setFilter(e.target.value)} />
+      {error && <div className="error">{error}</div>}
+      {!data && !error && <div className="muted">{t('common.loading')}</div>}
+      <div className="province-grid">
+        {rows.map((p) => {
+          const ind = Object.fromEntries(p.indicators.map((i) => [i.indicator_code, i]));
+          const asOf = p.indicators[0]?.as_of;
+          return (
+            <a key={p.id} className="province-card" href={`#/invest/${encodeURIComponent(p.id)}`}>
+              <h3>{p.name_local}</h3>
+              {p.name_local !== p.name && <div className="muted tiny">{p.name}</div>}
+              <dl>
+                {HEAD.map(([code, key]) => (
+                  <div key={code}><dt>{t(key)}</dt><dd>{ind[code] ? num(ind[code].value) : <span className="muted">{t('invest.noData')}</span>}</dd></div>
+                ))}
+                <div><dt>{t('invest.parks')}</dt><dd>{num(p.industrial_parks ?? 0)}</dd></div>
+                <div><dt>{t('invest.clusters')}</dt><dd>{num(p.industrial_clusters ?? 0)}</dd></div>
+              </dl>
+              {asOf && <div className="muted tiny">{t('common.asOf')} {date(asOf)}</div>}
+            </a>
+          );
+        })}
+      </div>
+      <p className="muted tiny">{t('invest.aggregateNote')}</p>
+      {data && <Sources list={data.sources} />}
+    </main>
+  );
+}
+
+function ProvinceProfile({ id }: { id: string }) {
+  const { t, tl, edition, lang, num, date, indicator, unit } = useI18n();
+  const [data, setData] = useState<Awaited<ReturnType<typeof investApi.province>> | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [inquiry, setInquiry] = useState<InquiryTarget | null>(null);
+  useEffect(() => { investApi.province(id, edition.id, lang).then(setData).catch((e) => setError(e.message)); }, [id, edition.id, lang]);
+  if (error) return <main><a href="#/invest">{t('common.back')}</a><div className="error">{error}</div></main>;
+  if (!data) return <main className="muted">{t('common.loading')}</main>;
+  const p = data.province;
+  return (
+    <main>
+      <a href="#/invest">{t('common.back')}</a>
+      <h1>{p.name_local}</h1>
+      {p.name_local !== p.name && <div className="muted">{t('invest.originalName')}: {p.name}</div>}
+      <div className="actions"><button className="primary" onClick={() => setInquiry({ type: 'province', id: p.id, name: p.name_local })}>{t('invest.contact')}</button></div>
+
+      <h2>{t('invest.indicators')}</h2>
+      {data.indicators.length === 0 ? <div className="muted">{t('invest.noData')}</div> : (
+        <table className="indicators">
+          <tbody>
+            {data.indicators.map((i) => (
+              <tr key={i.indicator_code}>
+                <td><code>{i.indicator_code}</code> {indicator(i.indicator_code, i.indicator_name)}{lang !== 'vi' && <div className="muted tiny">{i.indicator_name}</div>}</td>
+                <td className="num">{num(i.value)} <span className="muted">{unit(i.unit)}</span></td>
+                <td className="muted tiny">{t('common.asOf')} {date(i.as_of)} · <a href={i.source_url} target="_blank" rel="noreferrer">{t('common.source')}</a></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      <p className="muted tiny">{t('invest.aggregateNote')}</p>
+
+      <h2>{t('invest.zones')}</h2>
+      {data.industrial.length === 0 ? <div className="muted">{t('invest.noZones')}</div> : (
+        <ul className="zones">
+          {data.industrial.map((z) => (
+            <li key={z.id}>
+              <div>
+                <strong>{z.name_local}</strong>{z.name_local !== z.name && <span className="muted"> · {z.name}</span>}
+                <div className="muted tiny">{tl('st', z.subtype)} · <span className={`status-pill s-${z.display_class}`}>{tl('d', z.display_class)}</span> <VerificationBadge status={z.verification_status} /></div>
+              </div>
+              <button onClick={() => setInquiry({ type: 'industrial_asset', id: z.id, name: z.name_local })}>{t('econ.inquire')}</button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <Sources list={data.sources} />
+      {inquiry && <InquiryDialog target={inquiry} onClose={() => setInquiry(null)} />}
+    </main>
+  );
+}

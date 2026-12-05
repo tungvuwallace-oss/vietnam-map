@@ -1,0 +1,104 @@
+// Danh mục nguồn mà bộ đồng bộ dùng, kèm tình trạng giấy phép đã kiểm tra ngày 05/12/2026.
+// redistribution_allowed = false → chỉ nạp staging, không tự công khai (cần xin phép bằng văn bản).
+// Người vận hành có thể đổi trong DB (econ.sources) khi đã có văn bản cho phép; seed không ghi đè lựa chọn đó.
+
+import type { Db } from '../db.ts';
+
+export interface SourceSpec {
+  source_id: string;
+  source_owner: string;
+  source_name: string;
+  source_url: string;
+  source_type: string;
+  license_status: 'open' | 'facts_attribution' | 'permission_required' | 'unclear';
+  redistribution_allowed: boolean;
+  attribution: string;
+  license_or_terms: string;
+  access_method: string;
+  update_frequency: string;
+  permission_note?: string;
+}
+
+export const SYNC_SOURCES: SourceSpec[] = [
+  {
+    source_id: 'SRC-OCOP-002',
+    source_owner: 'Văn phòng Điều phối nông thôn mới Trung ương (Bộ NN&MT)',
+    source_name: 'Cổng theo dõi chỉ tiêu CTMTQG 2026–2035 — nhóm chỉ tiêu OCOP',
+    source_url: 'https://mtqg.gov.vn/chi-tieu/OCOP-06',
+    source_type: 'OFFICIAL_STATISTICS',
+    license_status: 'facts_attribution',
+    redistribution_allowed: true,
+    attribution: 'mtqg.gov.vn (CTMTQG 2026–2035)',
+    license_or_terms: 'Không thấy điều khoản sử dụng riêng. Chỉ lấy số liệu tổng hợp (sự kiện) và ghi nguồn; không sao chép nội dung biên tập.',
+    access_method: 'HTML công khai; robots.txt được kiểm tra mỗi lần chạy',
+    update_frequency: 'Theo kỳ báo cáo (trang ghi "Số liệu cập nhật đến …")',
+    permission_note: 'Nên xin xác nhận bằng văn bản về việc tái sử dụng số liệu nếu dùng cho mục đích thương mại.',
+  },
+  {
+    source_id: 'SRC-WIKIDATA',
+    source_owner: 'Wikimedia Foundation / cộng đồng Wikidata',
+    source_name: 'Wikidata — nhãn đa ngữ tỉnh/thành và khu công nghiệp',
+    source_url: 'https://query.wikidata.org/',
+    source_type: 'OPEN_DATA',
+    license_status: 'open',
+    redistribution_allowed: true,
+    attribution: 'Wikidata (CC0 1.0)',
+    license_or_terms: 'CC0 1.0 — dữ liệu có cấu trúc. Dịch vụ SPARQL yêu cầu User-Agent có thông tin liên hệ và giới hạn tần suất.',
+    access_method: 'SPARQL endpoint',
+    update_frequency: 'Liên tục (cộng đồng)',
+  },
+  {
+    source_id: 'SRC-INVESTVN',
+    source_owner: 'Cục Đầu tư nước ngoài / Trung tâm Xúc tiến đầu tư phía Bắc (INVESTPROCEN)',
+    source_name: 'Cổng Thông tin quốc gia về đầu tư — bản đồ khu công nghiệp',
+    source_url: 'https://investvietnam.gov.vn/vi/khu-cong-nghiep.pl.html',
+    source_type: 'OFFICIAL_PORTAL',
+    license_status: 'unclear',
+    redistribution_allowed: false,
+    attribution: 'investvietnam.gov.vn',
+    license_or_terms: 'Chân trang ghi "© 2017 Bản quyền INVESTPROCEN"; trang "Điều khoản sử dụng" không có nội dung điều khoản (kiểm tra 05/12/2026).',
+    access_method: 'Dịch vụ JSON công khai mà trang bản đồ dùng (MapService.asmx/GetKcnJson2); robots.txt chỉ cấm /Admin/ và trang in',
+    update_frequency: 'Không công bố',
+    permission_note: 'Cần văn bản cho phép của Cục Đầu tư nước ngoài trước khi công khai lại danh sách/toạ độ. Đến lúc đó chỉ nạp staging để đối chiếu nội bộ.',
+  },
+  {
+    source_id: 'SRC-OSM',
+    source_owner: 'OpenStreetMap Foundation / cộng đồng OSM',
+    source_name: 'OpenStreetMap — vùng đất công nghiệp có tên (qua Overpass API)',
+    source_url: 'https://overpass-api.de/api/interpreter',
+    source_type: 'OPEN_DATA',
+    license_status: 'open',
+    redistribution_allowed: true,
+    attribution: '© OpenStreetMap contributors (ODbL 1.0)',
+    license_or_terms: 'ODbL 1.0 — phải ghi công; cơ sở dữ liệu phái sinh công khai phải chia sẻ cùng giấy phép. Không phải nguồn pháp lý: chỉ là ứng viên ranh giới để người duyệt đối chiếu.',
+    access_method: 'Overpass API (giới hạn tần suất của máy chủ công cộng)',
+    update_frequency: 'Liên tục (cộng đồng)',
+  },
+];
+
+/** Tạo/cập nhật mô tả nguồn. Không ghi đè license_status/redistribution_allowed nếu người vận hành đã đổi. */
+export async function ensureSyncSources(db: Db): Promise<void> {
+  for (const s of SYNC_SOURCES) {
+    await db.query(
+      `INSERT INTO econ.sources (source_id, source_owner, source_name, source_url, source_type, license_status, redistribution_allowed,
+         attribution, license_or_terms, access_method, update_frequency, permission_note)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)
+       ON CONFLICT (source_id) DO UPDATE SET
+         license_or_terms = coalesce(econ.sources.license_or_terms, EXCLUDED.license_or_terms),
+         attribution = coalesce(econ.sources.attribution, EXCLUDED.attribution),
+         access_method = coalesce(econ.sources.access_method, EXCLUDED.access_method),
+         update_frequency = coalesce(econ.sources.update_frequency, EXCLUDED.update_frequency),
+         permission_note = coalesce(econ.sources.permission_note, EXCLUDED.permission_note),
+         license_status = CASE WHEN econ.sources.license_status = 'unclear' AND NOT econ.sources.redistribution_allowed
+                               THEN EXCLUDED.license_status ELSE econ.sources.license_status END,
+         redistribution_allowed = CASE WHEN econ.sources.license_status = 'unclear' AND NOT econ.sources.redistribution_allowed
+                               THEN EXCLUDED.redistribution_allowed ELSE econ.sources.redistribution_allowed END`,
+      [s.source_id, s.source_owner, s.source_name, s.source_url, s.source_type, s.license_status, s.redistribution_allowed,
+       s.attribution, s.license_or_terms, s.access_method, s.update_frequency, s.permission_note ?? null]);
+  }
+}
+
+export async function sourceAllowsRedistribution(db: Db, sourceId: string): Promise<boolean> {
+  const r = await db.query('SELECT redistribution_allowed FROM econ.sources WHERE source_id = $1', [sourceId]);
+  return r.rows[0]?.redistribution_allowed === true;
+}

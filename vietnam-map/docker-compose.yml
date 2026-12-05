@@ -58,6 +58,27 @@ services:
       - ./data/output:/srv/tiles:ro
       - ./pipeline/boundaries:/srv/boundaries:ro
 
+  sync-worker:
+    # Đồng bộ tự động nguồn quốc gia: mỗi giờ chạy các adapter đã đến hạn (xem econ.sync_runs / make sync-status).
+    # Chạy:  docker compose --profile sync up -d sync-worker
+    image: node:22-alpine
+    container_name: vnmap-sync
+    profiles: ["sync"]
+    working_dir: /app
+    command: sh -c "npm ci --no-audit --no-fund && npm run econ -w @vnmap/api -- migrate && npm run sync:worker -w @vnmap/api"
+    environment:
+      DATABASE_URL: postgres://${PGUSER:-vnmap}:${PGPASSWORD:-vnmap_dev}@db:5432/${PGDATABASE:-vnmap}
+      SYNC_TICK_MINUTES: ${SYNC_TICK_MINUTES:-60}
+      SYNC_USER_AGENT: ${SYNC_USER_AGENT:-}
+    volumes:
+      - ./:/app
+      - sync_node_modules:/app/node_modules
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
 volumes:
+  sync_node_modules:
   pgdata:
   osdata:

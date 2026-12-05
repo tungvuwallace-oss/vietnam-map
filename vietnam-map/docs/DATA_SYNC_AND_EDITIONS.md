@@ -1,0 +1,110 @@
+# 4 phiên bản nhà đầu tư · Đồng bộ dữ liệu quốc gia · Rào cản giấy phép
+
+_Kiểm tra thực tế ngày 05/12/2026 từ môi trường chạy thử (qua proxy có danh sách host cho phép)._
+
+## 1. Bốn phiên bản thị trường
+
+| Phiên bản | Ngôn ngữ giao diện | Mặc định | Gợi ý quốc gia trong form | Trang chính thức dẫn tới |
+|---|---|---|---|---|
+| `vn-us` | English, Tiếng Việt | en | US | investvietnam.gov.vn — bản en + vi |
+| `cn` | 中文（简体）, English, Tiếng Việt | zh | CN | bản en (investvietnam chưa có dữ liệu zh) |
+| `jp` | 日本語, English, Tiếng Việt | ja | JP | bản en (`/ja/` trả 404) |
+| `kr` | 한국어, English, Tiếng Việt | ko | KR | bản en (`/ko/` trả 404) |
+
+- Cấu hình chung: `packages/core/src/editions.ts`. Chữ giao diện: `apps/web/src/i18n.ts`. **Bản dịch zh/ja/ko cần người bản ngữ rà soát trước khi phát hành.**
+- Chọn phiên bản: build riêng mỗi tên miền với `VITE_EDITION` (`make build-editions` → `dist-vn-us`, `dist-cn`, `dist-jp`, `dist-kr`). Cũng có thể dùng `?edition=kr&lang=ko`.
+- **Tên địa danh, tên khu không tự dịch.** Tên đa ngữ chỉ lấy từ `econ.i18n_names`, và chỉ hiển thị khi nguồn có `redistribution_allowed = true`. Không có thì dùng tiếng Anh, rồi tên gốc tiếng Việt.
+- Trang nhà đầu tư (`#/invest`):
+  - hiển thị 34 tỉnh với chỉ tiêu OCOP mới nhất, kèm nguồn và ngày số liệu;
+  - hồ sơ từng tỉnh (`#/invest/<province_id>`) có toàn bộ chỉ tiêu và danh sách KCN/CCN đã công khai;
+  - nút **Gửi yêu cầu kết nối** gửi tới tỉnh hoặc tới từng khu.
+- Form kết nối:
+  - phải đồng ý nội dung có phiên bản (`INQUIRY_CONSENT_VERSION`);
+  - không lưu IP hay số điện thoại; giới hạn tần suất chỉ giữ trong bộ nhớ;
+  - có bẫy bot;
+  - dữ liệu tự xoá sau 12 tháng (adapter `maintenance`);
+  - quản trị chuyển tiếp, đóng hoặc xoá theo yêu cầu tại `#/admin/invest`.
+
+## 2. Cơ chế cập nhật tự động
+
+```
+worker (mỗi SYNC_TICK_MINUTES, khoá advisory)  ─┐
+GitHub Actions data-sync (02:17 giờ VN hằng ngày) ─┼─► sync all --due ─► adapter ─► PoliteFetcher ─► nguồn
+make sync / POST /admin/sync/:adapter (thủ công) ─┘            │
+                                                               ├─► econ.sync_runs (mỗi lần chạy) / econ.sync_state (trạng thái)
+                                                               ├─► data/raw/sync/<adapter>/<ngày>/<sha8>-… (bản gốc bất biến)
+                                                               └─► staging → publish (chỉ khi nguồn cho phép) / aggregate_stats / i18n_names
+```
+
+**Bộ tải (`services/api/src/sync/fetcher.ts`):**
+- kiểm tra robots.txt trước mọi URL; nếu robots.txt lỗi 5xx hoặc mạng hỏng thì coi như **cấm**;
+- giãn cách ≥ 3 giây mỗi host (hoặc theo Crawl-delay);
+- User-Agent tự nhận diện;
+- gửi ETag / If-Modified-Since;
+- thử lại 429/5xx có lùi thời gian;
+- **không thử lại 401/403/451** mà ghi `blocked`.
+
+**Mỗi adapter:**
+- băm nội dung đã chuẩn hoá; trùng lần trước thì ghi `unchanged`, không ghi DB;
+- `--force` bỏ qua phép so này.
+
+**Lịch chạy:**
+- `--due` chỉ chạy adapter đã quá chu kỳ;
+- sau lỗi liên tiếp, lần chạy kế tiếp lùi dần 1 → 2 → 4 … tối đa 24 giờ.
+
+| Adapter | Nguồn | Chu kỳ | Ghi vào | Tự công khai? |
+|---|---|---|---|---|
+| `mtqg-ocop` | mtqg.gov.vn, chỉ tiêu OCOP-01…10 | 24 h | `econ.aggregate_stats` (toàn quốc + 34 tỉnh) | Có (số liệu tổng hợp, ghi nguồn; không bao giờ thành điểm) |
+| `investvietnam-zones` | investvietnam.gov.vn, bản đồ KCN (vi + en) | 7 ngày | staging `industrial_parks` / `industrial_clusters`, `i18n_names` (en) | **Không**, đến khi có văn bản cho phép |
+| `wikidata-labels` | Wikidata SPARQL (CC0) | 7 ngày | `i18n_names` vi/en/zh/ja/ko cho tỉnh và KCN khớp chắc chắn | Có |
+| `osm-industrial` | OpenStreetMap / Overpass (ODbL) | 7 ngày | `osm_industrial_candidates` (chỉ là ứng viên) | Không; người duyệt gắn vào khu |
+| `maintenance` | — | 24 h | Chứng nhận OCOP hết hạn → hàng đợi duyệt; xoá yêu cầu nhà đầu tư quá hạn | — |
+
+**Vận hành:**
+- `make sync`, `make sync-due`, `make sync-status`;
+- `docker compose --profile sync up -d sync-worker`;
+- GitHub Actions `.github/workflows/data-sync.yml` (cần secret `DATABASE_URL`; không có thì tự bỏ qua).
+
+## 3. Kết quả lần đồng bộ thật (05/12/2026)
+
+- **mtqg-ocop — thành công.**
+  - 9 chỉ tiêu (OCOP-01, 02, 03, 04, 06, 07, 08, 09, 10) × 34/34 tỉnh, cộng số toàn quốc: 315 giá trị, số liệu cập nhật đến 17/11/2026.
+  - Kiểm tra chéo: OCOP-01 + 02 + 03 = 14 971 + 2 511 + 156 = 17 638 = OCOP-04.
+  - Toàn quốc có 9 324 chủ thể (OCOP-06).
+  - Trang ghi đây là kết quả của kỳ báo cáo năm 2026. Hạn cập nhật kết quả sơ bộ là trước 31/12/2026, nên số liệu có thể còn thay đổi; worker sẽ tự lấy lại.
+- **investvietnam-zones — chỉ staging.**
+  - 391 khu bản tiếng Việt (386 loại KCN/KCX/KKT, 5 CCN). Chỉ 120 khu có toạ độ (khác 0).
+  - Chỉ 23 khu có đường dẫn mang tên tỉnh khớp danh mục 34 tỉnh hiện hành. Phần lớn dùng tên tỉnh trước sắp xếp 2025 (bac-giang, binh-duong, quang-nam…) và **không tự quy đổi**.
+  - Bản tiếng Anh có 336 khu; 154 khu ghép được chắc chắn với bản tiếng Việt.
+  - Bản tiếng Hàn có 90 mục, tiếng Nhật 35 (chủ yếu là trang "cơ hội đầu tư", không phải danh mục KCN). Bản tiếng Trung: 0.
+  - Toạ độ có chỗ đặt sai tỉnh, ví dụ "KCN Đại Kim" gắn đường dẫn bac-ninh nhưng toạ độ nằm ở phía nam đồng bằng sông Hồng. Toạ độ chỉ được coi là "nguồn công bố, chưa đối chiếu".
+- **wikidata-labels — bị chặn bởi robots.txt** (xem mục 4).
+- **osm-industrial — bị chặn ở tầng mạng** (xem mục 4).
+
+## 4. Rào cản giấy phép / truy cập — CẦN ANH/CHỊ QUYẾT ĐỊNH
+
+| # | Nguồn | Rào cản | Hệ thống đang xử lý | Việc cần làm để mở |
+|---|---|---|---|---|
+| 1 | **investvietnam.gov.vn** (Cục Đầu tư nước ngoài / INVESTPROCEN) | Chân trang ghi "© 2017 Bản quyền INVESTPROCEN". Trang "Điều khoản sử dụng" **không có nội dung điều khoản**. Không có giấy phép mở. | Thu thập để đối chiếu nội bộ: `redistribution_allowed = false`, dữ liệu chỉ nằm ở staging, tên tiếng Anh bị ẩn khỏi API công khai. | Gửi văn bản xin phép Cục ĐTNN cho phép tái sử dụng danh mục KCN và toạ độ (ghi nguồn). Khi có văn bản: `UPDATE econ.sources SET redistribution_allowed = true, license_status = 'facts_attribution', permission_note = '<số văn bản>' WHERE source_id = 'SRC-INVESTVN'`, rồi `make sync ARGS="investvietnam-zones --force"`. |
+| 2 | **query.wikidata.org** (Wikidata, CC0) | Dữ liệu CC0 nhưng **robots.txt cấm `/sparql`** với trình thu thập. Wikimedia có chính sách User-Agent cho phép bot gọi API, nhưng hệ thống được cấu hình tôn trọng robots.txt tuyệt đối. Khi tôi thử chạy ngoại lệ, lệnh bị chặn trong phiên làm việc này. | `blocked`; không có tên zh/ja/ko cho 34 tỉnh, nên bản CN/JP/KR đang hiện tên tiếng Việt. | Chọn một trong ba: (a) cho phép ngoại lệ robots.txt riêng cho WDQS, ghi rõ trong mã và nhật ký; (b) dùng bản dump Wikidata hằng tuần (dumps.wikimedia.org, cần mở host); (c) nhập tay nhãn 34 tỉnh từ nguồn chính thống có ghi nguồn. |
+| 3 | **overpass-api.de** (OSM, ODbL) | Kết nối bị ngắt (ECONNRESET) ngay ở robots.txt. Lỗi ở tầng mạng/proxy của môi trường chạy thử, không phải do OSM từ chối. | `blocked`; worker tự thử lại có giãn cách. | Chạy worker ở máy chủ có mạng thông. ODbL bắt buộc ghi "© OpenStreetMap contributors" và chia sẻ cùng giấy phép nếu công khai CSDL phái sinh. |
+| 4 | **mtqg.gov.vn** | Không có điều khoản sử dụng riêng. Đang lấy **số liệu tổng hợp (sự kiện)** và ghi nguồn. | `license_status = facts_attribution`, tự công khai. Đây là giả định hợp lý cho số liệu thống kê nhà nước, **chưa phải văn bản cho phép**. | Nên xin xác nhận bằng văn bản của Văn phòng Điều phối NTM TW nếu dùng cho mục đích thương mại. |
+| 5 | **ocop.gov.vn** | Chứng chỉ TLS không khớp tên miền. | Không thu thập (không tắt kiểm tra TLS). | Chờ cơ quan chủ quản sửa chứng chỉ. |
+| 6 | **nongthonmoi.gov.vn, mpi.gov.vn, download.geofabrik.de** | Kết nối bị reset. | Không thu thập được. | Thử lại từ máy chủ trong nước hoặc mạng khác. |
+| 7 | **fia.mpi.gov.vn, www.gso.gov.vn** | HTTP 502. | Không thu thập được. | Thử lại sau; GSO/NSO có thể cung cấp dữ liệu theo yêu cầu chính thức. |
+| 8 | **vbpl.vn** | HTTP 403 (từ chối truy cập tự động). | Không thử lại, không vượt chặn. | Dùng congbao.chinhphu.vn / vanban.chinhphu.vn, hoặc xin quyền truy cập. |
+| 9 | **moit.gov.vn** | robots.txt cấm `/data/`, `/pages/`, `/content/download/`. | Không thu thập các đường dẫn này. | Danh mục CCN theo tỉnh cần xin Bộ Công Thương hoặc Sở Công Thương từng tỉnh, hoặc lấy từ quyết định công bố trên công báo. |
+
+**Nguyên tắc giữ nguyên:**
+- không bịa tên, toạ độ hay trạng thái;
+- KCN từ investvietnam luôn để `legal_status = unknown`, `verification_status = unverified`;
+- số liệu tổng hợp không thành điểm trên bản đồ;
+- không tự quy đổi tỉnh cũ → tỉnh mới;
+- không vượt robots.txt, 403, TLS hay đăng nhập.
+
+## 5. Còn lại sau đợt này
+
+- RoutePanel và ReportDialog (chỉ đường, góp ý chung) chưa dịch; trang quản trị giữ tiếng Việt.
+- Tên đa ngữ cho 34 tỉnh phụ thuộc quyết định ở mục 4.2.
+- Toạ độ KCN từ investvietnam cần đối chiếu ranh giới tỉnh (cần `admin_areas.geom`) trước khi công khai.
+- Liên hệ cơ quan nhận chuyển tiếp yêu cầu nhà đầu tư (Sở Tài chính / BQL KCN từng tỉnh): hiện quản trị viên nhập tay ở `forwarded_to`.

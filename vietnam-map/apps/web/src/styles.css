@@ -132,3 +132,48 @@ button.link { border: none; background: none; padding: 0; color: var(--blue); te
 .admin tr.empty td { color: var(--muted); }
 .bar-cell { width: 120px; }
 .bar { display: block; height: 8px; border-radius: 4px; background: #2e7d32; min-width: 0; }
+
+/* ───────────── Đa ngữ, 4 phiên bản, trang nhà đầu tư ───────────── */
+.brand-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.langbar { display: flex; gap: 6px; }
+.langbar select { font-size: 13px; padding: 3px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); }
+.topnav { display: flex; gap: 14px; font-size: 14px; margin: 2px 0 8px; }
+.topnav a { color: var(--muted); text-decoration: none; padding-bottom: 2px; }
+.topnav a.active { color: var(--blue); border-bottom: 2px solid var(--blue); font-weight: 600; }
+.page.invest { max-width: 1120px; margin: 0 auto; padding: 16px 20px 40px; }
+.page-head { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; border-bottom: 1px solid var(--line); padding-bottom: 10px; margin-bottom: 16px; }
+.page-head .topnav { margin: 0; flex: 1; }
+.page.invest h1 { font-size: 26px; margin: 8px 0; }
+.page.invest h2 { font-size: 18px; margin: 24px 0 8px; }
+.lead { color: var(--muted); max-width: 760px; }
+.guides { font-size: 14px; display: flex; gap: 12px; flex-wrap: wrap; margin: 8px 0 14px; }
+.filter { width: min(360px, 100%); padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; margin-bottom: 14px; }
+.province-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.province-card { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; color: inherit; text-decoration: none; display: flex; flex-direction: column; gap: 4px; }
+.province-card:hover { border-color: var(--blue); box-shadow: 0 1px 6px rgba(26,115,232,.15); }
+.province-card h3 { margin: 0; font-size: 16px; }
+.province-card dl { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; margin: 6px 0 0; font-size: 13px; }
+.province-card dl > div { display: contents; }
+.province-card dt { color: var(--muted); }
+.province-card dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+table.indicators { border-collapse: collapse; width: 100%; font-size: 14px; }
+table.indicators td { border-bottom: 1px solid var(--line); padding: 6px 8px; vertical-align: top; }
+table.indicators td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+ul.zones { list-style: none; padding: 0; margin: 0; }
+ul.zones li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+ul.zones .status-pill { margin-top: 0; padding: 1px 8px; font-size: 12px; }
+.sources { margin-top: 16px; }
+.dialog.inquiry { width: min(560px, 94vw); max-height: 92vh; overflow: auto; }
+.dialog .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.dialog .consent { flex-direction: row; align-items: flex-start; gap: 8px; color: inherit; }
+.dialog .consent input { margin-top: 3px; }
+.dialog input, .dialog select, .dialog textarea { font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; color: var(--fg, #202124); }
+.hp { position: absolute; left: -10000px; width: 1px; height: 1px; opacity: 0; }
+.ok { color: #137333; }
+.sync-grid { border-collapse: collapse; width: 100%; font-size: 13px; margin-bottom: 16px; }
+.sync-grid th, .sync-grid td { border-bottom: 1px solid var(--line); padding: 6px; text-align: left; vertical-align: top; }
+.sync-grid td.msg { max-width: 360px; white-space: pre-wrap; }
+@media (max-width: 640px) { .dialog .row2 { grid-template-columns: 1fr; } }
+.brand-row .brand { white-space: nowrap; font-size: 18px; }
+.dialog header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.dialog .consent input { flex: none; width: auto; padding: 0; }

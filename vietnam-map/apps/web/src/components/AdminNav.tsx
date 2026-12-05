@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 
-export function AdminNav({ current }: { current: 'contrib' | 'econ' | 'coverage' }) {
+export function AdminNav({ current }: { current: 'contrib' | 'econ' | 'coverage' | 'invest' }) {
   const link = (key: typeof current, href: string, label: string) =>
     key === current ? <strong>{label}</strong> : <a href={href} onClick={() => setTimeout(() => window.location.reload())}>{label}</a>;
   return (
@@ -8,6 +8,7 @@ export function AdminNav({ current }: { current: 'contrib' | 'econ' | 'coverage'
       <a href="#" onClick={() => setTimeout(() => window.location.reload())}>← Bản đồ</a>
       {link('contrib', '#/admin', 'Góp ý người dùng')}
       {link('econ', '#/admin/econ', 'Dữ liệu OCOP · KCN · CCN')}
+      {link('invest', '#/admin/invest', 'Nhà đầu tư · Đồng bộ nguồn')}
       {link('coverage', '#/coverage', 'Độ phủ dữ liệu')}
     </nav>
   );

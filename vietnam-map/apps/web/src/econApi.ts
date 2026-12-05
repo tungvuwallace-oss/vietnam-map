@@ -33,7 +33,7 @@ async function get<T>(path: string, init?: RequestInit): Promise<T> {
 export const econApi = {
   url: (path: string) => `${API}${path}`,
   ocopEntity: (id: string) => get<any>(`/api/map/ocop/entities/${encodeURIComponent(id)}`),
-  industrial: (id: string) => get<any>(`/api/map/industrial/${encodeURIComponent(id)}`),
+  industrial: (id: string, lang?: string) => get<any>(`/api/map/industrial/${encodeURIComponent(id)}${lang ? `?lang=${lang}` : ''}`),
   search: (q: string, signal?: AbortSignal) => get<{ results: any[] }>(`/api/map/search?q=${encodeURIComponent(q)}&limit=8`, { signal }),
   coverage: () => get<any>('/api/map/coverage'),
 };
@@ -86,4 +86,47 @@ export const LEGAL_LABEL: Record<string, string> = {
 export const OPERATING_LABEL: Record<string, string> = {
   operating: 'Đang hoạt động', under_construction: 'Đang xây dựng hạ tầng', partially_operating: 'Hoạt động một phần',
   not_started: 'Chưa triển khai', suspended: 'Tạm dừng', unknown: 'Chưa rõ',
+};
+
+// ───────────── Nhà đầu tư (4 phiên bản) ─────────────
+
+export interface InvestIndicator {
+  indicator_code: string; indicator_name: string; value: number; unit: string | null; as_of: string; period: string | null;
+  source_id: string; source_url: string;
+}
+export interface InvestProvince {
+  id: string; name: string; name_local: string; name_local_lang: string; name_local_source: string | null;
+  industrial_parks: number | null; industrial_clusters: number | null; ocop_entities: number | null; indicators: InvestIndicator[];
+}
+export interface Attribution { source_id: string; source_name: string; source_owner: string; source_url: string; attribution: string | null; license_status: string; last_accessed_at: string | null }
+
+export class InquiryError extends Error {
+  constructor(message: string, public readonly fields: Record<string, string> = {}) { super(message); }
+}
+
+export const investApi = {
+  provinces: (edition: string, lang: string) =>
+    get<{ results: InvestProvince[]; sources: Attribution[] }>(`/api/invest/provinces?edition=${edition}&lang=${lang}`),
+  province: (id: string, edition: string, lang: string) =>
+    get<{ province: InvestProvince & { merger_note?: string | null }; indicators: Array<InvestIndicator & { collected_at: string }>; industrial: any[]; sources: Attribution[] }>(
+      `/api/invest/provinces/${encodeURIComponent(id)}?edition=${edition}&lang=${lang}`),
+  inquire: async (body: Record<string, unknown>) => {
+    const res = await fetch(`${API}/api/invest/inquiries`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok) throw new InquiryError(j.error ?? `HTTP ${res.status}`, j.fields ?? {});
+    return j as { ok: true; id: number };
+  },
+};
+
+export const investAdmin = {
+  inquiries: (token: string, status = '') => get<{ results: any[] }>(`/admin/invest/inquiries${status ? `?status=${status}` : ''}`, { headers: auth(token) }),
+  update: (token: string, id: number, body: { status?: string; forwarded_to?: string; admin_note?: string }) =>
+    get<any>(`/admin/invest/inquiries/${id}`, { method: 'PATCH', headers: auth(token, { 'content-type': 'application/json' }), body: JSON.stringify(body) }),
+  remove: async (token: string, id: number) => {
+    const res = await fetch(`${API}/admin/invest/inquiries/${id}`, { method: 'DELETE', headers: auth(token) });
+    if (!res.ok) throw new Error(`Lỗi ${res.status}`);
+  },
+  sync: (token: string) => get<{ adapters: any[]; runs: any[] }>('/admin/sync', { headers: auth(token) }),
+  runSync: (token: string, adapter: string, dryRun = false) =>
+    get<any>(`/admin/sync/${adapter}${dryRun ? '?dry_run=true' : ''}`, { method: 'POST', headers: auth(token) }),
 };

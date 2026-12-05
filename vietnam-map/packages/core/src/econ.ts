@@ -589,3 +589,22 @@ export function findDuplicateCandidates(records: DedupeRecord[], fuzzyThreshold 
   }
   return out;
 }
+
+// ───────────────────────── Khớp tên tỉnh giữa các nguồn ─────────────────────────
+
+/** Khoá so khớp tên tỉnh: bỏ dấu, bỏ tiền tố "Tỉnh"/"Thành phố"/"TP." — "Thành phố Hà Nội" ≡ "Hà Nội". */
+export function provinceKey(name: string): string {
+  return normalizeName(name).replace(/^(tinh|thanh pho|tp)\s+/, '').trim();
+}
+
+/**
+ * Tìm province_id theo tên nguồn ghi. Chỉ trả về khi khớp đúng một tỉnh trong danh mục hiện hành;
+ * tên tỉnh cũ (trước sắp xếp 2025) sẽ không khớp và phải vào hàng đợi duyệt, không tự quy đổi.
+ */
+export function matchProvince(name: string | null | undefined, provinces: Iterable<{ province_id: string; province_name: string }>): string | null {
+  if (!name) return null;
+  const k = provinceKey(name);
+  if (!k) return null;
+  const hits = [...provinces].filter((p) => provinceKey(p.province_name) === k);
+  return hits.length === 1 ? hits[0]!.province_id : null;
+}

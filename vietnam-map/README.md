@@ -55,6 +55,12 @@ khu **quy hoạch** vẽ vòng rỗng và ranh giới nét đứt, không bao gi
 
 Cập nhật dữ liệu hằng tuần: chạy lại `make data tiles index`; Valhalla cần `force_rebuild=True` một lần.
 
+## 4 phiên bản nhà đầu tư & đồng bộ dữ liệu quốc gia
+
+- **Phiên bản** `vn-us` (en/vi), `cn` (zh), `jp` (ja), `kr` (ko): `?edition=kr` hoặc build riêng `make build-editions`. Trang nhà đầu tư `#/invest` (34 tỉnh, chỉ tiêu có nguồn, KCN/CCN, form kết nối có đồng ý). Quản trị yêu cầu + đồng bộ: `#/admin/invest`.
+- **Đồng bộ tự động**: `make sync-status`, `make sync`, `make sync-due`; worker `docker compose --profile sync up -d sync-worker`; hoặc GitHub Actions `data-sync` (secret `DATABASE_URL`). Mỗi lần chạy ghi `econ.sync_runs`, bản gốc ở `data/raw/sync/`.
+- **Rào cản giấy phép/truy cập và việc cần anh/chị quyết định**: xem [`docs/DATA_SYNC_AND_EDITIONS.md`](docs/DATA_SYNC_AND_EDITIONS.md).
+
 ## Thử API
 
 ```bash

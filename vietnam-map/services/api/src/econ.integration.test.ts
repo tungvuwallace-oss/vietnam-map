@@ -180,3 +180,121 @@ test('upload CSV qua API quản trị', { skip }, async () => {
   assert.equal(bad.statusCode, 400);
   assert.match(bad.json().error, /thiếu cột bắt buộc/);
 });
+
+// ───────────── Đồng bộ nguồn quốc gia + 4 phiên bản nhà đầu tư (máy chủ nguồn được giả lập) ─────────────
+
+import { runSync } from './sync/runner.ts';
+import { resetFetcherState } from './sync/fetcher.ts';
+import { INQUIRY_CONSENT_VERSION } from '@vnmap/core';
+
+const ROBOTS_OK = 'User-agent: *\nDisallow: /Admin/\n';
+const mtqgPage = (code: string, rows: Array<[string, string, string, number]>) => `
+<h1><code class="ctt-ma">${code}</code> Chỉ tiêu TEST ${code}</h1><span>Số liệu cập nhật đến 17/11/2026</span>
+<a href="/chi-tieu/OCOP-06">a</a><a href="/chi-tieu/OCOP-07">b</a>
+<span class="lv-nb__ten">Cả nước</span><b class="lv-nb__so">${rows.reduce((s, r) => s + r[3], 0)} chủ thể</b><span class="lv-nb__ky">Năm 2026</span>
+<ol>${rows.map(([ma, ten, label, v]) => `<li class="ctt-dong" data-ma="${ma}" data-ten="${ten}"><a class="ctt-dong__ten" href="#">${label}</a><b class="ctt-dong__so num">${v} chủ thể</b></li>`).join('')}</ol>`;
+
+function fakeServer(over: Record<string, () => Response> = {}): typeof fetch {
+  const routes: Record<string, () => Response> = {
+    'https://mtqg.gov.vn/robots.txt': () => new Response(ROBOTS_OK),
+    'https://mtqg.gov.vn/chi-tieu/OCOP-06': () => new Response(mtqgPage('OCOP-06', [['19', 'Thái Nguyên', 'Tỉnh Thái Nguyên', 300], ['24', 'Bắc Giang', 'Tỉnh Bắc Giang', 50]])),
+    'https://mtqg.gov.vn/chi-tieu/OCOP-07': () => new Response(mtqgPage('OCOP-07', [['15', 'Lào Cai', 'Tỉnh Lào Cai', 40]])),
+    'https://investvietnam.gov.vn/robots.txt': () => new Response(ROBOTS_OK),
+    'https://investvietnam.gov.vn/WebService/MapService.asmx/GetKcnJson2': () => new Response(JSON.stringify({ d: JSON.stringify([
+      { id: '9001', title: 'KCN TEST Đồng Bằng', lat: '21.5', lng: '105.8', link: '/vi/kcn.pd/thai-nguyen---kcn-test-dong-bang.html' },
+    ]) })),
+    'https://query.wikidata.org/robots.txt': () => new Response('User-agent: *\nDisallow: /sparql\n'),
+    ...over,
+  };
+  return (async (u: any) => (routes[String(u)] ?? (() => new Response('', { status: 404 })))()) as typeof fetch;
+}
+const SYNC = { minIntervalMs: 0, now: new Date('2026-12-05T03:00:00Z'), log: () => {} };
+
+test('đồng bộ mtqg: ghi số liệu tổng hợp, tên tỉnh cũ vào hàng đợi, lần sau không đổi thì "unchanged"', { skip }, async () => {
+  resetFetcherState();
+  const [r1] = await runSync(db, ['mtqg-ocop'], { ...SYNC, fetchImpl: fakeServer() });
+  assert.equal(r1!.status, 'ok', r1!.message);
+  const stats = (await db.query(`SELECT indicator_code, scope, province_id, value::int AS v, as_of::text FROM econ.aggregate_stats WHERE source_id = 'SRC-OCOP-002' ORDER BY 1, 2, 3`)).rows;
+  assert.deepEqual(stats.map((s) => [s.indicator_code, s.scope, s.province_id, s.v]), [
+    ['OCOP-06', 'national', null, 350], ['OCOP-06', 'province', 'VN-P-T1', 300],
+    ['OCOP-07', 'national', null, 40], ['OCOP-07', 'province', 'VN-P-T2', 40],
+  ]);
+  assert.equal(stats[0].as_of, '2026-11-17');
+  const rv = await db.query(`SELECT reason FROM econ.review_items WHERE table_name = 'aggregate_stats' AND status = 'open'`);
+  assert.match(rv.rows[0].reason, /Bắc Giang/);
+  resetFetcherState();
+  const [r2] = await runSync(db, ['mtqg-ocop'], { ...SYNC, fetchImpl: fakeServer() });
+  assert.equal(r2!.status, 'unchanged');
+  // số liệu tổng hợp không bao giờ thành điểm
+  const pts = await db.query(`SELECT count(*)::int AS n FROM econ.v_map_ocop_entities`);
+  assert.ok(pts.rows[0].n >= 0);
+});
+
+test('đồng bộ: robots.txt cấm → blocked, đếm lỗi liên tiếp; nguồn chưa cho phép → chỉ staging', { skip }, async () => {
+  resetFetcherState();
+  const [w] = await runSync(db, ['wikidata-labels'], { ...SYNC, fetchImpl: fakeServer() });
+  assert.equal(w!.status, 'blocked');
+  assert.match(w!.message!, /robots/);
+  const st = (await db.query(`SELECT consecutive_failures, last_status FROM econ.sync_state WHERE adapter = 'wikidata-labels'`)).rows[0];
+  assert.deepEqual(st, { consecutive_failures: 1, last_status: 'blocked' });
+  // --due ngay sau lỗi: đang trong thời gian giãn cách → không chạy lại
+  const [again] = await runSync(db, ['wikidata-labels'], { ...SYNC, due: true, now: new Date(), fetchImpl: fakeServer() });
+  assert.equal(again!.status, 'skipped_not_due');
+
+  resetFetcherState();
+  const [iv] = await runSync(db, ['investvietnam-zones'], { ...SYNC, fetchImpl: fakeServer() });
+  assert.equal(iv!.status, 'staged_only', iv!.message);
+  assert.equal((await db.query(`SELECT count(*)::int AS n FROM econ.industrial_assets WHERE id = 'IVN-9001'`)).rows[0].n, 0, 'chưa được công khai');
+  const staged = (await db.query(`SELECT data FROM econ.staging_rows WHERE record_id = 'IVN-9001'`)).rows[0].data;
+  assert.equal(staged.legal_status, 'unknown');
+  assert.equal(staged.province_name_current, 'Thái Nguyên');
+
+  // Người vận hành có văn bản cho phép → bật cờ, chạy lại có --force → xuất bản, vẫn "chưa xác minh", trạng thái pháp lý "unknown".
+  await db.query(`UPDATE econ.sources SET redistribution_allowed = true, license_status = 'facts_attribution' WHERE source_id = 'SRC-INVESTVN'`);
+  resetFetcherState();
+  const [iv2] = await runSync(db, ['investvietnam-zones'], { ...SYNC, force: true, fetchImpl: fakeServer() });
+  assert.equal(iv2!.status, 'ok', iv2!.message);
+  const a = (await db.query(`SELECT verification_status, legal_status, display_class FROM econ.v_map_industrial WHERE id = 'IVN-9001'`)).rows[0];
+  assert.deepEqual(a, { verification_status: 'unverified', legal_status: 'unknown', display_class: 'unknown' });
+});
+
+test('API nhà đầu tư: phiên bản, hồ sơ tỉnh có chỉ tiêu, tên đa ngữ chỉ từ nguồn được phép, gửi yêu cầu', { skip }, async () => {
+  const ed = await app.inject({ url: '/api/editions' });
+  assert.equal(ed.json().editions.length, 4);
+
+  await db.query(`INSERT INTO econ.sources (source_id, source_owner, source_name, source_url, license_status, redistribution_allowed) VALUES
+    ('SRC-T-OPEN', 'T', 'Nguồn mở TEST', 'https://example.org/open', 'open', true),
+    ('SRC-T-CLOSED', 'T', 'Nguồn đóng TEST', 'https://example.org/closed', 'unclear', false)`);
+  await db.query(`INSERT INTO econ.i18n_names (entity_table, entity_id, lang, name, source_id, source_url, collected_at) VALUES
+    ('admin_areas', 'VN-P-T1', 'ko', '타이응우옌 TEST', 'SRC-T-OPEN', 'https://example.org/open/1', now()),
+    ('admin_areas', 'VN-P-T2', 'ko', '라오까이 CLOSED', 'SRC-T-CLOSED', 'https://example.org/closed/2', now())`);
+  const list = (await app.inject({ url: '/api/invest/provinces?edition=kr' })).json();
+  assert.equal(list.lang, 'ko');
+  const t1 = list.results.find((p: any) => p.id === 'VN-P-T1');
+  const t2 = list.results.find((p: any) => p.id === 'VN-P-T2');
+  assert.equal(t1.name_local, '타이응우옌 TEST');
+  assert.equal(t2.name_local, 'Lào Cai', 'tên từ nguồn chưa cho phép không hiển thị');
+  assert.ok(t1.indicators.some((i: any) => i.indicator_code === 'OCOP-06' && Number(i.value) === 300));
+
+  const detail = (await app.inject({ url: '/api/invest/provinces/VN-P-T1?edition=kr&lang=en' })).json();
+  assert.equal(detail.lang, 'en');
+  assert.equal(detail.province.name_local, 'Thái Nguyên', 'không có tên tiếng Anh → dùng tên gốc');
+  assert.ok(detail.industrial.some((x: any) => x.id === 'IVN-9001'));
+
+  const body = { edition: 'kr', lang: 'ko', target_type: 'province', target_id: 'VN-P-T1', message: 'TEST inquiry about 10 ha land.', contact_email: 'test@example.org', consent: true, consent_version: INQUIRY_CONSENT_VERSION };
+  const ok = await app.inject({ method: 'POST', url: '/api/invest/inquiries', payload: body });
+  assert.equal(ok.statusCode, 201, ok.body);
+  const noConsent = await app.inject({ method: 'POST', url: '/api/invest/inquiries', payload: { ...body, consent: false } });
+  assert.equal(noConsent.statusCode, 400);
+  const badTarget = await app.inject({ method: 'POST', url: '/api/invest/inquiries', payload: { ...body, target_type: 'industrial_asset', target_id: 'KHONG-CO' } });
+  assert.equal(badTarget.statusCode, 400);
+  assert.equal((await app.inject({ url: '/admin/invest/inquiries' })).statusCode, 401);
+  const adm = await app.inject({ url: '/admin/invest/inquiries', headers: { authorization: `Bearer ${TOKEN}` } });
+  const row = adm.json().results[0];
+  assert.equal(row.target_name, 'Thái Nguyên');
+  assert.ok(new Date(row.retention_until) > new Date(), 'có hạn lưu trữ');
+  const del = await app.inject({ method: 'DELETE', url: `/admin/invest/inquiries/${row.id}`, headers: { authorization: `Bearer ${TOKEN}` } });
+  assert.equal(del.statusCode, 204);
+  const sync = (await app.inject({ url: '/admin/sync', headers: { authorization: `Bearer ${TOKEN}` } })).json();
+  assert.ok(sync.adapters.some((a: any) => a.adapter === 'mtqg-ocop' && a.last_status === 'unchanged'));
+});

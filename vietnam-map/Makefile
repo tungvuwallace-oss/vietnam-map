@@ -1,5 +1,5 @@
 # Vietnam Map — lệnh tắt. Chạy `make help` để xem danh sách.
-.PHONY: help setup infra data tiles provinces routing index dev test econ-migrate econ-seed econ-import econ-report econ-export
+.PHONY: help setup infra data tiles provinces routing index dev test econ-migrate econ-seed econ-import econ-report econ-export sync sync-due sync-status sync-worker build-editions
 
 help:
 	@echo "make setup      Cài thư viện Node, tạo .env"
@@ -16,6 +16,11 @@ help:
 	@echo "make econ-import DIR=…  Nạp và xuất bản mọi CSV template trong thư mục"
 	@echo "make econ-report   Báo cáo độ phủ dữ liệu kinh tế"
 	@echo "make econ-export   Xuất GeoJSON/CSV ra data/output/econ"
+	@echo "make sync          Đồng bộ ngay mọi nguồn quốc gia (ARGS=\"mtqg-ocop --dry-run\" để chọn)"
+	@echo "make sync-due      Chỉ chạy nguồn đã đến hạn (dùng cho cron)"
+	@echo "make sync-status   Trạng thái đồng bộ + giấy phép từng nguồn"
+	@echo "make sync-worker   Worker đồng bộ tự động (mỗi giờ)"
+	@echo "make build-editions  Build 4 bản web: dist-vn-us, dist-cn, dist-jp, dist-kr"
 
 setup:
 	@[ -f .env ] || cp .env.example .env
@@ -62,3 +67,19 @@ econ-report:
 
 econ-export:
 	npm run econ -w @vnmap/api -- export "$(abspath data/output/econ)"
+
+sync:
+	npm run econ -w @vnmap/api -- sync $(or $(ARGS),all)
+
+sync-due:
+	npm run econ -w @vnmap/api -- sync all --due
+
+sync-status:
+	npm run econ -w @vnmap/api -- sync-status
+
+sync-worker:
+	npm run sync:worker -w @vnmap/api
+
+# Mỗi thị trường một bản build (một tên miền / CDN riêng). Không đặt VITE_EDITION thì người dùng tự chọn trong giao diện.
+build-editions:
+	for e in vn-us cn jp kr; do VITE_EDITION=$$e npm exec -w @vnmap/web -- vite build --outDir dist-$$e || exit 1; done

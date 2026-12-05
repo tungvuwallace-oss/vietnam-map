@@ -3,6 +3,7 @@
 import { LEGAL_STATUSES, OPERATING_STATUSES, VERIFICATION_STATUSES, ENTITY_TYPES, CERTIFICATION_STATUSES, BOUNDARY_TYPES, normalizeQuery } from '@vnmap/core';
 import type { Db } from '../db.ts';
 import { HttpError, Where, list, num, spatialFilters, limit, type Query } from '../params.ts';
+import { attachLocalNames, editionOf } from '../invest/queries.ts';
 
 const DISPLAY = ['operating', 'partially_operating', 'under_construction', 'established', 'planned', 'inactive', 'unknown'] as const;
 
@@ -88,6 +89,7 @@ export async function industrialFC(db: Db, q: Query, assetType: 'industrial_park
             occupancy_rate_pct, occupancy_as_of, verification_status, last_verified_at,
             ST_AsGeoJSON(geom, 6)::json AS geometry
      FROM econ.v_map_industrial ${w} ORDER BY id LIMIT ${lim}`, w.params)).rows;
+  if (q.lang || q.edition) return toFC(await attachLocalNames(db, 'industrial_assets', rows, editionOf(q).fallback), { layer: assetType, count: rows.length, truncated: rows.length === lim });
   return toFC(rows, { layer: assetType, count: rows.length, truncated: rows.length === lim });
 }
 
@@ -139,7 +141,7 @@ export async function ocopEntityDetail(db: Db, id: string) {
   return { entity: e, products, locations, source: await sourceOf(db, e.source_id) };
 }
 
-export async function industrialDetail(db: Db, id: string) {
+export async function industrialDetail(db: Db, id: string, q: Query = {}) {
   const a = (await db.query(
     `SELECT id, asset_type, subtype, name, province_name_current, commune_name_current, address_source, legal_status, operating_status,
             econ.industrial_display(legal_status, operating_status) AS display_class,
@@ -156,7 +158,8 @@ export async function industrialDetail(db: Db, id: string) {
   const docs = (await db.query(
     `SELECT document_no, title, effective_from, econ.legal_document_in_force(document_no) AS in_force FROM econ.legal_documents
      WHERE $1 = 'industrial_cluster' AND document_no IN ('14/2024/TT-BCT', '69/2026/TT-BCT') ORDER BY effective_from`, [a.asset_type])).rows;
-  return { asset: a, boundaries, legal_basis: docs, source: await sourceOf(db, a.source_id) };
+  const [named] = await attachLocalNames(db, 'industrial_assets', [a], editionOf(q).fallback);
+  return { asset: named, boundaries, legal_basis: docs, source: await sourceOf(db, a.source_id) };
 }
 
 export async function econSearch(db: Db, q: Query) {

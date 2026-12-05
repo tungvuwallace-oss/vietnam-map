@@ -11,6 +11,9 @@ import { ReportDialog } from './components/ReportDialog';
 import { LayerPanel } from './components/LayerPanel';
 import { EconPanel } from './components/EconPanel';
 import type { EconFeatureKind } from './econApi';
+import { useI18n, translate } from './i18n';
+import { LangBar, TopNav } from './components/LangBar';
+import { InquiryDialog, type InquiryTarget } from './components/InquiryDialog';
 import {
   addEconLayers, loadEconLayer, setEconVisibility, refreshBoundaries, zoomToCluster,
   POINT_LAYERS, CLUSTER_LAYERS, LAYER_INFO, type EconLayerKey,
@@ -43,6 +46,10 @@ export function App() {
   const [counts, setCounts] = useState<Partial<Record<EconLayerKey, number>>>({});
   const [layerError, setLayerError] = useState<string | null>(null);
   const [econ, setEcon] = useState<{ kind: EconFeatureKind; id: string } | null>(null);
+  const [inquiry, setInquiry] = useState<InquiryTarget | null>(null);
+  const { t, lang } = useI18n();
+  const langRef = useRef(lang);
+  langRef.current = lang;
   const layersRef = useRef(layers);
   layersRef.current = layers;
 
@@ -99,7 +106,7 @@ export function App() {
       }
       setEcon(null);
       const { lng, lat } = e.lngLat;
-      setPicked({ lng, lat, label: 'Đang tra địa chỉ…' });
+      setPicked({ lng, lat, label: translate(langRef.current, 'place.lookup') });
       try {
         const r = await api.reverse(lat, lng);
         if (r.place) {
@@ -128,11 +135,18 @@ export function App() {
       if (layers[k]) {
         loadEconLayer(m, k)
           .then((n) => { if (n >= 0) setCounts((c) => ({ ...c, [k]: n })); })
-          .catch(() => setLayerError(`Chưa tải được lớp ${LAYER_INFO[k].label} — kiểm tra API.`));
+          .catch(() => setLayerError(t('layers.error', { name: t(`layers.${k}`) })));
       }
     });
     refreshBoundaries(m, layers);
   }, [layers, mapReady]);
+
+  // Đổi ngôn ngữ → tải lại tên KCN/CCN theo ngôn ngữ mới
+  useEffect(() => {
+    const m = map.current;
+    if (!m || !mapReady) return;
+    (['parks', 'clusters'] as EconLayerKey[]).forEach((k) => { if (layersRef.current[k]) loadEconLayer(m, k, true).catch(() => {}); });
+  }, [lang]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Marker cho điểm đang chọn
   useEffect(() => {
@@ -169,7 +183,7 @@ export function App() {
   }, []);
 
   const startRoute = (to: Picked) => {
-    const from: Picked | null = userPos ? { ...userPos, label: 'Vị trí của bạn' } : null;
+    const from: Picked | null = userPos ? { ...userPos, label: t('place.you') } : null;
     setRouting({ from, to });
   };
 
@@ -179,7 +193,8 @@ export function App() {
     <div className="app">
       <div ref={container} className="map" />
       <aside className="sidebar">
-        <div className="brand">Vietnam Map</div>
+        <div className="brand-row"><div className="brand">{t('brand')}</div><LangBar /></div>
+        <TopNav current="map" />
         {routing ? (
           <RoutePanel
             from={routing.from}
@@ -215,6 +230,7 @@ export function App() {
                 onOpen={(kind, id) => setEcon({ kind, id })}
                 onClose={() => setEcon(null)}
                 onDirections={(lng, lat, label) => startRoute({ lng, lat, label })}
+                onInquire={setInquiry}
               />
             )}
             {!econ && !picked && (
@@ -232,6 +248,7 @@ export function App() {
         )}
       </aside>
       {report && <ReportDialog at={report} onClose={() => setReport(null)} />}
+      {inquiry && <InquiryDialog target={inquiry} onClose={() => setInquiry(null)} />}
     </div>
   );
 }

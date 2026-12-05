@@ -1,4 +1,5 @@
 import { LAYER_INFO, type EconLayerKey } from '../map/econLayers';
+import { useI18n } from '../i18n';
 
 interface Props {
   active: Record<EconLayerKey, boolean>;
@@ -9,16 +10,17 @@ interface Props {
 
 /** Bật/tắt lớp OCOP, KCN, CCN kèm chú giải trạng thái. */
 export function LayerPanel({ active, counts, error, onToggle }: Props) {
+  const { t } = useI18n();
   const anyIndustrial = active.parks || active.clusters;
   return (
     <section className="panel layers">
-      <div className="layers-head">Lớp dữ liệu kinh tế</div>
+      <div className="layers-head">{t('layers.title')}</div>
       {(Object.keys(LAYER_INFO) as EconLayerKey[]).map((k) => (
         <label key={k} className="layer-toggle">
           <input type="checkbox" checked={active[k]} onChange={() => onToggle(k)} />
           <span className="swatch" style={{ background: LAYER_INFO[k].color }} />
-          <span>{LAYER_INFO[k].label}</span>
-          {active[k] && counts[k] !== undefined && <small className="muted">{counts[k]} điểm</small>}
+          <span>{t(`layers.${k}`)}</span>
+          {active[k] && counts[k] !== undefined && <small className="muted">{t('layers.points', { n: counts[k]! })}</small>}
         </label>
       ))}
       {active.ocop && (
@@ -26,21 +28,21 @@ export function LayerPanel({ active, counts, error, onToggle }: Props) {
           <span><i className="dot" style={{ background: '#b8860b' }} /> 5★</span>
           <span><i className="dot" style={{ background: '#2e7d32' }} /> 4★</span>
           <span><i className="dot" style={{ background: '#66a96a' }} /> 3★</span>
-          <span><i className="dot" style={{ background: '#9e9e9e' }} /> chưa có SP còn hạn</span>
+          <span><i className="dot" style={{ background: '#9e9e9e' }} /> {t('layers.noValid')}</span>
         </div>
       )}
       {anyIndustrial && (
         <div className="legend">
-          <span><i className="dot" style={{ background: '#6a1b9a' }} /> đang hoạt động</span>
-          <span><i className="dot" style={{ background: '#ffcc80', borderColor: '#6a1b9a' }} /> đang xây dựng</span>
-          <span><i className="dot hollow" style={{ borderColor: '#6a1b9a' }} /> quy hoạch</span>
-          <span><i className="dot" style={{ background: '#bdbdbd' }} /> tạm dừng / chưa rõ</span>
-          <span><i className="line dashed" /> ranh giới quy hoạch</span>
-          <span><i className="line" /> ranh giới thực tế</span>
+          <span><i className="dot" style={{ background: '#6a1b9a' }} /> {t('layers.operating')}</span>
+          <span><i className="dot" style={{ background: '#ffcc80', borderColor: '#6a1b9a' }} /> {t('layers.construction')}</span>
+          <span><i className="dot hollow" style={{ borderColor: '#6a1b9a' }} /> {t('layers.planned')}</span>
+          <span><i className="dot" style={{ background: '#bdbdbd' }} /> {t('layers.inactive')}</span>
+          <span><i className="line dashed" /> {t('layers.bPlanned')}</span>
+          <span><i className="line" /> {t('layers.bActual')}</span>
         </div>
       )}
       {error && <div className="error">{error}</div>}
-      <div className="muted tiny">Chỉ hiện địa điểm có toạ độ đủ chính xác và có nguồn. Số liệu tổng hợp xem ở <a href="#/coverage">trang độ phủ</a>.</div>
+      <div className="muted tiny">{t('layers.note')} <a href="#/invest">{t('nav.invest')} →</a></div>
     </section>
   );
 }

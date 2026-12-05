@@ -1,0 +1,73 @@
+# Đồng bộ dữ liệu quốc gia theo lịch (phương án thay cho worker khi CSDL chạy trên máy chủ có thể truy cập từ GitHub).
+# Cần secret DATABASE_URL (CSDL production/staging). Không có secret → job tự bỏ qua, không lỗi.
+# Kết quả từng lần chạy nằm trong econ.sync_runs; bản gốc tải về được đính kèm làm artifact 30 ngày.
+name: data-sync
+
+on:
+  schedule:
+    - cron: '17 19 * * *'   # 02:17 giờ Việt Nam mỗi ngày; adapter tự quyết định có đến hạn hay không (--due)
+  workflow_dispatch:
+    inputs:
+      adapters:
+        description: 'Adapter (cách nhau bởi dấu cách) hoặc all'
+        default: 'all'
+      force:
+        description: 'Ghi lại kể cả khi nguồn không đổi'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: data-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      SYNC_USER_AGENT: ${{ vars.SYNC_USER_AGENT }}
+    steps:
+      - name: Kiểm tra cấu hình
+        id: cfg
+        run: |
+          if [ -z "$DATABASE_URL" ]; then echo "Chưa đặt secret DATABASE_URL — bỏ qua."; echo "skip=1" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@v4
+        if: steps.cfg.outputs.skip != '1'
+      - uses: actions/setup-node@v4
+        if: steps.cfg.outputs.skip != '1'
+        with:
+          node-version: 22
+          cache: npm
+      - if: steps.cfg.outputs.skip != '1'
+        run: npm ci --no-audit --no-fund
+      - name: Migrate
+        if: steps.cfg.outputs.skip != '1'
+        run: npm run econ -w @vnmap/api -- migrate
+      - name: Đồng bộ
+        if: steps.cfg.outputs.skip != '1'
+        env:
+          EVENT: ${{ github.event_name }}
+          ADAPTERS: ${{ inputs.adapters }}
+          FORCE: ${{ inputs.force }}
+        run: |
+          if [ "$EVENT" = "schedule" ]; then
+            npm run econ -w @vnmap/api -- sync all --due
+          else
+            case "$ADAPTERS" in *[!a-z0-9\ -]*) echo "Tên adapter không hợp lệ"; exit 1;; esac
+            # shellcheck disable=SC2086
+            npm run econ -w @vnmap/api -- sync ${ADAPTERS:-all} $([ "$FORCE" = "true" ] && echo --force)
+          fi
+      - name: Trạng thái
+        if: always() && steps.cfg.outputs.skip != '1'
+        run: npm run econ -w @vnmap/api -- sync-status | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.cfg.outputs.skip != '1'
+        with:
+          name: raw-sync-${{ github.run_id }}
+          path: data/raw/sync
+          retention-days: 30
+          if-no-files-found: ignore

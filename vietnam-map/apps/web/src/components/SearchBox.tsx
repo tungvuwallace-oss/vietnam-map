@@ -1,3 +1,4 @@
+import { useI18n } from '../i18n';
 import { useEffect, useRef, useState } from 'react';
 import { api, type PlaceHit } from '../api';
 import { categoryLabel } from '../labels';
@@ -25,7 +26,9 @@ interface Props {
 }
 
 /** Ô tìm kiếm: gõ có dấu hoặc không dấu đều được, gợi ý sau 250 ms. */
-export function SearchBox({ near, onSelect, onSelectEcon, placeholder = 'Tìm địa điểm, địa chỉ…' }: Props) {
+export function SearchBox({ near, onSelect, onSelectEcon, placeholder }: Props) {
+  const { t } = useI18n();
+  placeholder = placeholder ?? t('search.placeholder');
   const [q, setQ] = useState('');
   const [hits, setHits] = useState<PlaceHit[]>([]);
   const [econHits, setEconHits] = useState<EconHit[]>([]);
@@ -78,7 +81,7 @@ export function SearchBox({ near, onSelect, onSelectEcon, placeholder = 'Tìm đ
       )}
       {open && econHits.length > 0 && onSelectEcon && (
         <ul className="results">
-          <li className="results-head">OCOP · Khu, cụm công nghiệp</li>
+          <li className="results-head">{t('search.econHead')}</li>
           {econHits.map((h) => (
             <li key={`${h.type}:${h.id}`}>
               <button onClick={() => { onSelectEcon(h); setOpen(false); setQ(h.name); }}>
@@ -90,7 +93,7 @@ export function SearchBox({ near, onSelect, onSelectEcon, placeholder = 'Tìm đ
         </ul>
       )}
       {open && q.trim().length >= 2 && hits.length === 0 && econHits.length === 0 && !error && (
-        <div className="hint">Không thấy kết quả. Bấm lên bản đồ để chọn điểm, hoặc báo cho chúng tôi địa điểm còn thiếu.</div>
+        <div className="hint">{t('search.none')}</div>
       )}
     </div>
   );

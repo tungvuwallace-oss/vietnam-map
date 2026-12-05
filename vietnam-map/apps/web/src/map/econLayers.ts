@@ -4,6 +4,7 @@
 //  - Khu "quy hoạch" vẽ vòng rỗng, nhạt — không bao giờ giống khu đang hoạt động.
 //  - Chỉ vẽ bản ghi từ API (đã lọc toạ độ đủ chính xác); không vẽ số liệu tổng hợp tỉnh thành điểm.
 
+import { i18nQuery } from '../i18n';
 import type { Map as MlMap, GeoJSONSource, ExpressionSpecification } from 'maplibre-gl';
 import { econApi } from '../econApi';
 
@@ -53,7 +54,7 @@ export function addEconLayers(map: MlMap) {
             'circle-opacity': ['case', isPlanned, 0.85, 1],
             'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, 5, 14, 10] } });
     map.addLayer({ id: `econ-${key}-label`, type: 'symbol', source: `econ-${key}`, filter: ['!', ['has', 'point_count']], minzoom: 12,
-      layout: { 'text-field': ['get', 'name'], 'text-font': ['Noto Sans Regular'], 'text-size': 11, 'text-offset': [0, 1.2], 'text-anchor': 'top', 'text-optional': true },
+      layout: { 'text-field': ['coalesce', ['get', 'name_local'], ['get', 'name']], 'text-font': ['Noto Sans Regular'], 'text-size': 11, 'text-offset': [0, 1.2], 'text-anchor': 'top', 'text-optional': true },
       paint: { 'text-color': '#333', 'text-halo-color': '#fff', 'text-halo-width': 1.2 } });
   }
 }
@@ -74,7 +75,8 @@ const loaded = new Set<EconLayerKey>();
 export async function loadEconLayer(map: MlMap, key: EconLayerKey, force = false): Promise<number> {
   const src = map.getSource(`econ-${key}`) as GeoJSONSource | undefined;
   if (!src || (loaded.has(key) && !force)) return -1;
-  const res = await fetch(econApi.url(`${LAYER_INFO[key].endpoint}?limit=20000`));
+  // KCN/CCN kèm edition/lang để máy chủ trả tên đa ngữ (chỉ từ nguồn được phép công khai).
+  const res = await fetch(econApi.url(`${LAYER_INFO[key].endpoint}?limit=20000${key === 'ocop' ? '' : `&${i18nQuery()}`}`));
   if (!res.ok) throw new Error(`Không tải được lớp ${LAYER_INFO[key].label}`);
   const fc = await res.json();
   src.setData(fc);

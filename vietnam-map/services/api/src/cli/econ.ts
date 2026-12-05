@@ -10,6 +10,11 @@
 //   expire                          đưa chứng nhận OCOP hết hạn vào hàng đợi duyệt
 //   export <thư mục>                xuất GeoJSON + CSV cho frontend
 //   report [file.md]                báo cáo độ phủ: tỉnh thiếu dữ liệu, bản ghi thiếu toạ độ, hàng đợi duyệt
+//   sync <adapter…|all> [--due] [--dry-run] [--force]
+//                                   đồng bộ nguồn quốc gia (mtqg-ocop, investvietnam-zones, wikidata-labels,
+//                                   osm-industrial, maintenance). --due: chỉ chạy adapter đã đến hạn;
+//                                   --force: ghi lại kể cả khi nội dung nguồn không đổi
+//   sync-status                     trạng thái từng adapter, lần chạy gần nhất, giấy phép nguồn
 
 import { readFile, writeFile, mkdir, readdir, copyFile, access } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
@@ -23,6 +28,7 @@ import { mapProvinceRow, mapSourceCatalogRow, findAdapter } from '../econ/adapte
 import { upsertProvinces } from '../econ/review.ts';
 import { exportCsv, exportGeoJSON, EXPORT_LAYERS } from '../econ/export.ts';
 import { coverage } from '../econ/queries.ts';
+import { runSync, syncStatus } from '../sync/runner.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
 const ACTOR = `cli:${process.env.USER ?? 'unknown'}`;
@@ -188,6 +194,20 @@ async function main() {
   try {
     switch (cmd) {
       case 'migrate': await migrate(db); break;
+      case 'sync': {
+        const ids = given.length === 0 || given.includes('all') ? 'all' as const : given;
+        const reps = await runSync(db, ids, { due: !!f.due, dryRun: !!f['dry-run'], force: !!f.force, trigger: f.due ? 'schedule' : 'manual', rawDir: path.join(ROOT, 'data/raw/sync') });
+        if (reps.some((r) => r.status === 'failed')) process.exitCode = 1;
+        break;
+      }
+      case 'sync-status': {
+        for (const s of await syncStatus(db)) {
+          console.log(`${s.adapter.padEnd(22)} ${String(s.last_status ?? 'chưa chạy').padEnd(12)} thành công gần nhất: ${s.last_success_at ? new Date(s.last_success_at).toISOString() : '—'}  lỗi liên tiếp: ${s.consecutive_failures ?? 0}`
+            + (s.source_id ? `  [${s.source_id}: ${s.license_status}${s.redistribution_allowed ? '' : ', CHƯA được công khai'}]` : ''));
+          if (s.last_run?.message) console.log(`${''.padEnd(23)}↳ ${s.last_run.message}`);
+        }
+        break;
+      }
       case 'seed-reference': await seedReference(db, rest[0] ?? path.join(ROOT, '../Vietnam_Map_Local_Data_CSV_PostGIS')); break;
       case 'import': await importFiles(db, rest, f); break;
       case 'import-dir': {

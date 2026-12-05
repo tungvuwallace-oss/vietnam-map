@@ -15,7 +15,7 @@ export async function mapRoutes(app: FastifyInstance, { db }: { db: Db }) {
   app.get('/api/map/industrial-parks', async (req, reply) => { cache(reply); return industrialFC(db, req.query as Query, 'industrial_park'); });
   app.get('/api/map/industrial-clusters', async (req, reply) => { cache(reply); return industrialFC(db, req.query as Query, 'industrial_cluster'); });
   app.get('/api/map/industrial-boundaries', async (req, reply) => { cache(reply); return industrialBoundariesFC(db, req.query as Query); });
-  app.get('/api/map/industrial/:id', async (req) => industrialDetail(db, (req.params as any).id));
+  app.get('/api/map/industrial/:id', async (req) => industrialDetail(db, (req.params as any).id, req.query as Query));
   app.get('/api/map/search', async (req) => econSearch(db, req.query as Query));
   app.get('/api/map/coverage', async () => coverage(db));
 

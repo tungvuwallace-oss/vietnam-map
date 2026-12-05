@@ -1,0 +1,100 @@
+// Truy vấn cho trang nhà đầu tư (4 phiên bản) + tên đa ngữ.
+// Tên đa ngữ chỉ lấy từ econ.i18n_names của nguồn đã cho phép tái phân phối; không tự dịch.
+
+import { EDITIONS, isEdition, isLang, pickName, type EditionId, type Lang } from '@vnmap/core';
+import type { Db } from '../db.ts';
+import { HttpError, type Query } from '../params.ts';
+
+export function editionOf(q: Query): { edition: EditionId; lang: Lang; fallback: Lang[] } {
+  const edition = isEdition(q.edition) ? q.edition : 'vn-us';
+  const e = EDITIONS[edition];
+  const lang = isLang(q.lang) ? q.lang : e.defaultLang;
+  // Tên theo ngôn ngữ đang chọn → tiếng Anh → tên gốc tiếng Việt. Không trộn ngôn ngữ thứ ba vào giao diện.
+  const fallback = [lang, 'en' as Lang].filter((l, i, a) => a.indexOf(l) === i);
+  return { edition, lang, fallback };
+}
+
+/** Tên công khai theo ngôn ngữ cho một tập bản ghi: Map<id, {lang: {name, source_id, source_url}}>. */
+export async function localNames(db: Db, table: 'admin_areas' | 'industrial_assets' | 'ocop_entities', ids: string[]) {
+  const out = new Map<string, Partial<Record<Lang, { name: string; source_id: string; source_url: string }>>>();
+  if (!ids.length) return out;
+  const rows = (await db.query(
+    `SELECT n.entity_id, n.lang, n.name, n.source_id, n.source_url
+     FROM econ.i18n_names n JOIN econ.sources s ON s.source_id = n.source_id AND s.redistribution_allowed
+     WHERE n.entity_table = $1 AND n.entity_id = ANY($2) AND n.verification_status <> 'rejected'
+     ORDER BY n.entity_id, n.lang, (n.verification_status = 'official_verified') DESC, n.collected_at DESC`, [table, ids])).rows;
+  for (const r of rows) {
+    const m = out.get(r.entity_id) ?? {};
+    if (!m[r.lang as Lang]) m[r.lang as Lang] = { name: r.name, source_id: r.source_id, source_url: r.source_url };
+    out.set(r.entity_id, m);
+  }
+  return out;
+}
+
+/** Gắn name_local / name_local_lang / name_local_source cho các dòng có id + name (tên gốc tiếng Việt). */
+export async function attachLocalNames<T extends { id: string; name: string }>(db: Db, table: 'admin_areas' | 'industrial_assets', rows: T[], fallback: Lang[]) {
+  const names = await localNames(db, table, rows.map((r) => r.id));
+  return rows.map((r) => {
+    const n = names.get(r.id) ?? {};
+    const flat = Object.fromEntries(Object.entries(n).map(([l, v]) => [l, v!.name])) as Partial<Record<Lang, string>>;
+    const picked = pickName(flat, fallback, r.name);
+    return { ...r, name_local: picked.name, name_local_lang: picked.lang, name_local_source: picked.lang === 'vi' && !flat.vi ? null : n[picked.lang]?.source_id ?? null };
+  });
+}
+
+const HEADLINE = ['OCOP-06', 'OCOP-04', 'OCOP-03'];
+
+export async function investProvinces(db: Db, q: Query) {
+  const { edition, lang, fallback } = editionOf(q);
+  const prov = (await db.query(
+    `SELECT a.province_id AS id, a.province_name AS name, a.province_type, c.industrial_parks, c.industrial_clusters, c.ocop_entities
+     FROM econ.admin_areas a LEFT JOIN econ.v_coverage_by_province c ON c.province_id = a.province_id
+     ORDER BY a.province_name`)).rows;
+  const stats = (await db.query(
+    `SELECT province_id, indicator_code, indicator_name, value, unit, as_of, period, source_id, source_url
+     FROM econ.v_latest_aggregate WHERE scope = 'province' AND indicator_code = ANY($1)`, [HEADLINE])).rows;
+  const byProv = new Map<string, any[]>();
+  for (const s of stats) byProv.set(s.province_id, [...(byProv.get(s.province_id) ?? []), s]);
+  const withNames = await attachLocalNames(db, 'admin_areas', prov, fallback);
+  return {
+    edition, lang,
+    results: withNames.map((p) => ({ ...p, indicators: byProv.get(p.id) ?? [] })),
+    note: 'Chỉ tiêu là số liệu tổng hợp do nguồn công bố, không phải danh sách địa điểm.',
+    sources: await attributions(db, [...new Set(stats.map((s) => s.source_id))]),
+  };
+}
+
+export async function investProvinceDetail(db: Db, id: string, q: Query) {
+  const { edition, lang, fallback } = editionOf(q);
+  const p = (await db.query(`SELECT province_id AS id, province_name AS name, province_type, merger_note, effective_date FROM econ.admin_areas WHERE province_id = $1`, [id])).rows[0];
+  if (!p) throw new HttpError(404, 'Không có tỉnh/thành này');
+  const [named] = await attachLocalNames(db, 'admin_areas', [p], fallback);
+  const indicators = (await db.query(
+    `SELECT indicator_code, indicator_name, value, unit, as_of, period, source_id, source_url, collected_at
+     FROM econ.v_latest_aggregate WHERE scope = 'province' AND province_id = $1 ORDER BY indicator_code`, [id])).rows;
+  const assets = (await db.query(
+    `SELECT id, name, asset_type, subtype, display_class, legal_status, operating_status, area_ha_established, verification_status,
+            (geom IS NOT NULL) AS has_point
+     FROM econ.v_map_industrial WHERE app.vn_ascii(province_name_current) = app.vn_ascii($1) ORDER BY asset_type, name`, [p.name])).rows;
+  const assetsNamed = await attachLocalNames(db, 'industrial_assets', assets, fallback);
+  return {
+    edition, lang, province: named, indicators, industrial: assetsNamed,
+    sources: await attributions(db, [...new Set([...indicators.map((i) => i.source_id)])]),
+  };
+}
+
+export async function attributions(db: Db, ids: string[]) {
+  if (!ids.length) return [];
+  return (await db.query(
+    `SELECT source_id, source_name, source_owner, source_url, attribution, license_status, last_accessed_at
+     FROM econ.sources WHERE source_id = ANY($1) ORDER BY source_id`, [ids])).rows;
+}
+
+/** Đích của yêu cầu phải tồn tại và đang công khai. */
+export async function assertInquiryTarget(db: Db, type: 'province' | 'industrial_asset', id: string): Promise<string> {
+  const r = type === 'province'
+    ? await db.query(`SELECT province_name AS name FROM econ.admin_areas WHERE province_id = $1`, [id])
+    : await db.query(`SELECT name FROM econ.v_map_industrial WHERE id = $1`, [id]);
+  if (!r.rows[0]) throw new HttpError(400, 'Địa phương/khu được chọn không tồn tại hoặc chưa công khai');
+  return r.rows[0].name;
+}
