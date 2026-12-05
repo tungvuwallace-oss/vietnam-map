@@ -1,6 +1,6 @@
 // Truy vấn đọc cho lớp bản đồ kinh tế — dùng chung giữa API và CLI xuất dữ liệu.
 
-import { LEGAL_STATUSES, OPERATING_STATUSES, VERIFICATION_STATUSES, ENTITY_TYPES, CERTIFICATION_STATUSES, BOUNDARY_TYPES, normalizeQuery } from '@vnmap/core';
+import { LEGAL_STATUSES, OPERATING_STATUSES, VERIFICATION_STATUSES, ENTITY_TYPES, CERTIFICATION_STATUSES, BOUNDARY_TYPES, OCOP_SECTORS, matchOcopSectors, normalizeQuery } from '@vnmap/core';
 import type { Db } from '../db.ts';
 import { HttpError, Where, list, num, spatialFilters, limit, type Query } from '../params.ts';
 import { attachLocalNames, editionOf } from '../invest/queries.ts';
@@ -31,10 +31,12 @@ export async function ocopEntitiesFC(db: Db, q: Query): Promise<FeatureCollectio
   const rating = num(q, 'rating', { min: 3, max: 5 });
   if (rating !== undefined) w.add('max_star >= ?', rating);
   if (q.has_valid_products === 'true') w.add('products_valid > 0');
+  const sectors = list(q, 'sector', OCOP_SECTORS);
+  if (sectors) w.add('sectors && ?::text[]', sectors);
   const lim = limit(q, 5000, 20000);
   const rows = (await db.query(
     `SELECT id, display_name AS name, entity_type, province_name_current AS province, commune_name_current AS commune,
-            products_valid, max_star, verification_status, geocode_precision, last_verified_at,
+            products_valid, max_star, sectors, product_names, verification_status, geocode_precision, last_verified_at,
             ST_AsGeoJSON(geom, 6)::json AS geometry
      FROM econ.v_map_ocop_entities ${w} ORDER BY id LIMIT ${lim}`, w.params)).rows;
   return toFC(rows, { layer: 'ocop_entities', count: rows.length, truncated: rows.length === lim });
@@ -50,6 +52,8 @@ export async function ocopProducts(db: Db, q: Query) {
   const status = list(q, 'status', CERTIFICATION_STATUSES);
   if (status) w.add('p.public_status = ANY(?)', status);
   if (q.group) w.add('p.product_group = ?', q.group);
+  const sectors = list(q, 'sector', OCOP_SECTORS);
+  if (sectors) w.add('p.sector_code = ANY(?)', sectors);
   if (q.entity_id) w.add('p.entity_id = ?', q.entity_id);
   const ver = list(q, 'verification', VERIFICATION_STATUSES);
   if (ver) w.add('p.verification_status = ANY(?)', ver);
@@ -58,7 +62,7 @@ export async function ocopProducts(db: Db, q: Query) {
   }
   const lim = limit(q, 500, 5000);
   const rows = (await db.query(
-    `SELECT p.id, p.product_name, p.product_group, p.star_rating, p.public_status, p.valid_until, p.recognition_decision_no,
+    `SELECT p.id, p.product_name, p.product_group, p.sector_code, p.star_rating, p.public_status, p.valid_until, p.recognition_decision_no,
             p.verification_status, p.entity_id, e.display_name AS entity_name, e.province_name_current AS province,
             (m.id IS NOT NULL) AS has_point, ST_Y(m.geom) AS lat, ST_X(m.geom) AS lng
      FROM econ.v_ocop_products_public p
@@ -131,13 +135,14 @@ export async function ocopEntityDetail(db: Db, id: string) {
   if (e.merged_into) return { redirect: e.merged_into };
   if (!e.point_published) e.geometry = null;
   const products = (await db.query(
-    `SELECT id, product_name, product_group, star_rating, recognition_decision_no, recognition_date, valid_until,
+    `SELECT id, product_name, product_group, sector_code, product_description, star_rating, recognition_decision_no, recognition_date, valid_until,
             certification_status, public_status, product_image_url, ${PROVENANCE_COLS}
      FROM econ.v_ocop_products_public WHERE entity_id = $1 ORDER BY public_status = 'valid' DESC, star_rating DESC NULLS LAST`, [id])).rows;
   const locations = (await db.query(
     `SELECT id, location_type, name, address_current, is_publicly_visitible, record_status, geocode_precision, ${PROVENANCE_COLS},
             CASE WHEN geocode_precision IN ('rooftop','parcel','street') THEN ST_AsGeoJSON(geom, 6)::json END AS geometry
      FROM econ.ocop_locations WHERE entity_id = $1 AND verification_status <> 'rejected'`, [id])).rows;
+  e.sectors = [...new Set(products.map((p: any) => p.sector_code).filter(Boolean))].sort();
   return { entity: e, products, locations, source: await sourceOf(db, e.source_id) };
 }
 
@@ -184,7 +189,23 @@ export async function econSearch(db: Db, q: Query) {
       FROM econ.industrial_assets a
       WHERE a.verification_status <> 'rejected' AND a.merged_into IS NULL AND app.vn_ascii(a.name) LIKE $2)
      ORDER BY score DESC LIMIT $3`, [norm, like, lim])).rows;
-  return { results: rows };
+  // Tìm theo ngành bằng mọi ngôn ngữ ("food", "食品", "가구"…): trả thêm chủ thể có sản phẩm thuộc ngành đó.
+  const sectors = matchOcopSectors(text);
+  if (sectors.length) {
+    const seen = new Set(rows.filter((r) => r.type === 'ocop_entity').map((r) => r.id));
+    const bySector = (await db.query(
+      `SELECT 'ocop_entity' AS type, e.id, e.display_name AS name, e.province_name_current AS province, e.verification_status,
+              (m.id IS NOT NULL) AS has_point, ST_Y(m.geom) AS lat, ST_X(m.geom) AS lng, 0.3::real AS score, e.id AS entity_id,
+              array_agg(DISTINCT p.sector_code) AS sectors
+       FROM econ.ocop_entities e
+       JOIN econ.v_ocop_products_public p ON p.entity_id = e.id AND p.sector_code = ANY($1)
+       LEFT JOIN econ.v_map_ocop_entities m ON m.id = e.id
+       WHERE e.verification_status <> 'rejected' AND e.merged_into IS NULL
+       GROUP BY e.id, m.id, m.geom
+       ORDER BY (m.id IS NOT NULL) DESC, max(p.star_rating) DESC NULLS LAST, e.display_name LIMIT $2`, [sectors, lim])).rows;
+    rows.push(...bySector.filter((r) => !seen.has(r.id)).slice(0, Math.max(0, lim - rows.length)));
+  }
+  return { results: rows, matched_sectors: sectors };
 }
 
 export async function coverage(db: Db) {

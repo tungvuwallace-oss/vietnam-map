@@ -15,7 +15,7 @@ import { useI18n, translate } from './i18n';
 import { LangBar, TopNav } from './components/LangBar';
 import { InquiryDialog, type InquiryTarget } from './components/InquiryDialog';
 import {
-  addEconLayers, loadEconLayer, setEconVisibility, refreshBoundaries, zoomToCluster,
+  addEconLayers, loadEconLayer, setEconVisibility, setOcopSectorFilter, refreshBoundaries, zoomToCluster,
   POINT_LAYERS, CLUSTER_LAYERS, LAYER_INFO, type EconLayerKey,
 } from './map/econLayers';
 
@@ -43,6 +43,7 @@ export function App() {
   const [routes, setRoutes] = useState<Route[]>([]);
   const [report, setReport] = useState<Picked | null>(null);
   const [layers, setLayers] = useState<Record<EconLayerKey, boolean>>({ ocop: true, parks: true, clusters: true });
+  const [sector, setSector] = useState<string | null>(null);
   const [counts, setCounts] = useState<Partial<Record<EconLayerKey, number>>>({});
   const [layerError, setLayerError] = useState<string | null>(null);
   const [econ, setEcon] = useState<{ kind: EconFeatureKind; id: string } | null>(null);
@@ -150,6 +151,14 @@ export function App() {
     refreshBoundaries(m, layers);
   }, [layers, mapReady]);
 
+  // Lọc OCOP theo ngành
+  useEffect(() => {
+    const m = map.current;
+    if (!m || !mapReady) return;
+    const n = setOcopSectorFilter(m, sector);
+    if (n >= 0) setCounts((c) => ({ ...c, ocop: n }));
+  }, [sector, mapReady]);
+
   // Đổi ngôn ngữ → tải lại tên KCN/CCN theo ngôn ngữ mới
   useEffect(() => {
     const m = map.current;
@@ -243,7 +252,7 @@ export function App() {
               />
             )}
             {!econ && !picked && (
-              <LayerPanel active={layers} counts={counts} error={layerError} onToggle={(k) => setLayers((l) => ({ ...l, [k]: !l[k] }))} />
+              <LayerPanel active={layers} counts={counts} error={layerError} onToggle={(k) => setLayers((l) => ({ ...l, [k]: !l[k] }))} sector={sector} onSector={setSector} />
             )}
             {!econ && picked && (
               <PlacePanel

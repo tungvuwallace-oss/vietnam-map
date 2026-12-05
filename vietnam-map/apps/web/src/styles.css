@@ -177,3 +177,22 @@ ul.zones .status-pill { margin-top: 0; padding: 1px 8px; font-size: 12px; }
 .brand-row .brand { white-space: nowrap; font-size: 18px; }
 .dialog header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .dialog .consent input { flex: none; width: auto; padding: 0; }
+
+/* Ngành OCOP */
+.sector-chips { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.sector-chip { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; background: #eef2f6; color: #34495e; white-space: nowrap; }
+.sector-chip.sc-food { background: #fff3e0; color: #8a4b00; }
+.sector-chip.sc-beverage { background: #e3f2fd; color: #0d47a1; }
+.sector-chip.sc-herbal { background: #e8f5e9; color: #1b5e20; }
+.sector-chip.sc-textile { background: #f3e5f5; color: #6a1b9a; }
+.sector-chip.sc-souvenir_decor { background: #fbe9e7; color: #8d3a1f; }
+.sector-chip.sc-rural_tourism { background: #e0f7fa; color: #006064; }
+.sector-chip.sc-none { background: #f1f1f1; color: #777; }
+.sector-filter { display: flex; align-items: center; gap: 8px; margin: 6px 0; font-size: 13px; }
+.sector-filter select { flex: 1; min-width: 0; }
+.sector-filter-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
+.chip { border: 1px solid #cfd8dc; background: #fff; border-radius: 16px; padding: 4px 12px; font-size: 13px; cursor: pointer; }
+.chip.active { background: #1a73e8; border-color: #1a73e8; color: #fff; }
+.products-table { width: 100%; border-collapse: collapse; }
+.products-table td { padding: 8px 6px; border-bottom: 1px solid #eee; vertical-align: top; }
+.products-table tr.dim { opacity: 0.6; }

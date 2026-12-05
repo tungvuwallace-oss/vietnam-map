@@ -70,6 +70,23 @@ export function setEconVisibility(map: MlMap, key: EconLayerKey, visible: boolea
 }
 
 const loaded = new Set<EconLayerKey>();
+let ocopAll: any = null;
+let ocopSector: string | null = null;
+
+function applyOcopFilter(fc: any) {
+  if (!ocopSector) return fc;
+  return { ...fc, features: fc.features.filter((f: any) => (f.properties.sectors ?? []).includes(ocopSector)) };
+}
+
+/** Lọc lớp OCOP theo ngành (phía trình duyệt, để số đếm cụm đúng). Trả về số điểm sau lọc, -1 nếu lớp chưa tải. */
+export function setOcopSectorFilter(map: MlMap, sector: string | null): number {
+  ocopSector = sector;
+  const src = map.getSource('econ-ocop') as GeoJSONSource | undefined;
+  if (!src || !ocopAll) return -1;
+  const fc = applyOcopFilter(ocopAll);
+  src.setData(fc);
+  return fc.features.length;
+}
 
 /** Tải một lớp điểm (một lần — dữ liệu quốc gia đủ nhỏ để gom cụm phía trình duyệt). Trả về số điểm. */
 export async function loadEconLayer(map: MlMap, key: EconLayerKey, force = false): Promise<number> {
@@ -78,7 +95,8 @@ export async function loadEconLayer(map: MlMap, key: EconLayerKey, force = false
   // KCN/CCN kèm edition/lang để máy chủ trả tên đa ngữ (chỉ từ nguồn được phép công khai).
   const res = await fetch(econApi.url(`${LAYER_INFO[key].endpoint}?limit=20000${key === 'ocop' ? '' : `&${i18nQuery()}`}`));
   if (!res.ok) throw new Error(`Không tải được lớp ${LAYER_INFO[key].label}`);
-  const fc = await res.json();
+  let fc = await res.json();
+  if (key === 'ocop') { ocopAll = fc; fc = applyOcopFilter(fc); }
   src.setData(fc);
   loaded.add(key);
   return fc.features.length;

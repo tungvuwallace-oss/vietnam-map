@@ -65,8 +65,8 @@ test('nạp nguồn, chủ thể, sản phẩm; phát hiện trùng; lớp đi�
   assert.equal((await db.query(`SELECT count(*)::int AS n FROM econ.ocop_entities WHERE merged_into IS NOT NULL`)).rows[0].n, 0, 'không tự gộp');
 
   const prod = await load('ocop_products.csv', [
-    { ...PROV, id: 'P1', entity_id: 'E1', product_name: 'Trà TEST 4 sao', star_rating: 4, recognition_decision_no: 'QĐ-TEST-1', recognition_date: '2025-03-01', valid_until: '2028-03-01', certification_status: 'valid' },
-    { ...PROV, id: 'P2', entity_id: 'E1', product_name: 'Trà TEST hết hạn', star_rating: 3, recognition_decision_no: 'QĐ-TEST-0', recognition_date: '2022-01-01', valid_until: '2025-01-01', certification_status: 'valid' },
+    { ...PROV, id: 'P1', entity_id: 'E1', product_name: 'Trà TEST 4 sao', product_group: 'Nhóm 2 - Đồ uống', star_rating: 4, recognition_decision_no: 'QĐ-TEST-1', recognition_date: '2025-03-01', valid_until: '2028-03-01', certification_status: 'valid' },
+    { ...PROV, id: 'P2', entity_id: 'E1', product_name: 'Trà TEST hết hạn', product_group: 'Thực phẩm', star_rating: 3, recognition_decision_no: 'QĐ-TEST-0', recognition_date: '2022-01-01', valid_until: '2025-01-01', certification_status: 'valid' },
     { ...PROV, id: 'P3', entity_id: 'KHONG_CO', product_name: 'TEST mồ côi', certification_status: 'unknown' },
   ]);
   assert.equal(prod.p!.inserted, 2);
@@ -79,6 +79,16 @@ test('nạp nguồn, chủ thể, sản phẩm; phát hiện trùng; lớp đi�
   assert.deepEqual(fc.features.map((f: any) => f.id), ['E1'], 'E2 chỉ có tâm xã, E3 không toạ độ');
   assert.equal(fc.features[0].properties.products_valid, 1);
   assert.equal(fc.features[0].properties.max_star, 4);
+  assert.deepEqual(fc.features[0].properties.sectors, ['beverage', 'food'], 'ngành chuẩn hoá từ nhóm sản phẩm của nguồn');
+  assert.equal(fc.features[0].properties.product_names[0], 'Trà TEST 4 sao', 'sản phẩm còn hiệu lực đứng trước');
+  assert.equal((await app.inject({ url: '/api/map/ocop/entities?sector=beverage' })).json().features.length, 1);
+  assert.equal((await app.inject({ url: '/api/map/ocop/entities?sector=textile' })).json().features.length, 0);
+  assert.equal((await app.inject({ url: '/api/map/ocop/entities?sector=bogus' })).statusCode, 400);
+  assert.deepEqual((await app.inject({ url: '/api/map/ocop/products?sector=food' })).json().results.map((x: any) => x.id), ['P2']);
+  const sectorCases = (await db.query(`SELECT g, econ.ocop_sector(g) AS s FROM unnest($1::text[]) g`,
+    [['Thực phẩm', '1.2 Thực phẩm thô, sơ chế', 'Thảo dược', 'Vải và may mặc', 'Vải thiều', 'Lưu niệm - nội thất - trang trí', 'Dịch vụ du lịch cộng đồng', 'Thực phẩm, đồ uống', '']])).rows;
+  assert.deepEqual(sectorCases.map((x: any) => x.s), ['food', 'food', 'herbal', 'textile', null, 'souvenir_decor', 'rural_tourism', null, null],
+    'không suy ngành từ tên sản phẩm ("Vải thiều" là trái cây), khớp nhiều nhóm thì để chưa phân loại');
   assert.equal((await app.inject({ url: '/api/map/ocop/entities?bbox=103,22,104.5,23' })).json().features.length, 0);
   assert.equal((await app.inject({ url: '/api/map/ocop/entities?rating=5' })).json().features.length, 0);
   assert.equal((await app.inject({ url: '/api/map/ocop/entities?lat=21.6&lng=105.85&radius_m=5000' })).json().features.length, 1);
@@ -87,11 +97,18 @@ test('nạp nguồn, chủ thể, sản phẩm; phát hiện trùng; lớp đi�
   const detail = (await app.inject({ url: '/api/map/ocop/entities/E1' })).json();
   assert.equal(detail.source.source_id, 'SRC-TEST');
   assert.equal(detail.products.length, 2);
+  assert.deepEqual(detail.entity.sectors, ['beverage', 'food']);
+  assert.equal(detail.products.find((x: any) => x.id === 'P1').sector_code, 'beverage');
   const e2 = (await app.inject({ url: '/api/map/ocop/entities/E2' })).json();
   assert.equal(e2.entity.geometry, null, 'không lộ toạ độ tâm xã như toạ độ cơ sở');
 
   const s = (await app.inject({ url: '/api/map/search?q=che xanh' })).json();
   assert.ok(s.results.some((r: any) => r.id === 'E1'));
+  for (const q of ['beverage', '飲料', '음료']) {
+    const bySector = (await app.inject({ url: `/api/map/search?q=${encodeURIComponent(q)}` })).json();
+    assert.deepEqual(bySector.matched_sectors, ['beverage'], q);
+    assert.ok(bySector.results.some((r: any) => r.id === 'E1' && r.sectors.includes('beverage')), `tìm theo ngành bằng "${q}"`);
+  }
 });
 
 test('KCN/CCN: quy hoạch tách khỏi đang hoạt động; chặn chuyển trạng thái ngược; ranh giới hợp lệ', { skip }, async () => {
@@ -280,6 +297,9 @@ test('API nhà đầu tư: phiên bản, hồ sơ tỉnh có chỉ tiêu, tên �
   assert.equal(detail.lang, 'en');
   assert.equal(detail.province.name_local, 'Thái Nguyên', 'không có tên tiếng Anh → dùng tên gốc');
   assert.ok(detail.industrial.some((x: any) => x.id === 'IVN-9001'));
+  assert.ok(detail.ocop_products.some((x: any) => x.id === 'P1' && x.sector_code === 'beverage' && x.entity_name === 'HTX TEST Chè Xanh'));
+  assert.equal(detail.ocop_sectors.beverage.products, 1);
+  assert.equal(detail.ocop_sectors.beverage.entities, 1);
 
   const body = { edition: 'kr', lang: 'ko', target_type: 'province', target_id: 'VN-P-T1', message: 'TEST inquiry about 10 ha land.', contact_email: 'test@example.org', consent: true, consent_version: INQUIRY_CONSENT_VERSION };
   const ok = await app.inject({ method: 'POST', url: '/api/invest/inquiries', payload: body });

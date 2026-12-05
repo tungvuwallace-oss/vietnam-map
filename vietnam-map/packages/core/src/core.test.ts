@@ -114,3 +114,14 @@ test('hướng dẫn chỉ đường đa ngữ', async () => {
   assert.equal(fdist(3.24, 'en'), '3.2 km');
   assert.equal(TRAVEL_MODE_LABEL.zh.motorbike, '摩托车');
 });
+
+test('ngành OCOP: tìm bằng nhiều ngôn ngữ, không khớp nửa từ', async () => {
+  const { matchOcopSectors, OCOP_SECTORS, OCOP_SECTOR_LABEL } = await import('./index.ts');
+  assert.deepEqual(matchOcopSectors('food'), ['food']);
+  assert.deepEqual(matchOcopSectors('Thực phẩm khô'), ['food']);
+  assert.deepEqual(matchOcopSectors('食品'), ['food']);
+  assert.deepEqual(matchOcopSectors('가구'), ['souvenir_decor']);
+  assert.deepEqual(matchOcopSectors('teak'), []);
+  assert.deepEqual(matchOcopSectors('do'), []);
+  for (const l of ['vi', 'en', 'zh', 'ja', 'ko'] as const) for (const s of OCOP_SECTORS) assert.ok(OCOP_SECTOR_LABEL[l][s], `${l}.${s}`);
+});

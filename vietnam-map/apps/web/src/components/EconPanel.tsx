@@ -28,8 +28,11 @@ async function reportWrong(lang: Lang, kind: EconFeatureKind, id: string, name: 
 
 
 /** Thẻ chi tiết chủ thể OCOP hoặc KCN/CCN, luôn kèm nguồn gốc và trạng thái xác minh. */
+import { SectorChips, useSectorLabel } from './SectorChips';
+
 export function EconPanel({ kind, id, onClose, onDirections, onOpen, onInquire }: Props) {
   const { t, tl, num: fmt, date: day, lang } = useI18n();
+  const sectorLabel = useSectorLabel();
   const [data, setData] = useState<any>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -68,6 +71,7 @@ export function EconPanel({ kind, id, onClose, onDirections, onOpen, onInquire }
       <dl>
         {kind === 'ocop' ? (
           <>
+            <dt>{t('sector.label')}</dt><dd>{rec.sectors?.length ? <SectorChips codes={rec.sectors} /> : <span className="muted">{t('sector.unclassified')}</span>}</dd>
             {(rec.address_current || rec.address_source) && <><dt>{t('econ.address')}</dt><dd>{rec.address_current || rec.address_source}</dd></>}
             {rec.address_source && rec.address_current && rec.address_source !== rec.address_current && <><dt>{t('econ.addressSource')}</dt><dd className="muted">{rec.address_source}</dd></>}
             <dt>{t('econ.province')}</dt><dd>{[rec.commune_name_current, rec.province_name_current].filter(Boolean).join(', ') || '—'}</dd>
@@ -102,6 +106,11 @@ export function EconPanel({ kind, id, onClose, onDirections, onOpen, onInquire }
             {data.products.map((p: any) => (
               <li key={p.id} className={p.public_status !== 'valid' ? 'dim' : ''}>
                 <strong>{p.product_name}</strong> {p.star_rating && <span className="stars">{'★'.repeat(p.star_rating)}</span>}
+                <div className="small-line">
+                  <span className={`sector-chip sc-${p.sector_code ?? 'none'}`}>{sectorLabel(p.sector_code)}</span>
+                  {p.product_group && (lang !== 'vi' || !p.sector_code) && <span className="muted"> · {t('sector.sourceGroup')}: {p.product_group}</span>}
+                </div>
+                {p.product_description && <div className="small-line">{p.product_description}</div>}
                 <div className="muted small-line">
                   <span className={`cert c-${p.public_status}`}>{tl('cert', p.public_status)}</span>
                   {p.valid_until && ` · ${t('econ.validUntil', { d: day(p.valid_until) })}`}

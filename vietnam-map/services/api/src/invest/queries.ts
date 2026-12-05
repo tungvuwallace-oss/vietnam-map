@@ -77,9 +77,30 @@ export async function investProvinceDetail(db: Db, id: string, q: Query) {
             (geom IS NOT NULL) AS has_point
      FROM econ.v_map_industrial WHERE app.vn_ascii(province_name_current) = app.vn_ascii($1) ORDER BY asset_type, name`, [p.name])).rows;
   const assetsNamed = await attachLocalNames(db, 'industrial_assets', assets, fallback);
+  // Sản phẩm OCOP đang có trong CSDL của tỉnh, kèm ngành chuẩn hoá — để nhà đầu tư lọc theo ngành.
+  // Đây là danh sách bản ghi có nguồn, không phải số liệu thống kê chính thức (số chính thức nằm ở indicators).
+  const products = (await db.query(
+    `SELECT p.id, p.product_name, p.product_group, p.sector_code, p.star_rating, p.public_status, p.valid_until,
+            p.verification_status, p.source_id, p.source_url, p.entity_id, e.display_name AS entity_name, e.entity_type,
+            (m.id IS NOT NULL) AS has_point
+     FROM econ.v_ocop_products_public p
+     JOIN econ.ocop_entities e ON e.id = p.entity_id AND e.verification_status <> 'rejected' AND e.merged_into IS NULL
+     LEFT JOIN econ.v_map_ocop_entities m ON m.id = p.entity_id
+     WHERE app.vn_ascii(e.province_name_current) = app.vn_ascii($1)
+     ORDER BY p.public_status = 'valid' DESC, p.star_rating DESC NULLS LAST, p.product_name LIMIT 500`, [p.name])).rows;
+  const sectorCounts: Record<string, { products: number; entities: number }> = {};
+  const ents = new Map<string, Set<string>>();
+  for (const r of products) {
+    const k = r.sector_code ?? 'unclassified';
+    sectorCounts[k] ??= { products: 0, entities: 0 };
+    sectorCounts[k].products++;
+    const set = ents.get(k) ?? new Set<string>(); set.add(r.entity_id); ents.set(k, set);
+  }
+  for (const [k, set] of ents) sectorCounts[k].entities = set.size;
   return {
     edition, lang, province: named, indicators, industrial: assetsNamed,
-    sources: await attributions(db, [...new Set([...indicators.map((i) => i.source_id)])]),
+    ocop_products: products, ocop_sectors: sectorCounts,
+    sources: await attributions(db, [...new Set([...indicators.map((i) => i.source_id), ...products.map((r) => r.source_id)])]),
   };
 }
 

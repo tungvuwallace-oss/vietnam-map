@@ -608,3 +608,55 @@ export function matchProvince(name: string | null | undefined, provinces: Iterab
   const hits = [...provinces].filter((p) => provinceKey(p.province_name) === k);
   return hits.length === 1 ? hits[0]!.province_id : null;
 }
+
+// ───────────────────────── Ngành sản phẩm OCOP ─────────────────────────
+// 6 nhóm sản phẩm của Bộ tiêu chí OCOP (Quyết định 148/QĐ-TTg, 24/02/2023). Mã do CSDL tính từ product_group
+// của nguồn (econ.ocop_sector, pipeline/sql/003_econ.sql); không suy từ tên sản phẩm.
+
+export const OCOP_SECTORS = ['food', 'beverage', 'herbal', 'textile', 'souvenir_decor', 'rural_tourism'] as const;
+export type OcopSector = (typeof OCOP_SECTORS)[number];
+type SectorLang = 'vi' | 'en' | 'zh' | 'ja' | 'ko';
+
+/** Tên ngành (thuật ngữ chung, không phải dữ liệu nguồn) cho 5 ngôn ngữ giao diện. */
+export const OCOP_SECTOR_LABEL: Record<SectorLang, Record<OcopSector, string>> = {
+  vi: { food: 'Thực phẩm', beverage: 'Đồ uống', herbal: 'Thảo dược', textile: 'Vải và may mặc',
+        souvenir_decor: 'Lưu niệm – nội thất – trang trí', rural_tourism: 'Du lịch cộng đồng, du lịch nông nghiệp' },
+  en: { food: 'Food', beverage: 'Beverages', herbal: 'Herbal products', textile: 'Textiles & garments',
+        souvenir_decor: 'Souvenirs, furniture & décor', rural_tourism: 'Community & agri-tourism' },
+  zh: { food: '食品', beverage: '饮料', herbal: '草本药材产品', textile: '纺织服装',
+        souvenir_decor: '纪念品、家具与装饰品', rural_tourism: '社区及农业旅游' },
+  ja: { food: '食品', beverage: '飲料', herbal: '薬草・ハーブ製品', textile: '繊維・衣料品',
+        souvenir_decor: '土産品・家具・装飾品', rural_tourism: 'コミュニティ・農業観光' },
+  ko: { food: '식품', beverage: '음료', herbal: '약초 제품', textile: '섬유·의류',
+        souvenir_decor: '기념품·가구·장식품', rural_tourism: '지역사회·농업 관광' },
+};
+
+/** Từ khoá tìm kiếm thêm (ngoài tên ngành) để nhà đầu tư gõ bằng ngôn ngữ của mình. */
+const SECTOR_KEYWORDS: Record<OcopSector, string[]> = {
+  food: ['thuc pham', 'food', 'foods', 'agri food', '食品', '食物', '식품', '농식품'],
+  beverage: ['do uong', 'beverage', 'drink', 'drinks', 'tea', 'coffee', 'wine', '饮料', '飲料', '飲み物', '음료'],
+  herbal: ['thao duoc', 'duoc lieu', 'herbal', 'herb', 'herbs', 'medicinal', '草药', '药材', '薬草', 'ハーブ', '약초', '한방'],
+  textile: ['may mac', 'det may', 'textile', 'textiles', 'garment', 'garments', 'apparel', '纺织', '服装', '繊維', '衣料', '섬유', '의류'],
+  souvenir_decor: ['luu niem', 'noi that', 'trang tri', 'thu cong', 'my nghe', 'souvenir', 'souvenirs', 'furniture', 'decor', 'handicraft', 'handicrafts', 'craft',
+    '纪念品', '家具', '工艺品', '土産', 'お土産', '家具', '工芸', '기념품', '가구', '공예'],
+  rural_tourism: ['du lich', 'tourism', 'agritourism', 'homestay', '旅游', '観光', '관광'],
+};
+
+/** Ngành khớp với chuỗi tìm kiếm (mọi ngôn ngữ). Khớp cả cụm, không khớp nửa từ Latin ("tea" không khớp "teak"). */
+export function matchOcopSectors(text: string): OcopSector[] {
+  const q = removeDiacritics(text).toLowerCase().trim();
+  if (q.length < 2) return [];
+  const isLatin = /^[a-z0-9\s&,.'-]+$/.test(q);
+  return OCOP_SECTORS.filter((s) => {
+    const words = [...SECTOR_KEYWORDS[s], ...Object.values(OCOP_SECTOR_LABEL).map((l) => removeDiacritics(l[s]).toLowerCase())];
+    return words.some((w) => {
+      if (!isLatin) return w.includes(q) || q.includes(w);
+      const re = new RegExp(`(^|[^a-z])${q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^a-z]|$)`);
+      return (q.length >= 3 && re.test(w)) || new RegExp(`(^|[^a-z])${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^a-z]|$)`).test(q);
+    });
+  });
+}
+
+export function isOcopSector(x: unknown): x is OcopSector {
+  return typeof x === 'string' && (OCOP_SECTORS as readonly string[]).includes(x);
+}

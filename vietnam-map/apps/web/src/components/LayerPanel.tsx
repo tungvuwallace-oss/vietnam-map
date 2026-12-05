@@ -1,4 +1,5 @@
 import { LAYER_INFO, type EconLayerKey } from '../map/econLayers';
+import { OCOP_SECTORS, OCOP_SECTOR_LABEL } from '@vnmap/core';
 import { useI18n } from '../i18n';
 
 interface Props {
@@ -6,11 +7,13 @@ interface Props {
   counts: Partial<Record<EconLayerKey, number>>;
   error?: string | null;
   onToggle: (key: EconLayerKey) => void;
+  sector: string | null;
+  onSector: (s: string | null) => void;
 }
 
 /** Bật/tắt lớp OCOP, KCN, CCN kèm chú giải trạng thái. */
-export function LayerPanel({ active, counts, error, onToggle }: Props) {
-  const { t } = useI18n();
+export function LayerPanel({ active, counts, error, onToggle, sector, onSector }: Props) {
+  const { t, lang } = useI18n();
   const anyIndustrial = active.parks || active.clusters;
   return (
     <section className="panel layers">
@@ -23,6 +26,15 @@ export function LayerPanel({ active, counts, error, onToggle }: Props) {
           {active[k] && counts[k] !== undefined && <small className="muted">{t('layers.points', { n: counts[k]! })}</small>}
         </label>
       ))}
+      {active.ocop && (
+        <label className="sector-filter">
+          <span>{t('sector.label')}</span>
+          <select value={sector ?? ''} onChange={(e) => onSector(e.target.value || null)}>
+            <option value="">{t('sector.all')}</option>
+            {OCOP_SECTORS.map((s) => <option key={s} value={s}>{OCOP_SECTOR_LABEL[lang][s]}</option>)}
+          </select>
+        </label>
+      )}
       {active.ocop && (
         <div className="legend">
           <span><i className="dot" style={{ background: '#b8860b' }} /> 5★</span>

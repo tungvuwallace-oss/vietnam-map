@@ -374,6 +374,37 @@ LANGUAGE sql IMMUTABLE AS $$
     ELSE 'unknown' END
 $$;
 
+-- ───────────── Ngành sản phẩm OCOP ─────────────
+-- Chuẩn hoá nhóm sản phẩm do nguồn ghi (product_group) về 6 nhóm của Bộ tiêu chí OCOP (Quyết định 148/QĐ-TTg, 24/02/2023),
+-- để nhà đầu tư lọc/tìm theo ngành bằng mọi ngôn ngữ. Chỉ phân loại khi chữ của nguồn khớp đúng một nhóm
+-- (mã "1".."6"/"Nhóm 1…" hoặc tên nhóm); không suy từ tên sản phẩm. Không khớp hoặc khớp nhiều nhóm → NULL ("chưa phân loại").
+CREATE OR REPLACE FUNCTION econ.ocop_sector(g text) RETURNS text
+LANGUAGE sql IMMUTABLE PARALLEL SAFE AS $$
+  WITH t AS (SELECT app.vn_ascii(g) AS s),
+  c AS (
+    SELECT CASE substring(s FROM '^\s*(?:nhom\s*)?([1-6])(?:[.\s:)-]|$)')
+             WHEN '1' THEN 'food' WHEN '2' THEN 'beverage' WHEN '3' THEN 'herbal'
+             WHEN '4' THEN 'textile' WHEN '5' THEN 'souvenir_decor' WHEN '6' THEN 'rural_tourism' END AS by_code,
+           array_remove(ARRAY[
+             CASE WHEN s ~ '\mthuc pham\M' THEN 'food' END,
+             CASE WHEN s ~ '\mdo uong\M' THEN 'beverage' END,
+             CASE WHEN s ~ '\m(thao duoc|duoc lieu)\M' THEN 'herbal' END,
+             CASE WHEN s ~ '\mmay mac\M' THEN 'textile' END,
+             CASE WHEN s ~ '\m(luu niem|noi that|trang tri|thu cong my nghe)\M' THEN 'souvenir_decor' END,
+             CASE WHEN s ~ '\mdu lich\M' THEN 'rural_tourism' END
+           ], NULL) AS by_name
+    FROM t)
+  SELECT coalesce(by_code, CASE WHEN cardinality(by_name) = 1 THEN by_name[1] END) FROM c
+$$;
+
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'econ' AND table_name = 'ocop_products' AND column_name = 'sector_code') THEN
+    DROP VIEW IF EXISTS econ.v_coverage_by_province, econ.v_map_ocop_entities, econ.v_ocop_products_public;
+    ALTER TABLE econ.ocop_products ADD COLUMN sector_code text GENERATED ALWAYS AS (econ.ocop_sector(product_group)) STORED;
+  END IF;
+END $$;
+CREATE INDEX IF NOT EXISTS econ_ocop_products_sector_idx ON econ.ocop_products (sector_code);
+
 -- ───────────── View cho bản đồ / API ─────────────
 -- Lớp điểm chỉ nhận toạ độ đủ chính xác (rooftop/parcel/street); bản ghi bị loại hoặc đã gộp bị ẩn.
 
@@ -388,11 +419,14 @@ WHERE p.verification_status <> 'rejected';
 CREATE OR REPLACE VIEW econ.v_map_ocop_entities AS
 SELECT e.id, e.display_name, e.entity_type, e.province_name_current, e.commune_name_current,
        e.address_current, e.geocode_precision, e.verification_status, e.last_verified_at, e.geom,
-       coalesce(s.n_valid, 0) AS products_valid, s.max_star
+       coalesce(s.n_valid, 0) AS products_valid, s.max_star,
+       coalesce(s.sectors, '{}') AS sectors, coalesce(s.product_names, '{}') AS product_names
 FROM econ.ocop_entities e
 LEFT JOIN LATERAL (
   SELECT (count(*) FILTER (WHERE public_status = 'valid'))::int AS n_valid,
-         max(star_rating) FILTER (WHERE public_status = 'valid') AS max_star
+         max(star_rating) FILTER (WHERE public_status = 'valid') AS max_star,
+         array_agg(DISTINCT sector_code ORDER BY sector_code) FILTER (WHERE sector_code IS NOT NULL) AS sectors,
+         (array_agg(product_name ORDER BY public_status = 'valid' DESC, star_rating DESC NULLS LAST, product_name))[1:5] AS product_names
   FROM econ.v_ocop_products_public p WHERE p.entity_id = e.id
 ) s ON true
 WHERE e.verification_status <> 'rejected' AND e.merged_into IS NULL

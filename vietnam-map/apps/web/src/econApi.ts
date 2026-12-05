@@ -104,11 +104,17 @@ export class InquiryError extends Error {
   constructor(message: string, public readonly fields: Record<string, string> = {}) { super(message); }
 }
 
+export interface OcopProductRow {
+  id: string; product_name: string; product_group: string | null; sector_code: string | null; star_rating: number | null;
+  public_status: string; valid_until: string | null; verification_status: string; source_id: string; source_url: string;
+  entity_id: string; entity_name: string; entity_type: string; has_point: boolean;
+}
+
 export const investApi = {
   provinces: (edition: string, lang: string) =>
     get<{ results: InvestProvince[]; sources: Attribution[] }>(`/api/invest/provinces?edition=${edition}&lang=${lang}`),
   province: (id: string, edition: string, lang: string) =>
-    get<{ province: InvestProvince & { merger_note?: string | null }; indicators: Array<InvestIndicator & { collected_at: string }>; industrial: any[]; sources: Attribution[] }>(
+    get<{ province: InvestProvince & { merger_note?: string | null }; indicators: Array<InvestIndicator & { collected_at: string }>; industrial: any[]; ocop_products: OcopProductRow[]; ocop_sectors: Record<string, { products: number; entities: number }>; sources: Attribution[] }>(
       `/api/invest/provinces/${encodeURIComponent(id)}?edition=${edition}&lang=${lang}`),
   inquire: async (body: Record<string, unknown>) => {
     const res = await fetch(`${API}/api/invest/inquiries`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });

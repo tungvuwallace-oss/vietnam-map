@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { investApi, type InvestProvince, type Attribution } from '../econApi';
+import { investApi, type InvestProvince, type Attribution, type OcopProductRow } from '../econApi';
+import { OCOP_SECTORS } from '@vnmap/core';
+import { useSectorLabel } from './SectorChips';
 import { useI18n } from '../i18n';
 import { LangBar, TopNav } from './LangBar';
 import { InquiryDialog, type InquiryTarget } from './InquiryDialog';
@@ -116,6 +118,8 @@ function ProvinceProfile({ id }: { id: string }) {
       )}
       <p className="muted tiny">{t('invest.aggregateNote')}</p>
 
+      <OcopProducts rows={data.ocop_products} counts={data.ocop_sectors} />
+
       <h2>{t('invest.zones')}</h2>
       {data.industrial.length === 0 ? <div className="muted">{t('invest.noZones')}</div> : (
         <ul className="zones">
@@ -148,4 +152,51 @@ export function provinceTitle(p: { name_local: string; name_local_lang?: string;
   const prefix = p.province_type + ' ';
   const bare = p.name_local.startsWith(prefix) ? p.name_local.slice(prefix.length) : p.name_local;
   return t(key).replace('{name}', bare);
+}
+
+/** Sản phẩm OCOP của tỉnh, lọc theo ngành chuẩn hoá (6 nhóm OCOP). Tên sản phẩm giữ nguyên tiếng Việt như nguồn. */
+function OcopProducts({ rows, counts }: { rows: OcopProductRow[]; counts: Record<string, { products: number; entities: number }> }) {
+  const { t, tl, date } = useI18n();
+  const label = useSectorLabel();
+  const [sector, setSector] = useState<string | null>(null);
+  const keys = [...OCOP_SECTORS.filter((s) => counts[s]), ...(counts.unclassified ? ['unclassified'] : [])];
+  const shown = sector ? rows.filter((r) => (r.sector_code ?? 'unclassified') === sector) : rows;
+  return (
+    <>
+      <h2>{t('invest.products')}</h2>
+      {rows.length === 0 ? <div className="muted">{t('invest.noProducts')}</div> : (
+        <>
+          <div className="sector-filter-row">
+            <button className={sector === null ? 'chip active' : 'chip'} onClick={() => setSector(null)}>{t('sector.all')} ({rows.length})</button>
+            {keys.map((k) => (
+              <button key={k} className={sector === k ? 'chip active' : 'chip'} onClick={() => setSector(k)}>
+                {label(k)} ({counts[k].products})
+              </button>
+            ))}
+          </div>
+          <table className="products-table">
+            <tbody>
+              {shown.map((r) => (
+                <tr key={r.id} className={r.public_status !== 'valid' ? 'dim' : ''}>
+                  <td>
+                    <strong>{r.product_name}</strong> {r.star_rating && <span className="stars">{'★'.repeat(r.star_rating)}</span>}
+                    <div className="muted tiny">{t('invest.producer')}: {r.entity_name} · {tl('et', r.entity_type)}</div>
+                  </td>
+                  <td><span className={`sector-chip sc-${r.sector_code ?? 'none'}`}>{label(r.sector_code)}</span>
+                    {r.product_group && <div className="muted tiny">{t('sector.sourceGroup')}: {r.product_group}</div>}</td>
+                  <td className="muted tiny">
+                    <span className={`cert c-${r.public_status}`}>{tl('cert', r.public_status)}</span>
+                    {r.valid_until && ` · ${t('econ.validUntil', { d: date(r.valid_until) })}`}
+                    {' · '}<VerificationBadge status={r.verification_status} />
+                    {' · '}<a href={r.source_url} target="_blank" rel="noreferrer">{t('common.source')}</a>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="muted tiny">{t('invest.productsNote')}</p>
+        </>
+      )}
+    </>
+  );
 }

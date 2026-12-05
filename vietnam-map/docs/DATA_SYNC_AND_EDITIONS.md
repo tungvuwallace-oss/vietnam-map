@@ -102,6 +102,31 @@ make sync / POST /admin/sync/:adapter (thủ công) ─┘            │
 - không tự quy đổi tỉnh cũ → tỉnh mới;
 - không vượt robots.txt, 403, TLS hay đăng nhập.
 
+## 4b. Sản phẩm và ngành trong thông tin chủ thể OCOP
+
+Mục đích: nhà đầu tư nước ngoài tìm được nhà sản xuất theo **sản phẩm** và **ngành** bằng ngôn ngữ của mình.
+
+- **Ngành chuẩn hoá** theo 6 nhóm sản phẩm của Bộ tiêu chí OCOP (Quyết định 148/QĐ-TTg, 24/02/2023):
+  - mã: `food`, `beverage`, `herbal`, `textile`, `souvenir_decor`, `rural_tourism`;
+  - tên ngành có đủ 5 ngôn ngữ (`OCOP_SECTOR_LABEL` trong `packages/core/src/econ.ts`).
+- **Cách phân loại:** cột `econ.ocop_products.sector_code` do CSDL tự tính (`econ.ocop_sector()`) từ nhóm sản phẩm mà **nguồn** ghi (`product_group`).
+  - Chỉ nhận mã "1".."6" / "Nhóm 1…" hoặc tên nhóm.
+  - **Không suy từ tên sản phẩm** (ví dụ "Vải thiều" không bị xếp vào may mặc).
+  - Khớp nhiều nhóm hoặc không khớp → "chưa phân loại". Nhóm gốc của nguồn luôn hiện kèm.
+- **Hiển thị:**
+  - thẻ chủ thể trên bản đồ: ngành, danh sách sản phẩm (ngành, nhóm theo nguồn, mô tả, sao, hiệu lực);
+  - bộ lọc ngành ở bảng lớp OCOP;
+  - trang tỉnh của nhà đầu tư: "Sản phẩm OCOP theo ngành", có nút lọc và số đếm.
+- **Tìm kiếm:** gõ ngành bằng bất kỳ ngôn ngữ nào ("food", "食品", "飲料", "음료", "가구"…) sẽ trả về các chủ thể có sản phẩm thuộc ngành đó.
+- **API:**
+  - `?sector=` cho `/api/map/ocop/entities` và `/api/map/ocop/products`;
+  - `/api/map/search` trả thêm `matched_sectors`;
+  - `/api/invest/provinces/:id` trả `ocop_products` và `ocop_sectors`.
+- **Giới hạn dữ liệu:**
+  - Tên sản phẩm giữ nguyên tiếng Việt như nguồn, không tự dịch.
+  - Hiện CSDL mới có số liệu tổng hợp từ mtqg, chưa có danh sách sản phẩm thật. Danh sách theo tỉnh cần nhập từ quyết định công nhận OCOP của UBND tỉnh hoặc danh mục của Sở, có ghi nguồn; nhập qua CSV ở trang quản trị.
+  - Nguồn nào có cột nhóm sản phẩm thì ngành được tự phân loại.
+
 ## 5. Còn lại sau đợt này
 
 - Chỉ đường (hướng dẫn rẽ, thời gian, quãng đường) và form góp ý đã dịch cho cả 5 ngôn ngữ (API `/route?lang=`). Trang quản trị giữ tiếng Việt.
