@@ -1,0 +1,1 @@
+﻿id,entity_id,location_type,name,address_source,address_current,province_name_current,province_code,commune_name_current,commune_code,latitude,longitude,geocode_precision,is_publicly_visitible,record_status,verification_status,source_id,source_url,source_title,collected_at,last_verified_at,verification_notes

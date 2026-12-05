@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Industrial Asset",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "asset_type",
+    "legal_status",
+    "operating_status",
+    "verification_status",
+    "source_id",
+    "source_url"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "asset_type": {
+      "enum": [
+        "industrial_park",
+        "export_processing_zone",
+        "high_tech_park",
+        "economic_zone",
+        "industrial_cluster",
+        "other"
+      ]
+    },
+    "legal_status": {
+      "enum": [
+        "planned",
+        "established",
+        "expanded",
+        "terminated",
+        "unknown"
+      ]
+    },
+    "operating_status": {
+      "enum": [
+        "operating",
+        "under_construction",
+        "partially_operating",
+        "not_started",
+        "suspended",
+        "unknown"
+      ]
+    },
+    "area_ha_planned": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "occupancy_rate_pct": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 100
+    },
+    "verification_status": {
+      "enum": [
+        "official_verified",
+        "cross_checked",
+        "unverified",
+        "rejected"
+      ]
+    },
+    "source_id": {
+      "type": "string"
+    },
+    "source_url": {
+      "type": "string",
+      "format": "uri"
+    }
+  }
+}

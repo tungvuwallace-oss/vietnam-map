@@ -1,0 +1,1 @@
+﻿entity_id,entity_name,entity_type,tax_code,province_id,commune_name,address_full,latitude,longitude,location_type,phone_public,email_public,website,activity_status,verification_status,source_id,source_record_url,source_document_no,valid_from,valid_to,last_verified_at,created_at,updated_at,geom

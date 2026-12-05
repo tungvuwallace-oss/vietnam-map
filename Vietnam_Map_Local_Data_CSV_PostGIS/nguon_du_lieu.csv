@@ -1,0 +1,8 @@
+﻿source_id,source_name,publisher,source_url,coverage_description,source_class,applies_to,effective_or_reference_date,collection_notes
+SRC-ADMIN-001,Nghị quyết 202/2025/QH15 và công bố Chính phủ,Cơ quan nhà nước,https://baochinhphu.vn/nghi-quyet-cua-quoc-hoi-ve-sap-xep-don-vi-hanh-chinh-cap-tinh-102250612191145158.htm,Danh mục 34 đơn vị hành chính cấp tỉnh,OFFICIAL_LEGAL,Danh mục hành chính cấp tỉnh,2025-06-12,Không dùng làm nguồn tọa độ ranh giới
+SRC-CCN-001,Thông tư 14/2024/TT-BCT,Bộ Công Thương,https://chinhphu.vn/?classid=1&docid=210968&orggroupid=4&pageid=27160,Cơ sở dữ liệu cụm công nghiệp cả nước; trách nhiệm cập nhật của Sở Công Thương,OFFICIAL_LEGAL,CCN,2024-10-01,Thu thập dữ liệu cụ thể từ cơ quan quản lý
+SRC-OCOP-001,Cổng Nông thôn mới,Cơ quan quản lý chương trình OCOP,https://nongthonmoi.gov.vn/,"Chương trình OCOP, chủ thể và sản phẩm",OFFICIAL_PORTAL,OCOP,,Kiểm tra từng hồ sơ/địa phương
+SRC-OCOP-002,Cổng dữ liệu Chương trình MTQG - chỉ tiêu OCOP,Cổng dữ liệu MTQG,https://mtqg.gov.vn/chi-tieu/OCOP-06,Số liệu thống kê tổng hợp OCOP,OFFICIAL_STATISTICS,OCOP,,Số liệu tổng hợp không thay thế danh sách bản ghi
+SRC-OCOP-003,Cổng OCOP Việt Nam,Cổng OCOP,https://ocop.gov.vn/,Nguồn tham khảo sản phẩm/chủ thể,PORTAL_REFERENCE,OCOP,,Đối chiếu quyết định và cơ quan địa phương
+SRC-IND-001,Bộ Công Thương,Bộ Công Thương,https://moit.gov.vn/,Quản lý công nghiệp và cụm công nghiệp,OFFICIAL_PORTAL,KCN/CCN,,Cần trích nguồn hồ sơ cụ thể
+SRC-LEGAL-001,Công báo Chính phủ,Chính phủ,https://congbao.chinhphu.vn/,"Quyết định thành lập, điều chỉnh quy hoạch",OFFICIAL_LEGAL,KCN/CCN,,"Lưu số quyết định, ngày và URL"

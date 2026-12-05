@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OCOP Product",
+  "type": "object",
+  "required": [
+    "id",
+    "product_name",
+    "certification_status",
+    "verification_status",
+    "source_id",
+    "source_url"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "entity_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "product_name": {
+      "type": "string"
+    },
+    "star_rating": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "enum": [
+        3,
+        4,
+        5,
+        null
+      ]
+    },
+    "certification_status": {
+      "enum": [
+        "valid",
+        "expired",
+        "revoked",
+        "unknown"
+      ]
+    },
+    "valid_until": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "verification_status": {
+      "enum": [
+        "official_verified",
+        "cross_checked",
+        "unverified",
+        "rejected"
+      ]
+    },
+    "source_id": {
+      "type": "string"
+    },
+    "source_url": {
+      "type": "string",
+      "format": "uri"
+    }
+  }
+}

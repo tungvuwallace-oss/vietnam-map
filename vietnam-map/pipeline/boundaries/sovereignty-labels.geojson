@@ -1,0 +1,22 @@
+{
+  "type": "FeatureCollection",
+  "name": "vnmap_sovereignty_labels",
+  "_note": "TẠM THỜI — toạ độ nhãn gần đúng. Phải thay/đối chiếu với bản đồ chuẩn biên giới quốc gia của cơ quan nhà nước có thẩm quyền và được luật sư duyệt trước khi ra mắt (Cổng 3).",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "label": "Quần đảo Hoàng Sa", "sublabel": "(Việt Nam)", "kind": "archipelago", "rank": 1 },
+      "geometry": { "type": "Point", "coordinates": [112.0, 16.5] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "label": "Quần đảo Trường Sa", "sublabel": "(Việt Nam)", "kind": "archipelago", "rank": 1 },
+      "geometry": { "type": "Point", "coordinates": [114.3, 9.8] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "label": "Biển Đông", "sublabel": "", "kind": "sea", "rank": 0 },
+      "geometry": { "type": "Point", "coordinates": [113.5, 13.5] }
+    }
+  ]
+}

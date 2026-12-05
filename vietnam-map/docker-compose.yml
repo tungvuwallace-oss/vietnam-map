@@ -1,0 +1,63 @@
+# Vietnam Map — hạ tầng chạy local cho Giai đoạn 0–1.
+# Chạy:  docker compose up -d db search tiles   (sau khi đã có dữ liệu trong ./data)
+#        docker compose up -d routing            (lần đầu sẽ tự build đồ thị Valhalla từ file .pbf, mất 10–30 phút)
+
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    container_name: vnmap-db
+    environment:
+      POSTGRES_DB: ${PGDATABASE:-vnmap}
+      POSTGRES_USER: ${PGUSER:-vnmap}
+      POSTGRES_PASSWORD: ${PGPASSWORD:-vnmap_dev}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./pipeline/sql:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${PGUSER:-vnmap}"]
+      interval: 5s
+      retries: 20
+
+  search:
+    image: opensearchproject/opensearch:2.17.0
+    container_name: vnmap-search
+    environment:
+      discovery.type: single-node
+      DISABLE_SECURITY_PLUGIN: "true"
+      OPENSEARCH_JAVA_OPTS: "-Xms1g -Xmx1g"
+    ports:
+      - "9200:9200"
+    volumes:
+      - osdata:/usr/share/opensearch/data
+
+  routing:
+    # Ảnh chính thức của Valhalla: tự build tile định tuyến từ file .pbf đặt trong ./data/valhalla
+    image: ghcr.io/valhalla/valhalla-scripted:latest
+    container_name: vnmap-routing
+    environment:
+      use_tiles_ignore_pbf: "True"
+      build_admins: "True"
+      build_time_zones: "True"
+      force_rebuild: "False"
+      serve_tiles: "True"
+    ports:
+      - "8002:8002"
+    volumes:
+      - ./data/valhalla:/custom_files
+
+  tiles:
+    # Phát file PMTiles tĩnh (hỗ trợ HTTP Range). Lên production thay bằng object storage + CDN.
+    image: caddy:2-alpine
+    container_name: vnmap-tiles
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./infra/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./data/output:/srv/tiles:ro
+      - ./pipeline/boundaries:/srv/boundaries:ro
+
+volumes:
+  pgdata:
+  osdata:

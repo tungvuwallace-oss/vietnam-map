@@ -1,0 +1,27 @@
+{
+  "name": "vietnam-map",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Vietnam Map — bản đồ khám phá Việt Nam (MVP web, Giai đoạn 0–1)",
+  "workspaces": [
+    "packages/*",
+    "services/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:api": "npm run dev -w @vnmap/api",
+    "dev:web": "npm run dev -w @vnmap/web",
+    "build": "npm run build -w @vnmap/api && npm run build -w @vnmap/web",
+    "test": "node --import tsx --test \"packages/*/src/**/*.test.ts\" \"services/*/src/**/*.test.ts\"",
+    "index:search": "npm run index -w @vnmap/api"
+  },
+  "devDependencies": {
+    "concurrently": "^9.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0",
+    "@types/node": "^22.0.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

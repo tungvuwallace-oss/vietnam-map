@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OCOP Entity",
+  "type": "object",
+  "required": [
+    "id",
+    "entity_type",
+    "display_name",
+    "verification_status",
+    "source_id",
+    "source_url"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "entity_type": {
+      "enum": [
+        "enterprise",
+        "cooperative",
+        "cooperative_group",
+        "household_business",
+        "production_establishment",
+        "other"
+      ]
+    },
+    "legal_name": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "display_name": {
+      "type": "string"
+    },
+    "tax_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "latitude": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": -90,
+      "maximum": 90
+    },
+    "longitude": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": -180,
+      "maximum": 180
+    },
+    "geocode_precision": {
+      "enum": [
+        "rooftop",
+        "parcel",
+        "street",
+        "commune_centroid",
+        "district_centroid",
+        "unknown",
+        null
+      ]
+    },
+    "record_status": {
+      "enum": [
+        "active",
+        "inactive",
+        "unknown"
+      ]
+    },
+    "verification_status": {
+      "enum": [
+        "official_verified",
+        "cross_checked",
+        "unverified",
+        "rejected"
+      ]
+    },
+    "source_id": {
+      "type": "string"
+    },
+    "source_url": {
+      "type": "string",
+      "format": "uri"
+    }
+  }
+}

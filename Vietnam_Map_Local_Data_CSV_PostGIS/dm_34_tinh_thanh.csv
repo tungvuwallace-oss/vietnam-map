@@ -1,0 +1,35 @@
+﻿province_id,province_name,province_type,administrative_merger_note,effective_date,admin_source_id,verification_status,latitude,longitude,notes
+VN-P-001,An Giang,Tỉnh,Kiên Giang + An Giang,2025-07-01,SRC-ADMIN-001,VERIFIED_LEGAL,,,Tọa độ tâm tỉnh chưa điền; cần lấy từ lớp ranh giới hành chính chính thức.
+VN-P-002,Bắc Ninh,Tỉnh,Bắc Giang + Bắc Ninh,2025-07-01,SRC-ADMIN-001,VERIFIED_LEGAL,,,Tọa độ tâm tỉnh chưa điền; cần lấy từ lớp ranh giới hành chính chính thức.
+VN-P-003,Cà Mau,Tỉnh,Bạc Liêu + Cà Mau,2025-07-01,SRC-ADMIN-001,VERIFIED_LEGAL,,,Tọa độ tâm tỉnh chưa điền; cần lấy từ lớp ranh giới hành chính chính thức.
+VN-P-004,Cao Bằng,Tỉnh,Không sắp xếp,2025-07-01,SRC-ADMIN-001,VERIFIED_LEGAL,,,Tọa độ tâm tỉnh chưa điền; cần lấy từ lớp ranh giới hành chính chính thức.
+VN-P-005,Đắk Lắk,Tỉnh,Phú Yên + Đắk Lắk,2025-07-01,SRC-ADMIN-001,VERIFIED_LEGAL,,,Tọa độ tâm tỉnh chưa điền; cần lấy từ lớp ranh giới hành chính chính thức.
+VN-P-006,Điện Biên,Tỉnh,Không sắp xếp,2025-07-01,SRC-ADMIN-001,VERIFIED_LEGAL,,,Tọa độ tâm tỉnh chưa điền; cần lấy từ lớp ranh giới hành chính chính thức.
+VN-P-007,Đồng Nai,Tỉnh,Bình Phước + Đồng Nai,2025-07-01,SRC-ADMIN-001,VERIFIED_LEGAL,,,Tọa độ tâm tỉnh chưa điền; cần lấy từ lớp ranh giới hành chính chính thức.
+VN-P-008,Đồng Tháp,Tỉnh,Tiền Giang + Đồng Tháp,2025-07-01,SRC-ADMIN-001,VERIFIED_LEGAL,,,Tọa độ tâm tỉnh chưa điền; cần lấy từ lớp ranh giới hành chính chính thức.
+VN-P-009,Gia Lai,Tỉnh,Bình Định + Gia Lai,2025-07-01,SRC-ADMIN-001,VERIFIED_LEGAL,,,Tọa độ tâm tỉnh chưa điền; cần lấy từ lớp ranh giới hành chính chính thức.
+VN-P-010,Hà Tĩnh,Tỉnh,Không sắp xếp,2025-07-01,SRC-ADMIN-001,VERIFIED_LEGAL,,,Tọa độ tâm tỉnh chưa điền; cần lấy từ lớp ranh giới hành chính chính thức.
+VN-P-011,Hưng Yên,Tỉnh,Thái Bình + Hưng Yên,2025-07-01,SRC-ADMIN-001,VERIFIED_LEGAL,,,Tọa độ tâm tỉnh chưa điền; cần lấy từ lớp ranh giới hành chính chính thức.
+VN-P-012,Khánh Hòa,Tỉnh,Ninh Thuận + Khánh Hòa,2025-07-01,SRC-ADMIN-001,VERIFIED_LEGAL,,,Tọa độ tâm tỉnh chưa điền; cần lấy từ lớp ranh giới hành chính chính thức.
+VN-P-013,Lai Châu,Tỉnh,Không sắp xếp,2025-07-01,SRC-ADMIN-001,VERIFIED_LEGAL,,,Tọa độ tâm tỉnh chưa điền; cần lấy từ lớp ranh giới hành chính chính thức.
+VN-P-014,Lạng Sơn,Tỉnh,Không sắp xếp,2025-07-01,SRC-ADMIN-001,VERIFIED_LEGAL,,,Tọa độ tâm tỉnh chưa điền; cần lấy từ lớp ranh giới hành chính chính thức.
+VN-P-015,Lào Cai,Tỉnh,Yên Bái + Lào Cai,2025-07-01,SRC-ADMIN-001,VERIFIED_LEGAL,,,Tọa độ tâm tỉnh chưa điền; cần lấy từ lớp ranh giới hành chính chính thức.
+VN-P-016,Lâm Đồng,Tỉnh,Đắk Nông + Bình Thuận + Lâm Đồng,2025-07-01,SRC-ADMIN-001,VERIFIED_LEGAL,,,Tọa độ tâm tỉnh chưa điền; cần lấy từ lớp ranh giới hành chính chính thức.
+VN-P-017,Nghệ An,Tỉnh,Không sắp xếp,2025-07-01,SRC-ADMIN-001,VERIFIED_LEGAL,,,Tọa độ tâm tỉnh chưa điền; cần lấy từ lớp ranh giới hành chính chính thức.
+VN-P-018,Ninh Bình,Tỉnh,Hà Nam + Nam Định + Ninh Bình,2025-07-01,SRC-ADMIN-001,VERIFIED_LEGAL,,,Tọa độ tâm tỉnh chưa điền; cần lấy từ lớp ranh giới hành chính chính thức.
+VN-P-019,Phú Thọ,Tỉnh,Vĩnh Phúc + Hòa Bình + Phú Thọ,2025-07-01,SRC-ADMIN-001,VERIFIED_LEGAL,,,Tọa độ tâm tỉnh chưa điền; cần lấy từ lớp ranh giới hành chính chính thức.
+VN-P-020,Quảng Ngãi,Tỉnh,Kon Tum + Quảng Ngãi,2025-07-01,SRC-ADMIN-001,VERIFIED_LEGAL,,,Tọa độ tâm tỉnh chưa điền; cần lấy từ lớp ranh giới hành chính chính thức.
+VN-P-021,Quảng Ninh,Tỉnh,Không sắp xếp,2025-07-01,SRC-ADMIN-001,VERIFIED_LEGAL,,,Tọa độ tâm tỉnh chưa điền; cần lấy từ lớp ranh giới hành chính chính thức.
+VN-P-022,Quảng Trị,Tỉnh,Quảng Bình + Quảng Trị,2025-07-01,SRC-ADMIN-001,VERIFIED_LEGAL,,,Tọa độ tâm tỉnh chưa điền; cần lấy từ lớp ranh giới hành chính chính thức.
+VN-P-023,Sơn La,Tỉnh,Không sắp xếp,2025-07-01,SRC-ADMIN-001,VERIFIED_LEGAL,,,Tọa độ tâm tỉnh chưa điền; cần lấy từ lớp ranh giới hành chính chính thức.
+VN-P-024,Tây Ninh,Tỉnh,Long An + Tây Ninh,2025-07-01,SRC-ADMIN-001,VERIFIED_LEGAL,,,Tọa độ tâm tỉnh chưa điền; cần lấy từ lớp ranh giới hành chính chính thức.
+VN-P-025,Thái Nguyên,Tỉnh,Bắc Kạn + Thái Nguyên,2025-07-01,SRC-ADMIN-001,VERIFIED_LEGAL,,,Tọa độ tâm tỉnh chưa điền; cần lấy từ lớp ranh giới hành chính chính thức.
+VN-P-026,Thanh Hóa,Tỉnh,Không sắp xếp,2025-07-01,SRC-ADMIN-001,VERIFIED_LEGAL,,,Tọa độ tâm tỉnh chưa điền; cần lấy từ lớp ranh giới hành chính chính thức.
+VN-P-027,Thành phố Đà Nẵng,Thành phố,Quảng Nam + Đà Nẵng,2025-07-01,SRC-ADMIN-001,VERIFIED_LEGAL,,,Tọa độ tâm tỉnh chưa điền; cần lấy từ lớp ranh giới hành chính chính thức.
+VN-P-028,Thành phố Hà Nội,Thành phố,Không sắp xếp,2025-07-01,SRC-ADMIN-001,VERIFIED_LEGAL,,,Tọa độ tâm tỉnh chưa điền; cần lấy từ lớp ranh giới hành chính chính thức.
+VN-P-029,Thành phố Hải Phòng,Thành phố,Hải Dương + Hải Phòng,2025-07-01,SRC-ADMIN-001,VERIFIED_LEGAL,,,Tọa độ tâm tỉnh chưa điền; cần lấy từ lớp ranh giới hành chính chính thức.
+VN-P-030,Thành phố Hồ Chí Minh,Thành phố,Bình Dương + Bà Rịa - Vũng Tàu + TP.HCM,2025-07-01,SRC-ADMIN-001,VERIFIED_LEGAL,,,Tọa độ tâm tỉnh chưa điền; cần lấy từ lớp ranh giới hành chính chính thức.
+VN-P-031,Thành phố Huế,Thành phố,Không sắp xếp,2025-07-01,SRC-ADMIN-001,VERIFIED_LEGAL,,,Tọa độ tâm tỉnh chưa điền; cần lấy từ lớp ranh giới hành chính chính thức.
+VN-P-032,Thành phố Cần Thơ,Thành phố,Hậu Giang + Sóc Trăng + Cần Thơ,2025-07-01,SRC-ADMIN-001,VERIFIED_LEGAL,,,Tọa độ tâm tỉnh chưa điền; cần lấy từ lớp ranh giới hành chính chính thức.
+VN-P-033,Tuyên Quang,Tỉnh,Hà Giang + Tuyên Quang,2025-07-01,SRC-ADMIN-001,VERIFIED_LEGAL,,,Tọa độ tâm tỉnh chưa điền; cần lấy từ lớp ranh giới hành chính chính thức.
+VN-P-034,Vĩnh Long,Tỉnh,Bến Tre + Trà Vinh + Vĩnh Long,2025-07-01,SRC-ADMIN-001,VERIFIED_LEGAL,,,Tọa độ tâm tỉnh chưa điền; cần lấy từ lớp ranh giới hành chính chính thức.
