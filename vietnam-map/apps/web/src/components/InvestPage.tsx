@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { investApi, type InvestProvince, type Attribution, type OcopProductRow } from '../econApi';
+import { investApi, type InvestProvince, type Attribution, type OcopProductRow, type NationalMacro } from '../econApi';
 import { OCOP_SECTORS } from '@vnmap/core';
 import { useSectorLabel } from './SectorChips';
 import { useI18n } from '../i18n';
@@ -40,9 +40,35 @@ export function InvestPage() {
   );
 }
 
+/** Chỉ số vĩ mô cấp quốc gia (World Bank). Số tổng hợp — không gắn với địa điểm nào trên bản đồ. */
+function NationalBlock({ list }: { list: NationalMacro[] }) {
+  const { t, indicator, num, compact } = useI18n();
+  if (!list.length) return null;
+  const fmt = (v: number, unit: string | null) =>
+    unit === '%' ? `${num(Math.round(v * 10) / 10)}%` : unit === 'USD' ? `US$ ${compact(v)}` : compact(v);
+  return (
+    <section className="national-macro">
+      <h2>{t('invest.national')}</h2>
+      <div className="macro-grid">
+        {list.map((m) => {
+          const prev = m.series[1];
+          return (
+            <a key={m.indicator_code} className="macro-tile" href={m.source_url} target="_blank" rel="noreferrer" title={m.indicator_name}>
+              <div className="macro-label">{indicator(m.indicator_code, m.indicator_name)}</div>
+              <div className="macro-value">{fmt(m.value, m.unit)} <span className="muted tiny">({m.period})</span></div>
+              {prev && <div className="muted tiny">{t('invest.prevYear')} ({prev.period}): {fmt(prev.value, m.unit)}</div>}
+            </a>
+          );
+        })}
+      </div>
+      <p className="muted tiny">{t('invest.nationalNote')}</p>
+    </section>
+  );
+}
+
 function ProvinceList() {
   const { t, edition, lang, num, date } = useI18n();
-  const [data, setData] = useState<{ results: InvestProvince[]; sources: Attribution[] } | null>(null);
+  const [data, setData] = useState<{ results: InvestProvince[]; national?: NationalMacro[]; sources: Attribution[] } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState('');
   useEffect(() => { investApi.provinces(edition.id, lang).then(setData).catch((e) => setError(e.message)); }, [edition.id, lang]);
@@ -58,6 +84,7 @@ function ProvinceList() {
       <div className="guides">
         {t('invest.guides')}: {edition.officialGuides.map((g) => <a key={g.url} href={g.url} target="_blank" rel="noreferrer">{g.label}</a>)}
       </div>
+      {data?.national && <NationalBlock list={data.national} />}
       <input className="filter" placeholder={t('invest.search')} value={filter} onChange={(e) => setFilter(e.target.value)} />
       {error && <div className="error">{error}</div>}
       {!data && !error && <div className="muted">{t('common.loading')}</div>}

@@ -196,3 +196,13 @@ test('lịch chạy: đến hạn theo chu kỳ; giãn cách khi lỗi liên ti�
   assert.ok(isDue({ last_success_at: new Date('2026-12-04T11:00:00Z'), consecutive_failures: 0 }, 24, now));
   assert.deepEqual([0, 1, 2, 3, 6, 10].map(backoffHours), [0, 1, 2, 4, 24, 24]);
 });
+
+test('world bank: bỏ năm rỗng, đúng mã và quốc gia, tối đa 6 năm mới nhất', async () => {
+  const { parseWorldBank } = await import('./adapters/worldbank.ts');
+  const row = (date: string, value: number | null, id = 'X.TEST', iso = 'VNM') => ({ indicator: { id, value: 'Test indicator' }, countryiso3code: iso, date, value });
+  const body = JSON.stringify([{ page: 1 }, [row('2026', null), ...[2025, 2024, 2023, 2022, 2021, 2020, 2019].map((y) => row(String(y), y)), row('2025', 1, 'OTHER'), row('2025', 1, 'X.TEST', 'THA')]]);
+  const pts = parseWorldBank(body, 'X.TEST');
+  assert.deepEqual(pts.map((p) => p.year), [2025, 2024, 2023, 2022, 2021, 2020]);
+  assert.equal(pts[0]!.value, 2025);
+  assert.throws(() => parseWorldBank(JSON.stringify([{ message: [{ value: 'Invalid value' }] }]), 'X.TEST'), /Invalid value/);
+});

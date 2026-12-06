@@ -57,6 +57,7 @@ make sync / POST /admin/sync/:adapter (thủ công) ─┘            │
 | `mtqg-ocop` | mtqg.gov.vn, chỉ tiêu OCOP-01…10 | 24 h | `econ.aggregate_stats` (toàn quốc + 34 tỉnh) | Có (số liệu tổng hợp, ghi nguồn; không bao giờ thành điểm) |
 | `investvietnam-zones` | investvietnam.gov.vn, bản đồ KCN (vi + en) | 7 ngày | staging `industrial_parks` / `industrial_clusters`, `i18n_names` (en) | **Không**, đến khi có văn bản cho phép |
 | `wikidata-labels` | Wikidata (CC0), trang HTML của từng mục `/wiki/Q…?uselang=…` | 7 ngày | `i18n_names` vi/en/zh/ja/ko cho 34 tỉnh/thành (mã Q lấy từ P150 của Q881) và KCN đã gắn mã Wikidata | Có |
+| `worldbank-vn` | World Bank WDI API (CC BY 4.0) | 7 ngày | `aggregate_stats` (quốc gia, mã `WB:*`): GDP, tăng trưởng GDP, GDP/người, FDI ròng vào, xuất khẩu, lạm phát, dân số, lực lượng lao động — 6 năm gần nhất; hiển thị ở trang nhà đầu tư, 5 ngôn ngữ | Có |
 | `ocop-thanhhoa` | Cổng dữ liệu mở Thanh Hoá (CKAN, file XLSX) | 7 ngày | `ocop_entities`, `ocop_products` (có ngành) | Có — theo quyết định dùng diện dữ liệu mở (mục 4, dòng 10) |
 | `ocop-sonla` | Cổng dữ liệu mở Sơn La (bảng HTML công khai) | 7 ngày | `ocop_entities`, `ocop_products` | Có — như trên (mục 4, dòng 11) |
 | `ocop-qd-phutho` (khung `ocop-qd-*`) | Quyết định công nhận OCOP của UBND tỉnh — phụ lục PDF trên cổng thông tin điện tử tỉnh | 30 ngày | `ocop_entities`, `ocop_products` | **Không cần** — văn bản hành chính (Luật SHTT Điều 15) |
@@ -82,7 +83,8 @@ make sync / POST /admin/sync/:adapter (thủ công) ─┘            │
   - Bản tiếng Hàn có 90 mục, tiếng Nhật 35 (chủ yếu là trang "cơ hội đầu tư", không phải danh mục KCN). Bản tiếng Trung: 0.
   - Toạ độ có chỗ đặt sai tỉnh, ví dụ "KCN Đại Kim" gắn đường dẫn bac-ninh nhưng toạ độ nằm ở phía nam đồng bằng sông Hồng. Toạ độ chỉ được coi là "nguồn công bố, chưa đối chiếu".
 - **wikidata-labels — ok (06/12/2026):** P150 của Q881 có 34 mã Q; 34/34 tỉnh khớp; 170 tên (đủ vi/en/zh/ja/ko). Đọc trang HTML của mục, đường robots.txt cho phép, nên không cần ngoại lệ. Một số nhãn tiếng Trung là chữ phồn thể (vd 河靜省, 興安省) vì Wikidata chưa có nhãn zh-cn/zh-hans cho các mục đó; hệ thống giữ nguyên, không tự chuyển đổi.
-- **osm-industrial — bị chặn ở tầng mạng** (xem mục 4).
+- **osm-industrial — bị chặn ở tầng mạng** (xem mục 4). Kiểm tra lại 06/12/2026: overpass-api.de và download.geofabrik.de (bản trích OSM thay thế) đều bị ngắt kết nối (connection reset) qua proxy — không thử vượt.
+- **worldbank-vn — ok (06/12/2026):** 8 chỉ số × 6 năm = 48 giá trị, năm mới nhất 2025 (FDI ròng vào 21,99 tỷ USD; GDP 514,7 tỷ USD; tăng trưởng 8,0%).
 - **ocop-thanhhoa — thành công.**
   - 441 sản phẩm còn thời hạn (file cập nhật 31/07/2026), 347 chủ thể. Khớp chỉ tiêu chính thức OCOP-04 của mtqg (446).
   - Ngành: thực phẩm 360, đồ uống 37, lưu niệm – thủ công 30, thảo dược 13; 1 "sinh vật cảnh" để chưa phân loại.

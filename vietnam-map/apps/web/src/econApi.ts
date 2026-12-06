@@ -112,9 +112,15 @@ export interface OcopProductRow {
   profile_description?: Partial<Record<string, string>> | null; entity_seeking?: string[] | null;
 }
 
+/** Chỉ số vĩ mô quốc gia (World Bank WDI) — giá trị năm mới nhất và chuỗi tối đa 6 năm. */
+export interface NationalMacro {
+  indicator_code: string; indicator_name: string; unit: string | null; period: string; value: number;
+  source_id: string; source_url: string; series: Array<{ period: string; value: number }>;
+}
+
 export const investApi = {
   provinces: (edition: string, lang: string) =>
-    get<{ results: InvestProvince[]; sources: Attribution[] }>(`/api/invest/provinces?edition=${edition}&lang=${lang}`),
+    get<{ results: InvestProvince[]; national: NationalMacro[]; sources: Attribution[] }>(`/api/invest/provinces?edition=${edition}&lang=${lang}`),
   province: (id: string, edition: string, lang: string) =>
     get<{ province: InvestProvince & { merger_note?: string | null }; indicators: Array<InvestIndicator & { collected_at: string }>; industrial: any[]; ocop_products: OcopProductRow[]; ocop_sectors: Record<string, { products: number; entities: number }>; sources: Attribution[] }>(
       `/api/invest/provinces/${encodeURIComponent(id)}?edition=${edition}&lang=${lang}`),

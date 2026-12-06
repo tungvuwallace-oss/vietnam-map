@@ -4,6 +4,7 @@
 import { EDITIONS, isEdition, isLang, pickName, type EditionId, type Lang } from '@vnmap/core';
 import type { Db } from '../db.ts';
 import { HttpError, type Query } from '../params.ts';
+import { WB_INDICATORS } from '../sync/adapters/worldbank.ts';
 
 export function editionOf(q: Query): { edition: EditionId; lang: Lang; fallback: Lang[] } {
   const edition = isEdition(q.edition) ? q.edition : 'vn-us';
@@ -56,12 +57,30 @@ export async function investProvinces(db: Db, q: Query) {
   const byProv = new Map<string, any[]>();
   for (const s of stats) byProv.set(s.province_id, [...(byProv.get(s.province_id) ?? []), s]);
   const withNames = await attachLocalNames(db, 'admin_areas', prov, fallback);
+  const national = await nationalMacro(db);
   return {
     edition, lang,
+    national,
     results: withNames.map((p) => ({ ...p, indicators: byProv.get(p.id) ?? [] })),
     note: 'Chỉ tiêu là số liệu tổng hợp do nguồn công bố, không phải danh sách địa điểm.',
-    sources: await attributions(db, [...new Set(stats.map((s) => s.source_id))]),
+    sources: await attributions(db, [...new Set([...stats.map((s) => s.source_id), ...national.map((n) => n.source_id)])]),
   };
+}
+
+/** Chỉ số vĩ mô cấp quốc gia (World Bank WDI): giá trị năm mới nhất kèm chuỗi tối đa 6 năm để xem xu hướng. */
+export async function nationalMacro(db: Db) {
+  const rows = (await db.query(
+    `SELECT a.indicator_code, a.indicator_name, a.value::float8 AS value, a.unit, a.period, a.as_of, a.source_id, a.source_url
+     FROM econ.aggregate_stats a JOIN econ.sources s ON s.source_id = a.source_id AND s.redistribution_allowed
+     WHERE a.scope = 'national' AND a.indicator_code LIKE 'WB:%' ORDER BY a.indicator_code, a.as_of DESC`)).rows;
+  const out: Array<{ indicator_code: string; indicator_name: string; unit: string | null; period: string; value: number; source_id: string; source_url: string; series: Array<{ period: string; value: number }> }> = [];
+  for (const r of rows) {
+    const cur = out.find((o) => o.indicator_code === r.indicator_code);
+    if (cur) { cur.series.push({ period: r.period, value: r.value }); continue; }
+    out.push({ indicator_code: r.indicator_code, indicator_name: r.indicator_name, unit: r.unit, period: r.period, value: r.value, source_id: r.source_id, source_url: r.source_url, series: [{ period: r.period, value: r.value }] });
+  }
+  const order = Object.keys(WB_INDICATORS).map((c) => `WB:${c}`);
+  return out.sort((a, b) => order.indexOf(a.indicator_code) - order.indexOf(b.indicator_code));
 }
 
 export async function investProvinceDetail(db: Db, id: string, q: Query) {
