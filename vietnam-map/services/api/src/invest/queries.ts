@@ -121,10 +121,11 @@ export async function investProvinceDetail(db: Db, id: string, q: Query) {
     const set = ents.get(k) ?? new Set<string>(); set.add(r.entity_id); ents.set(k, set);
   }
   for (const [k, set] of ents) sectorCounts[k].entities = set.size;
+  const legacy = await legacyStats(db, id);
   return {
     edition, lang, province: named, indicators, industrial: assetsNamed,
-    ocop_products: products, ocop_sectors: sectorCounts,
-    sources: await attributions(db, [...new Set([...indicators.map((i) => i.source_id), ...products.map((r) => r.source_id)])]),
+    ocop_products: products, ocop_sectors: sectorCounts, legacy_stats: legacy,
+    sources: await attributions(db, [...new Set([...indicators.map((i) => i.source_id), ...products.map((r) => r.source_id), ...legacy.map((l) => l.source_id)])]),
   };
 }
 
@@ -142,4 +143,26 @@ export async function assertInquiryTarget(db: Db, type: 'province' | 'industrial
     : await db.query(`SELECT name FROM econ.v_map_industrial WHERE id = $1`, [id]);
   if (!r.rows[0]) throw new HttpError(400, 'Địa phương/khu được chọn không tồn tại hoặc chưa công khai');
   return r.rows[0].name;
+}
+
+/**
+ * Thống kê theo địa giới cũ của các tỉnh cũ hợp thành tỉnh mới (Cục Thống kê). Mỗi chỉ tiêu: năm mới nhất có số liệu
+ * cho tỉnh này, từng thành phần giữ riêng giá trị — KHÔNG cộng dồn.
+ */
+export async function legacyStats(db: Db, provinceId: string) {
+  const rows = (await db.query(
+    `WITH r AS (
+       SELECT l.*, max(l.year) OVER (PARTITION BY l.indicator_code) AS latest
+       FROM econ.legacy_area_stats l JOIN econ.sources s ON s.source_id = l.source_id AND s.redistribution_allowed
+       WHERE l.province_id = $1 AND l.area_kind = 'province')
+     SELECT indicator_code, indicator_name, unit, year, period_label, data_status, legacy_area, value::float8 AS value, source_id, source_url, source_updated
+     FROM r WHERE year = latest ORDER BY indicator_code, legacy_area`, [provinceId])).rows;
+  const out: Array<{ indicator_code: string; indicator_name: string; unit: string | null; year: number; period_label: string; data_status: string;
+    source_id: string; source_url: string; source_updated: string | null; parts: Array<{ legacy_area: string; value: number }> }> = [];
+  for (const r of rows) {
+    let g = out.find((o) => o.indicator_code === r.indicator_code);
+    if (!g) { g = { indicator_code: r.indicator_code, indicator_name: r.indicator_name, unit: r.unit, year: r.year, period_label: r.period_label, data_status: r.data_status, source_id: r.source_id, source_url: r.source_url, source_updated: r.source_updated, parts: [] }; out.push(g); }
+    g.parts.push({ legacy_area: r.legacy_area, value: r.value });
+  }
+  return out;
 }

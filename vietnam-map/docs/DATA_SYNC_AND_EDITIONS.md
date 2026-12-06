@@ -58,6 +58,7 @@ make sync / POST /admin/sync/:adapter (thủ công) ─┘            │
 | `investvietnam-zones` | investvietnam.gov.vn, bản đồ KCN (vi + en) | 7 ngày | staging `industrial_parks` / `industrial_clusters`, `i18n_names` (en) | **Không**, đến khi có văn bản cho phép |
 | `wikidata-labels` | Wikidata (CC0), trang HTML của từng mục `/wiki/Q…?uselang=…` | 7 ngày | `i18n_names` vi/en/zh/ja/ko cho 34 tỉnh/thành (mã Q lấy từ P150 của Q881) và KCN đã gắn mã Wikidata | Có |
 | `worldbank-vn` | World Bank WDI API (CC BY 4.0) | 7 ngày | `aggregate_stats` (quốc gia, mã `WB:*`): GDP, tăng trưởng GDP, GDP/người, FDI ròng vào, xuất khẩu, lạm phát, dân số, lực lượng lao động — 6 năm gần nhất; hiển thị ở trang nhà đầu tư, 5 ngôn ngữ | Có |
+| `nso-provinces` | Cục Thống kê — PX-Web (pxweb.nso.gov.vn), biểu mẫu xuất JSON-stat công khai | 7 ngày | `legacy_area_stats`: 11 chỉ tiêu × 63 tỉnh cũ (diện tích, dân số, mật độ, lực lượng lao động, tỷ lệ qua đào tạo, năng suất lao động, thất nghiệp, DN mới, DN đang hoạt động, thu nhập bình quân trong DN, chỉ số SXCN), gắn tỉnh mới theo `merger_note`, không cộng dồn | Có |
 | `ocop-thanhhoa` | Cổng dữ liệu mở Thanh Hoá (CKAN, file XLSX) | 7 ngày | `ocop_entities`, `ocop_products` (có ngành) | Có — theo quyết định dùng diện dữ liệu mở (mục 4, dòng 10) |
 | `ocop-sonla` | Cổng dữ liệu mở Sơn La (bảng HTML công khai) | 7 ngày | `ocop_entities`, `ocop_products` | Có — như trên (mục 4, dòng 11) |
 | `ocop-qd-phutho` (khung `ocop-qd-*`) | Quyết định công nhận OCOP của UBND tỉnh — phụ lục PDF trên cổng thông tin điện tử tỉnh | 30 ngày | `ocop_entities`, `ocop_products` | **Không cần** — văn bản hành chính (Luật SHTT Điều 15) |
@@ -85,6 +86,10 @@ make sync / POST /admin/sync/:adapter (thủ công) ─┘            │
 - **wikidata-labels — ok (06/12/2026):** P150 của Q881 có 34 mã Q; 34/34 tỉnh khớp; 170 tên (đủ vi/en/zh/ja/ko). Đọc trang HTML của mục, đường robots.txt cho phép, nên không cần ngoại lệ. Một số nhãn tiếng Trung là chữ phồn thể (vd 河靜省, 興安省) vì Wikidata chưa có nhãn zh-cn/zh-hans cho các mục đó; hệ thống giữ nguyên, không tự chuyển đổi.
 - **osm-industrial — bị chặn ở tầng mạng** (xem mục 4). Kiểm tra lại 06/12/2026: overpass-api.de và download.geofabrik.de (bản trích OSM thay thế) đều bị ngắt kết nối (connection reset) qua proxy — không thử vượt.
 - **worldbank-vn — ok (06/12/2026):** 8 chỉ số × 6 năm = 48 giá trị, năm mới nhất 2025 (FDI ròng vào 21,99 tỷ USD; GDP 514,7 tỷ USD; tăng trưởng 8,0%).
+- **nso-provinces — ok (06/12/2026):** 9/9 bảng, 9.799 giá trị, đủ 63 tỉnh cũ; năm mới nhất 2025 (sơ bộ/ước tính) hoặc 2024. Cục Thống kê vẫn công bố theo **63 tỉnh cũ**. Hệ thống lưu đúng tên tỉnh cũ và hiển thị từng thành phần trên trang tỉnh mới; không cộng dồn, không quy đổi. Bỏ "Hà Tây" (giải thể 2008) và "Không xác định", không gắn tỉnh mới.
+  - Kết nối tới nso.gov.vn và pxweb.nso.gov.vn **chập chờn** (khoảng một nửa số kết nối bị ngắt). Bộ lấy dữ liệu tự thử lại, kể cả với robots.txt; một bảng lỗi không chặn bảng khác.
+  - API `/api/v1` của PX-Web trả 404 dưới mức gốc. Cơ sở dữ liệu **"Đầu tư"** (FDI theo tỉnh) trả trang lỗi máy chủ ("An error has occurred"), nên chưa lấy được.
+  - Định dạng PC-Axis xuất ra mất dấu tiếng Việt (ký tự "?"), nên dùng JSON-stat; đơn vị lấy từ mục "Đơn vị tính" của trang bảng.
 - **ocop-thanhhoa — thành công.**
   - 441 sản phẩm còn thời hạn (file cập nhật 31/07/2026), 347 chủ thể. Khớp chỉ tiêu chính thức OCOP-04 của mtqg (446).
   - Ngành: thực phẩm 360, đồ uống 37, lưu niệm – thủ công 30, thảo dược 13; 1 "sinh vật cảnh" để chưa phân loại.

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { investApi, type InvestProvince, type Attribution, type OcopProductRow, type NationalMacro } from '../econApi';
+import { investApi, type InvestProvince, type Attribution, type OcopProductRow, type NationalMacro, type LegacyStat } from '../econApi';
 import { OCOP_SECTORS } from '@vnmap/core';
 import { useSectorLabel } from './SectorChips';
 import { useI18n } from '../i18n';
@@ -62,6 +62,33 @@ function NationalBlock({ list }: { list: NationalMacro[] }) {
         })}
       </div>
       <p className="muted tiny">{t('invest.nationalNote')}</p>
+    </section>
+  );
+}
+
+/** Thống kê Cục Thống kê theo địa giới trước 01/7/2025: mỗi tỉnh cũ hợp thành một cột, không cộng dồn. */
+function LegacyStats({ list }: { list: LegacyStat[] }) {
+  const { t, indicator, num, unit } = useI18n();
+  if (!list.length) return null;
+  const areas = [...new Set(list.flatMap((l) => l.parts.map((p) => p.legacy_area)))];
+  const status = (l: LegacyStat) => (l.data_status === 'official' ? String(l.year) : `${t(`invest.legacy.${l.data_status}`)} ${l.year}`);
+  return (
+    <section>
+      <h2>{t('invest.legacy.title')}</h2>
+      <p className="muted small">{areas.length > 1 ? t('invest.legacy.merged', { list: areas.join(', ') }) : t('invest.legacy.single')}</p>
+      <table className="indicators legacy">
+        <thead><tr><th />{areas.map((a) => <th key={a} className="num">{a}</th>)}<th /></tr></thead>
+        <tbody>
+          {list.map((l) => (
+            <tr key={l.indicator_code}>
+              <td>{indicator(l.indicator_code, l.indicator_name)} <span className="muted tiny">({unit(l.unit)})</span></td>
+              {areas.map((a) => { const v = l.parts.find((p) => p.legacy_area === a); return <td key={a} className="num">{v ? num(Math.round(v.value * 100) / 100) : '—'}</td>; })}
+              <td className="muted tiny">{status(l)} · <a href={l.source_url} target="_blank" rel="noreferrer">{t('common.source')}</a></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="muted tiny">{t('invest.legacy.note')}</p>
     </section>
   );
 }
@@ -145,6 +172,8 @@ function ProvinceProfile({ id }: { id: string }) {
         </table>
       )}
       <p className="muted tiny">{t('invest.aggregateNote')}</p>
+
+      {data.legacy_stats && <LegacyStats list={data.legacy_stats} />}
 
       <OcopProducts rows={data.ocop_products} counts={data.ocop_sectors} />
 

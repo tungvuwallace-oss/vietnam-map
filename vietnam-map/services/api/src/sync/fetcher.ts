@@ -81,21 +81,31 @@ export class PoliteFetcher {
     let p = robotsCache.get(origin);
     if (!p) {
       p = (async () => {
-        try {
-          await this.throttle(origin, 0);
-          this.requests++;
-          const res = await this.f(`${origin}/robots.txt`, { headers: { 'user-agent': this.ua }, signal: AbortSignal.timeout(30_000) });
-          if (res.status >= 400 && res.status < 500) return { rules: [] };          // không có robots.txt → cho phép
-          if (!res.ok) return new AccessBarrier('robots', `robots.txt trả về HTTP ${res.status} — coi như không được phép thu thập`, `${origin}/robots.txt`, res.status);
-          return parseRobots(await res.text(), this.ua);
-        } catch (e) {
-          return classifyNetworkError(e, `${origin}/robots.txt`);
+        // Lỗi mạng (kết nối bị ngắt) thì thử lại như yêu cầu thường; vẫn bắt buộc đọc được robots.txt trước khi thu thập.
+        const max = this.o.maxRetries ?? 3;
+        for (let attempt = 0; ; attempt++) {
+          try {
+            await this.throttle(origin, 0);
+            this.requests++;
+            const res = await this.f(`${origin}/robots.txt`, { headers: { 'user-agent': this.ua }, signal: AbortSignal.timeout(30_000) });
+            if (res.status >= 400 && res.status < 500) return { rules: [] };          // không có robots.txt → cho phép
+            if (!res.ok) return new AccessBarrier('robots', `robots.txt trả về HTTP ${res.status} — coi như không được phép thu thập`, `${origin}/robots.txt`, res.status);
+            return parseRobots(await res.text(), this.ua);
+          } catch (e) {
+            const b = classifyNetworkError(e, `${origin}/robots.txt`);
+            if (b.kind === 'network' && attempt < max) { await this.sleep(backoff(attempt)); continue; }
+            return b;
+          }
         }
       })();
       robotsCache.set(origin, p);
     }
     const r = await p;
-    if (r instanceof AccessBarrier) throw r;
+    if (r instanceof AccessBarrier) {
+      // Lỗi mạng không ghi nhớ: lần gọi sau (bảng khác) đọc lại robots.txt. Từ chối/HTTP 5xx thì giữ nguyên.
+      if (r.kind === 'network') robotsCache.delete(origin);
+      throw r;
+    }
     return r;
   }
 

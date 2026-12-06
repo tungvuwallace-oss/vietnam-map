@@ -118,11 +118,17 @@ export interface NationalMacro {
   source_id: string; source_url: string; series: Array<{ period: string; value: number }>;
 }
 
+/** Thống kê theo địa giới cũ (Cục Thống kê): mỗi tỉnh cũ hợp thành giữ riêng giá trị. */
+export interface LegacyStat {
+  indicator_code: string; indicator_name: string; unit: string | null; year: number; period_label: string; data_status: 'official' | 'preliminary' | 'estimate';
+  source_id: string; source_url: string; source_updated: string | null; parts: Array<{ legacy_area: string; value: number }>;
+}
+
 export const investApi = {
   provinces: (edition: string, lang: string) =>
     get<{ results: InvestProvince[]; national: NationalMacro[]; sources: Attribution[] }>(`/api/invest/provinces?edition=${edition}&lang=${lang}`),
   province: (id: string, edition: string, lang: string) =>
-    get<{ province: InvestProvince & { merger_note?: string | null }; indicators: Array<InvestIndicator & { collected_at: string }>; industrial: any[]; ocop_products: OcopProductRow[]; ocop_sectors: Record<string, { products: number; entities: number }>; sources: Attribution[] }>(
+    get<{ province: InvestProvince & { merger_note?: string | null }; indicators: Array<InvestIndicator & { collected_at: string }>; industrial: any[]; ocop_products: OcopProductRow[]; ocop_sectors: Record<string, { products: number; entities: number }>; legacy_stats?: LegacyStat[]; sources: Attribution[] }>(
       `/api/invest/provinces/${encodeURIComponent(id)}?edition=${edition}&lang=${lang}`),
   inquire: async (body: Record<string, unknown>) => {
     const res = await fetch(`${API}/api/invest/inquiries`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
