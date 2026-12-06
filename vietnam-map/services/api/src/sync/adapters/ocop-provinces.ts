@@ -9,6 +9,9 @@
 // Không lưu tên người đại diện hay số điện thoại (dữ liệu cá nhân).
 
 import { createHash } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { toCsv, matchProvince, ECON_SCHEMAS } from '@vnmap/core';
 import { stageCsv, publishBatch } from '../../econ/importer.ts';
 import { readXlsxFirstSheet, parseThanhHoaOcop, parseSonLaOcopPage, type LocalOcopRecord } from '../ocop-local.ts';
@@ -186,7 +189,21 @@ export const ocopSonLa: SyncAdapter = {
 // Mỗi văn bản được người vận hành đọc và đăng ký ở đây (số, ngày, thời hạn, tổng số sản phẩm theo Điều 1).
 // Thêm quyết định mới = thêm một mục vào `documents`. Parser tự đối chiếu số sản phẩm từng mục; lệch thì không xuất bản.
 
-export interface DecisionDoc extends DecisionMeta { page_url: string; file_url: string; title: string }
+export interface DecisionDoc extends DecisionMeta {
+  title: string;
+  /** Trang công bố văn bản (nguồn trích dẫn). Tệp do cơ quan gửi mà không đăng web: dùng URL trang cơ quan đó. */
+  page_url: string;
+  /** Tệp PDF đăng công khai. */
+  file_url?: string;
+  /**
+   * Tệp do cơ quan gửi trực tiếp (theo hướng xin file): đường dẫn tương đối trong data/decisions/ (thư mục bị gitignore).
+   * Bắt buộc kèm sha256 của tệp và received_from để ghi nguồn.
+   */
+  local_file?: string;
+  sha256?: string;
+  /** Ví dụ: "Sở NN&MT Quảng Ngãi gửi qua email ngày 10/12/2026 (công văn số …)". */
+  received_from?: string;
+}
 
 export interface DecisionAdapterConfig { id: string; sourceId: string; prefix: string; province: string; title: string; documents: DecisionDoc[] }
 
@@ -209,6 +226,37 @@ export const OCOP_DECISION_SETS: DecisionAdapterConfig[] = [
   },
 ];
 
+/** Thư mục chứa tệp quyết định do cơ quan gửi (mặc định <repo>/data/decisions). */
+export function decisionsDir(): string {
+  return process.env.DECISIONS_DIR ?? path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../../../data/decisions');
+}
+
+/** Kiểm tra mục registry trước khi chạy: đúng một nguồn tệp; tệp nội bộ phải có sha256 và nơi gửi. */
+export function decisionDocProblems(d: DecisionDoc): string[] {
+  const p: string[] = [];
+  if (!d.file_url === !d.local_file) p.push('cần đúng một trong file_url hoặc local_file');
+  if (d.local_file) {
+    if (!d.sha256 || !/^[0-9a-f]{64}$/.test(d.sha256)) p.push('local_file cần sha256 (64 ký tự hex)');
+    if (!d.received_from?.trim()) p.push('local_file cần received_from (cơ quan gửi, ngày, số công văn)');
+    if (path.isAbsolute(d.local_file) || d.local_file.split(/[\\/]/).includes('..')) p.push('local_file phải là đường dẫn tương đối trong data/decisions');
+  }
+  return p;
+}
+
+async function decisionBytes(ctx: SyncContext, d: DecisionDoc): Promise<Uint8Array> {
+  const problems = decisionDocProblems(d);
+  if (problems.length) throw new Error(`${d.decision_no}: ${problems.join('; ')}`);
+  if (d.file_url) {
+    const file = await ctx.fetcher.fetch(d.file_url, { binary: true, rawName: `${d.decision_no.replace(/\W+/g, '_')}.pdf` });
+    return file.bytes!;
+  }
+  const full = path.join(decisionsDir(), d.local_file!);
+  const bytes = await readFile(full).catch(() => { throw new Error(`${d.decision_no}: không thấy tệp ${full} — đặt tệp cơ quan gửi vào data/decisions/`); });
+  const got = createHash('sha256').update(bytes).digest('hex');
+  if (got !== d.sha256) throw new Error(`${d.decision_no}: sha256 của ${d.local_file} là ${got}, khác registry — tệp đã đổi, đối chiếu lại với văn bản gốc`);
+  return bytes;
+}
+
 export function decisionAdapter(cfg: DecisionAdapterConfig): SyncAdapter {
   return {
     id: cfg.id, sourceId: cfg.sourceId, title: cfg.title, intervalHours: 24 * 30,
@@ -218,8 +266,8 @@ export function decisionAdapter(cfg: DecisionAdapterConfig): SyncAdapter {
       const records: LocalOcopRecord[] = [];
       const docs: Record<string, unknown>[] = [];
       for (const d of cfg.documents) {
-        const file = await ctx.fetcher.fetch(d.file_url, { binary: true, rawName: `${d.decision_no.replace(/\W+/g, '_')}.pdf` });
-        const parsed = parseOcopDecisionTables(await extractPdfTables(file.bytes!), d);
+        const bytes = await decisionBytes(ctx, d);
+        const parsed = parseOcopDecisionTables(await extractPdfTables(bytes), d);
         if (parsed.problems.length) throw new Error(`${d.decision_no}: ${parsed.problems.join('; ')}`);
         records.push(...parsed.records);
         const b = buildOcopRows(parsed.records, {
@@ -231,7 +279,10 @@ export function decisionAdapter(cfg: DecisionAdapterConfig): SyncAdapter {
         all.entities.push(...b.entities.filter((e) => !seen.has(e.id!)));
         all.products.push(...b.products);
         all.duplicateRows += b.duplicateRows;
-        docs.push({ decision_no: d.decision_no, products: parsed.records.length, sections: parsed.sections });
+        docs.push({
+          decision_no: d.decision_no, products: parsed.records.length, sections: parsed.sections,
+          ...(d.local_file ? { local_file: d.local_file, sha256: d.sha256, received_from: d.received_from } : { file_url: d.file_url }),
+        });
       }
       return load(ctx, cfg.sourceId, cfg.prefix, all, stableHash(records), records.length, { documents: docs });
     },

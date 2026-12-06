@@ -39,3 +39,16 @@ test('phụ lục quyết định OCOP: lệch số lượng so với văn bản
   const scan = parseOcopDecisionTables({ pages: [{ page: 1, chars: 0, tables: [] }] }, meta);
   assert.ok(scan.problems.some((p) => /scan/.test(p)));
 });
+
+test('registry quyết định: tệp nội bộ phải có sha256, nơi gửi và nằm trong data/decisions', async () => {
+  const { decisionDocProblems } = await import('./adapters/ocop-provinces.ts');
+  const base = { decision_no: 'TEST', decision_date: '2026-01-01', valid_until: '2029-01-01', issuer: 'TEST', expected_products: 1, title: 'TEST', page_url: 'https://example.invalid/' };
+  assert.deepEqual(decisionDocProblems({ ...base, file_url: 'https://example.invalid/a.pdf' }), []);
+  assert.equal(decisionDocProblems(base).length, 1); // không có tệp nào
+  assert.equal(decisionDocProblems({ ...base, file_url: 'https://example.invalid/a.pdf', local_file: 'a.pdf' }).length >= 1, true);
+  assert.equal(decisionDocProblems({ ...base, local_file: 'a.pdf' }).length, 2); // thiếu sha256, received_from
+  const ok = { ...base, local_file: 'qn/a.pdf', sha256: 'a'.repeat(64), received_from: 'TEST gửi' };
+  assert.deepEqual(decisionDocProblems(ok), []);
+  assert.equal(decisionDocProblems({ ...ok, local_file: '../a.pdf' }).length, 1);
+  assert.equal(decisionDocProblems({ ...ok, local_file: '/etc/a.pdf' }).length, 1);
+});
