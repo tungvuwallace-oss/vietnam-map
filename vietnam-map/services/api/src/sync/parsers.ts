@@ -202,3 +202,44 @@ export function parseOverpass(body: string): OsmCandidate[] {
     return { key: `${e.type}/${e.id}`, name: e.tags.name ?? null, tags: e.tags, lat: c?.lat ?? null, lng: c?.lon ?? null };
   });
 }
+
+// ---- Wikidata qua trang HTML của mục (/wiki/Q…), là đường robots.txt cho phép; /sparql, /w/api.php và
+// Special:EntityData bị robots.txt cấm. Dữ liệu CC0.
+
+const htmlUnescape = (s: string) => s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#0?39;/g, "'");
+
+export interface WikidataStatementValue { qid: string; label: string; rank: 'preferred' | 'normal' | 'deprecated'; qualifiers: string[] }
+
+/** Các giá trị (mục Q) của một thuộc tính trên trang mục, kèm hạng và danh sách thuộc tính bổ nghĩa (vd P582 = ngày kết thúc). */
+export function parseWikidataItemStatements(html: string, property: string): WikidataStatementValue[] {
+  const start = html.indexOf(`<div class="wikibase-statementgroupview" id="${property}"`);
+  if (start < 0) return [];
+  const next = html.indexOf('<div class="wikibase-statementgroupview" id="P', start + 20);
+  const block = html.slice(start, next < 0 ? undefined : next);
+  const out: WikidataStatementValue[] = [];
+  for (const st of block.split(/<div id="[^"]+" class="wikibase-statementview /).slice(1)) {
+    const rank = (st.match(/^[^"]*\bwb-(preferred|normal|deprecated)\b/)?.[1] ?? 'normal') as WikidataStatementValue['rank'];
+    const [main, rest = ''] = st.split('wikibase-statementview-qualifiers');
+    const v = main!.match(/<a title="(Q\d+)" href="\/wiki\/Q\d+">([^<]*)<\/a>/);
+    if (!v) continue; // giá trị "không rõ"/"không có"
+    const quals = rest.split('wikibase-statementview-references-container')[0] ?? '';
+    out.push({ qid: v[1]!, label: htmlUnescape(v[2]!), rank, qualifiers: [...new Set([...quals.matchAll(/Property:(P\d+)/g)].map((m) => m[1]!))] });
+  }
+  return out;
+}
+
+/**
+ * Nhãn của đúng ngôn ngữ `lang` trên trang mục (mở bằng ?uselang=lang). Bỏ hàng "mul" và hàng rỗng (chữ giữ chỗ
+ * "No label defined" / "没有定义标签"), không dùng nhãn của ngôn ngữ dự phòng. Trả null nếu không có.
+ */
+export function parseWikidataLabel(html: string, lang: string): string | null {
+  const re = /<tr class="wikibase-entitytermsforlanguageview wikibase-entitytermsforlanguageview-([A-Za-z-]+)"[^>]*>([\s\S]*?)<\/tr>/g;
+  for (const m of html.matchAll(re)) {
+    if (m[1] !== lang) continue;
+    const lv = m[2]!.match(/<div class="(wikibase-labelview[^"]*)"[^>]*\blang="([A-Za-z-]+)"[^>]*>\s*<div class="wikibase-labelview-container">\s*<span class="wikibase-labelview-text">([^<]*)<\/span>/);
+    if (!lv || /\bwb-empty\b/.test(lv[1]!) || lv[2] !== lang) return null;
+    const text = htmlUnescape(lv[3]!).trim();
+    return text || null;
+  }
+  return null;
+}

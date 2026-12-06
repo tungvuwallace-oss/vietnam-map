@@ -225,7 +225,7 @@ function fakeServer(over: Record<string, () => Response> = {}): typeof fetch {
     'https://investvietnam.gov.vn/WebService/MapService.asmx/GetKcnJson2': () => new Response(JSON.stringify({ d: JSON.stringify([
       { id: '9001', title: 'KCN TEST Đồng Bằng', lat: '21.5', lng: '105.8', link: '/vi/kcn.pd/thai-nguyen---kcn-test-dong-bang.html' },
     ]) })),
-    'https://query.wikidata.org/robots.txt': () => new Response('User-agent: *\nDisallow: /sparql\n'),
+    'https://www.wikidata.org/robots.txt': () => new Response('User-agent: *\nDisallow: /wiki/\n'), // giả lập: chặn trang mục
     ...over,
   };
   return (async (u: any) => (routes[String(u)] ?? (() => new Response('', { status: 404 })))()) as typeof fetch;

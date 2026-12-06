@@ -7,7 +7,7 @@ import { parseRobots, isAllowed } from './robots.ts';
 import { PoliteFetcher, AccessBarrier, resetFetcherState } from './fetcher.ts';
 import {
   parseMtqgIndicator, listMtqgIndicatorCodes, parseVnNumber, parseVnDate, parseInvestVietnamZones, pairZoneTranslations,
-  classifyIndustrialTitle, cleanZoneTitle, zoneCoreKey, parseWikidataBindings, parseOverpass,
+  classifyIndustrialTitle, cleanZoneTitle, zoneCoreKey, parseWikidataBindings, parseOverpass, parseWikidataLabel, parseWikidataItemStatements,
 } from './parsers.ts';
 import { isDue, backoffHours } from './runner.ts';
 
@@ -166,6 +166,27 @@ test('wikidata: gom theo QID, ưu tiên zh-cn; overpass: tâm vùng', () => {
   assert.deepEqual(w[0]!.labels, { vi: 'Tỉnh A', zh: '甲省', ja: 'A省' });
   const o = parseOverpass(JSON.stringify({ elements: [{ type: 'way', id: 7, center: { lat: 21, lon: 105 }, tags: { name: 'KCN X', 'name:en': 'X IP' } }, { type: 'node', id: 8 }] }));
   assert.deepEqual(o, [{ key: 'way/7', name: 'KCN X', tags: { name: 'KCN X', 'name:en': 'X IP' }, lat: 21, lng: 105 }]);
+});
+
+test('wikidata HTML: nhãn đúng ngôn ngữ, bỏ hàng mul/rỗng; P150 kèm hạng và bổ nghĩa', async () => {
+  const row = (rowLang: string, labLang: string, text: string, empty = false) =>
+    `<tr class="wikibase-entitytermsforlanguageview wikibase-entitytermsforlanguageview-${rowLang}" > <th>x</th> <td class="wikibase-entitytermsforlanguageview-label"><div class="wikibase-labelview${empty ? ' wb-empty' : ' '}" dir="ltr" lang="${labLang}"><div class="wikibase-labelview-container"><span class="wikibase-labelview-text">${text}</span></div></div></td></tr>`;
+  const html = row('mul', 'ja', 'ラベルは設定されていません', true) + row('ja', 'ja', 'テスト省') + row('en', 'en', 'Test &amp; Province');
+  assert.equal(parseWikidataLabel(html, 'ja'), 'テスト省');
+  assert.equal(parseWikidataLabel(html, 'en'), 'Test & Province');
+  assert.equal(parseWikidataLabel(html, 'mul'), null);
+  assert.equal(parseWikidataLabel(html, 'ko'), null);
+  assert.equal(parseWikidataLabel(row('ko', 'ko', '레이블 없음', true), 'ko'), null);
+
+  const st = (id: string, rank: string, qid: string, label: string, quals = '') =>
+    `<div id="q881-${id}" class="wikibase-statementview wikibase-statement-q881-${id} wb-${rank}"><div class="wikibase-statementview-mainsnak"><a title="${qid}" href="/wiki/${qid}">${label}</a></div><div class="wikibase-statementview-qualifiers">${quals}</div><div class="wikibase-statementview-references-container"><a href="/wiki/Property:P854">ref</a></div></div>`;
+  const page = `<div class="wikibase-statementgroupview" id="P36">${st('a', 'normal', 'Q9', 'Thủ đô')}</div>`
+    + `<div class="wikibase-statementgroupview" id="P150">${st('b', 'normal', 'Q1', 'Tỉnh A')}${st('c', 'deprecated', 'Q2', 'Tỉnh B')}${st('d', 'normal', 'Q3', 'Tỉnh C', '<a href="/wiki/Property:P582">end time</a>')}</div>`
+    + `<div class="wikibase-statementgroupview" id="P163">${st('e', 'normal', 'Q8', 'Cờ')}</div>`;
+  const vals = parseWikidataItemStatements(page, 'P150');
+  assert.deepEqual(vals.map((v) => [v.qid, v.rank, v.qualifiers]), [['Q1', 'normal', []], ['Q2', 'deprecated', []], ['Q3', 'normal', ['P582']]]);
+  const { currentSubdivisions } = await import('./adapters/wikidata.ts');
+  assert.deepEqual(currentSubdivisions(page), ['Q1']);
 });
 
 test('lịch chạy: đến hạn theo chu kỳ; giãn cách khi lỗi liên tiếp', () => {

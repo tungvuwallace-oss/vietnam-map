@@ -56,7 +56,7 @@ make sync / POST /admin/sync/:adapter (thủ công) ─┘            │
 |---|---|---|---|---|
 | `mtqg-ocop` | mtqg.gov.vn, chỉ tiêu OCOP-01…10 | 24 h | `econ.aggregate_stats` (toàn quốc + 34 tỉnh) | Có (số liệu tổng hợp, ghi nguồn; không bao giờ thành điểm) |
 | `investvietnam-zones` | investvietnam.gov.vn, bản đồ KCN (vi + en) | 7 ngày | staging `industrial_parks` / `industrial_clusters`, `i18n_names` (en) | **Không**, đến khi có văn bản cho phép |
-| `wikidata-labels` | Wikidata SPARQL (CC0) | 7 ngày | `i18n_names` vi/en/zh/ja/ko cho tỉnh và KCN khớp chắc chắn | Có |
+| `wikidata-labels` | Wikidata (CC0), trang HTML của từng mục `/wiki/Q…?uselang=…` | 7 ngày | `i18n_names` vi/en/zh/ja/ko cho 34 tỉnh/thành (mã Q lấy từ P150 của Q881) và KCN đã gắn mã Wikidata | Có |
 | `ocop-thanhhoa` | Cổng dữ liệu mở Thanh Hoá (CKAN, file XLSX) | 7 ngày | `ocop_entities`, `ocop_products` (có ngành) | Có — theo quyết định dùng diện dữ liệu mở (mục 4, dòng 10) |
 | `ocop-sonla` | Cổng dữ liệu mở Sơn La (bảng HTML công khai) | 7 ngày | `ocop_entities`, `ocop_products` | Có — như trên (mục 4, dòng 11) |
 | `ocop-qd-phutho` (khung `ocop-qd-*`) | Quyết định công nhận OCOP của UBND tỉnh — phụ lục PDF trên cổng thông tin điện tử tỉnh | 30 ngày | `ocop_entities`, `ocop_products` | **Không cần** — văn bản hành chính (Luật SHTT Điều 15) |
@@ -81,7 +81,7 @@ make sync / POST /admin/sync/:adapter (thủ công) ─┘            │
   - Bản tiếng Anh có 336 khu; 154 khu ghép được chắc chắn với bản tiếng Việt.
   - Bản tiếng Hàn có 90 mục, tiếng Nhật 35 (chủ yếu là trang "cơ hội đầu tư", không phải danh mục KCN). Bản tiếng Trung: 0.
   - Toạ độ có chỗ đặt sai tỉnh, ví dụ "KCN Đại Kim" gắn đường dẫn bac-ninh nhưng toạ độ nằm ở phía nam đồng bằng sông Hồng. Toạ độ chỉ được coi là "nguồn công bố, chưa đối chiếu".
-- **wikidata-labels — bị chặn bởi robots.txt** (xem mục 4).
+- **wikidata-labels — ok (06/12/2026):** P150 của Q881 có 34 mã Q; 34/34 tỉnh khớp; 170 tên (đủ vi/en/zh/ja/ko). Đọc trang HTML của mục, đường robots.txt cho phép, nên không cần ngoại lệ. Một số nhãn tiếng Trung là chữ phồn thể (vd 河靜省, 興安省) vì Wikidata chưa có nhãn zh-cn/zh-hans cho các mục đó; hệ thống giữ nguyên, không tự chuyển đổi.
 - **osm-industrial — bị chặn ở tầng mạng** (xem mục 4).
 - **ocop-thanhhoa — thành công.**
   - 441 sản phẩm còn thời hạn (file cập nhật 31/07/2026), 347 chủ thể. Khớp chỉ tiêu chính thức OCOP-04 của mtqg (446).
@@ -105,7 +105,7 @@ make sync / POST /admin/sync/:adapter (thủ công) ─┘            │
 | # | Nguồn | Rào cản | Hệ thống đang xử lý | Việc cần làm để mở |
 |---|---|---|---|---|
 | 1 | **investvietnam.gov.vn** (Cục Đầu tư nước ngoài / INVESTPROCEN) | Chân trang ghi "© 2017 Bản quyền INVESTPROCEN". Trang "Điều khoản sử dụng" **không có nội dung điều khoản**. Không có giấy phép mở. | Thu thập để đối chiếu nội bộ: `redistribution_allowed = false`, dữ liệu chỉ nằm ở staging, tên tiếng Anh bị ẩn khỏi API công khai. | Gửi văn bản xin phép Cục ĐTNN cho phép tái sử dụng danh mục KCN và toạ độ (ghi nguồn). Khi có văn bản: `UPDATE econ.sources SET redistribution_allowed = true, license_status = 'facts_attribution', permission_note = '<số văn bản>' WHERE source_id = 'SRC-INVESTVN'`, rồi `make sync ARGS="investvietnam-zones --force"`. |
-| 2 | **query.wikidata.org** (Wikidata, CC0) | Dữ liệu CC0 nhưng **robots.txt cấm `/sparql`** với trình thu thập. Wikimedia có chính sách User-Agent cho phép bot gọi API, nhưng hệ thống được cấu hình tôn trọng robots.txt tuyệt đối. Khi tôi thử chạy ngoại lệ, lệnh bị chặn trong phiên làm việc này. | `blocked`; không có tên zh/ja/ko cho 34 tỉnh, nên bản CN/JP/KR đang hiện tên tiếng Việt. | Chọn một trong ba: (a) cho phép ngoại lệ robots.txt riêng cho WDQS, ghi rõ trong mã và nhật ký; (b) dùng bản dump Wikidata hằng tuần (dumps.wikimedia.org, cần mở host); (c) nhập tay nhãn 34 tỉnh từ nguồn chính thống có ghi nguồn. |
+| 2 | **query.wikidata.org** (Wikidata, CC0) | robots.txt cấm `/sparql`, `/w/api.php`, `Special:EntityData`. | **Đã giải quyết (06/12/2026):** adapter đọc trang HTML của từng mục (`/wiki/Q…?uselang=…`), là đường robots.txt cho phép; mỗi trang cách nhau ≥ 3 giây. | Không cần xin phép. Chỉ gắn được KCN khi người duyệt đã nhập mã Wikidata vào `econ.external_ids`, vì không có SPARQL để tìm. |
 | 3 | **overpass-api.de** (OSM, ODbL) | Kết nối bị ngắt (ECONNRESET) ngay ở robots.txt. Lỗi ở tầng mạng/proxy của môi trường chạy thử, không phải do OSM từ chối. | `blocked`; worker tự thử lại có giãn cách. | Chạy worker ở máy chủ có mạng thông. ODbL bắt buộc ghi "© OpenStreetMap contributors" và chia sẻ cùng giấy phép nếu công khai CSDL phái sinh. |
 | 4 | **mtqg.gov.vn** | Không có điều khoản sử dụng riêng. Đang lấy **số liệu tổng hợp (sự kiện)** và ghi nguồn. | `license_status = facts_attribution`, tự công khai. Đây là giả định hợp lý cho số liệu thống kê nhà nước, **chưa phải văn bản cho phép**. | Nên xin xác nhận bằng văn bản của Văn phòng Điều phối NTM TW nếu dùng cho mục đích thương mại. |
 | 5 | **ocop.gov.vn** | Chứng chỉ TLS không khớp tên miền (kiểm tra lại 06/12/2026: vẫn lỗi). | Không thu thập (không tắt kiểm tra TLS). | Chờ cơ quan chủ quản sửa chứng chỉ. |
