@@ -28,7 +28,7 @@ export const osmIndustrial: SyncAdapter = {
     const sha = stableHash(cands);
     if (sha === ctx.state.content_sha256) return { contentSha256: sha, unchanged: true, recordsSeen: cands.length, recordsWritten: 0 };
     if (ctx.dryRun) return { contentSha256: sha, recordsSeen: cands.length, recordsWritten: 0 };
-    const collectedAt = new Date().toISOString();
+    const collectedAt = ctx.today.toISOString();
     let written = 0;
     await withTx(ctx.db, ctx.actor, 'sync osm-industrial', async (c) => {
       for (const k of cands) {

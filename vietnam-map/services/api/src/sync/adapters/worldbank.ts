@@ -57,7 +57,7 @@ export const worldBankVn: SyncAdapter = {
     const details = { indicators: Object.keys(WB_INDICATORS).length, points: points.length, latest: Object.fromEntries(Object.keys(WB_INDICATORS).map((c) => [c, points.find((p) => p.code === c)?.year ?? null])), empty };
     if (ctx.dryRun) return { contentSha256: sha, recordsSeen: points.length, recordsWritten: 0, details };
 
-    const collectedAt = new Date().toISOString();
+    const collectedAt = ctx.today.toISOString();
     let written = 0;
     await withTx(ctx.db, ctx.actor, 'sync worldbank-vn', async (c) => {
       for (const p of points) {

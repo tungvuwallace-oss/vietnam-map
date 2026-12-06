@@ -215,7 +215,7 @@ export const nsoProvinces: SyncAdapter = {
     if (sha === ctx.state.content_sha256) return { contentSha256: sha, unchanged: true, recordsSeen: rows.length, recordsWritten: 0, details };
     if (ctx.dryRun) return { contentSha256: sha, recordsSeen: rows.length, recordsWritten: 0, details };
 
-    const collectedAt = new Date().toISOString();
+    const collectedAt = ctx.today.toISOString();
     let written = 0;
     await withTx(ctx.db, ctx.actor, 'sync nso-provinces', async (c) => {
       for (const r of rows) {

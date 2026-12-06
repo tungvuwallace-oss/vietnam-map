@@ -44,7 +44,7 @@ export const investVietnamZones: SyncAdapter = {
 
     const provinces = (await ctx.db.query('SELECT province_id, province_name FROM econ.admin_areas')).rows;
     const nameOf = new Map(provinces.map((p: any) => [p.province_id, p.province_name]));
-    const collectedAt = new Date().toISOString();
+    const collectedAt = ctx.today.toISOString();
     const rows: Record<'industrial_parks' | 'industrial_clusters', Record<string, string>[]> = { industrial_parks: [], industrial_clusters: [] };
     let withPoint = 0, noProvince = 0;
     for (const z of vi) {

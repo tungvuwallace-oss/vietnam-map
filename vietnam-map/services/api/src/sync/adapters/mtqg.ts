@@ -33,7 +33,7 @@ export const mtqgOcop: SyncAdapter = {
     if (ctx.dryRun) return { contentSha256: sha, recordsSeen: seen, recordsWritten: 0, details: { indicators: indicators.map((i) => i.code), skipped } };
 
     const provinces = (await ctx.db.query('SELECT province_id, province_name FROM econ.admin_areas')).rows;
-    const collectedAt = new Date().toISOString();
+    const collectedAt = ctx.today.toISOString();
     const unmatched: string[] = [];
     let written = 0;
     await withTx(ctx.db, ctx.actor, 'sync mtqg-ocop', async (c) => {

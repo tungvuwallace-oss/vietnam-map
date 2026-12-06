@@ -152,7 +152,7 @@ export const ocopThanhHoa: SyncAdapter = {
     const built = buildOcopRows(parsed.records, {
       prefix: 'TH', sourceId: 'SRC-OCOP-THANHHOA', sourceUrl: `${TH_ORIGIN}/dataset/${TH_DATASET}`,
       sourceTitle: pick.name ?? 'Danh sách sản phẩm OCOP tỉnh Thanh Hoá', province: await provinceName(ctx, 'Thanh Hóa'),
-      collectedAt: new Date().toISOString(), asOf: parsed.asOf,
+      collectedAt: ctx.today.toISOString(), asOf: parsed.asOf,
     });
     return load(ctx, 'SRC-OCOP-THANHHOA', 'TH', built, stableHash(parsed.records), parsed.records.length,
       { file: pick.name, as_of: parsed.asOf, skipped: parsed.skipped.length });
@@ -178,7 +178,7 @@ export const ocopSonLa: SyncAdapter = {
     }
     const built = buildOcopRows(records, {
       prefix: 'SL', sourceId: 'SRC-OCOP-SONLA', sourceUrl: SL_PAGE, sourceTitle: 'Dữ liệu tổng hợp về Sản phẩm OCOP (Sơn La)',
-      province: await provinceName(ctx, 'Sơn La'), collectedAt: new Date().toISOString(), asOf: first.updatedAt,
+      province: await provinceName(ctx, 'Sơn La'), collectedAt: ctx.today.toISOString(), asOf: first.updatedAt,
     });
     return load(ctx, 'SRC-OCOP-SONLA', 'SL', built, stableHash(records), records.length,
       { pages: last, updated_at: first.updatedAt, truncated: first.lastPage > SL_MAX_PAGES });
@@ -272,7 +272,7 @@ export function decisionAdapter(cfg: DecisionAdapterConfig): SyncAdapter {
         records.push(...parsed.records);
         const b = buildOcopRows(parsed.records, {
           prefix: cfg.prefix, sourceId: cfg.sourceId, sourceUrl: d.page_url, sourceTitle: d.title, province,
-          collectedAt: new Date().toISOString(), asOf: null,
+          collectedAt: ctx.today.toISOString(), asOf: null,
         });
         // Cùng chủ thể có thể xuất hiện ở nhiều quyết định: giữ bản ghi chủ thể đầu tiên.
         const seen = new Set(all.entities.map((e) => e.id));

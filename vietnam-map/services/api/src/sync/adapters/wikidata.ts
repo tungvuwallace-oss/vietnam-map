@@ -95,7 +95,7 @@ export const wikidataLabels: SyncAdapter = {
     };
     if (ctx.dryRun) return { contentSha256: sha, recordsSeen: seen, recordsWritten: 0, details };
 
-    const collectedAt = new Date().toISOString();
+    const collectedAt = ctx.today.toISOString();
     let written = 0;
     await withTx(ctx.db, ctx.actor, 'sync wikidata-labels', async (c) => {
       for (const m of finalMatches) {
