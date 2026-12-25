@@ -19,6 +19,7 @@ OpenStreetMap (Geofabrik)
 | `services/api` | API Fastify: `/search`, `/reverse`, `/places`, `/route`, `/contributions`, `/admin/contributions` |
 | `apps/web` | Web app React + MapLibre: tìm kiếm, thẻ địa điểm, chỉ đường 4 phương tiện, góp ý, trang duyệt `/#/admin` |
 | `apps/food` | Bản đồ quán ăn, dùng được khi không có mạng; độc lập với API ([README](apps/food/README.md)) |
+| `services/food-reviews` | Máy chủ chia sẻ đánh giá cho `apps/food` ([README](services/food-reviews/README.md)) |
 | `infra/` | Cấu hình tile server (Caddy) |
 
 ## Chạy lần đầu

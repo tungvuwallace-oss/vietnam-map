@@ -1,4 +1,5 @@
 import { removeDiacritics } from '@vnmap/core';
+import { dishOf } from './dish';
 import { distM } from './graph';
 import { readFile } from './packs';
 
@@ -8,19 +9,23 @@ export const GROUPS = {
 } as const;
 export type Group = keyof typeof GROUPS;
 
-export interface Food { id: string; name: string; group: Group; address: string; lng: number; lat: number; pack: string; key: string }
+export interface Food { id: string; name: string; group: Group; dish: string; address: string; lng: number; lat: number; pack: string; key: string }
 
 /** Quán có trong video: tên, địa chỉ, toạ độ phải lấy từ video/mô tả và đã đối chiếu, không điền phỏng đoán. */
 export interface Pick {
   id: string; name: string; address: string; lat: number; lng: number;
-  videoId?: string; videoTitle?: string; startS?: number; note?: string; mine?: boolean;
+  videos?: PickVideo[]; note?: string; mine?: boolean;
+  checked?: boolean; // vị trí đã được người đối chiếu với video chưa
 }
+export interface PickVideo { videoId: string; videoTitle: string; startS?: number; published?: string }
+/** Quán có trong video nhưng chưa xác định được vị trí. */
+export interface Unplaced extends PickVideo { name: string }
 
 export const fold = (s: string) => removeDiacritics(s).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 
 export async function loadFood(pack: string): Promise<Food[]> {
   const rows = JSON.parse(new TextDecoder().decode(await readFile(`${pack}.food.json.gz`))) as Array<[string, string, Group, string, number, number, number]>;
-  return rows.map(([id, name, group, address, lng, lat]) => ({ id, name, group, address, lng, lat, pack, key: fold(name) }));
+  return rows.map(([id, name, group, address, lng, lat]) => ({ id, name, group, dish: dishOf(name), address, lng, lat, pack, key: fold(name) }));
 }
 
 /** Tìm không dấu theo tên (và địa chỉ), ưu tiên khớp tên rồi tới gần. */
@@ -34,6 +39,7 @@ export function searchFood(all: Food[], q: string, near: { lng: number; lat: num
     else if (x.key.startsWith(f)) s = 1;
     else if (` ${x.key} `.includes(` ${f} `)) s = 2;
     else if (words.every((w) => x.key.includes(w))) s = 4;
+    else if (x.dish && fold(x.dish) === f) s = 4;
     else {
       if (words.length < 2) continue;
       const addr = fold(x.address);

@@ -1,43 +1,25 @@
 import { useRef, useState } from 'react';
 import { formatDistance, formatDuration, TRAVEL_MODES, type TravelMode } from '@vnmap/core';
 import { thumb, type Spot } from './App';
-import { GROUPS, parseYouTube, type Pick } from './lib/food';
+import { GROUPS, parseYouTube, type Pick, type Unplaced } from './lib/food';
+import { dishOf } from './lib/dish';
+import type { Summary } from './lib/reviews';
 import type { Route } from './lib/graph';
 import { downloadPack, packBytes, removePack, type Pack, type PackState } from './lib/packs';
 import type { Nav } from './useNavigation';
 
 const mb = (n: number) => `${(n / 1e6).toFixed(n < 1e7 ? 1 : 0).replace('.', ',')} MB`;
-const Close = ({ onClick, label = 'Đóng' }: { onClick: () => void; label?: string }) => <button className="close" onClick={onClick}>{label}</button>;
-const videoUrl = (p: Pick) => `https://www.youtube.com/watch?v=${p.videoId}${p.startS ? `&t=${p.startS}s` : ''}`;
+export const Close = ({ onClick, label = 'Đóng' }: { onClick: () => void; label?: string }) => <button className="close" onClick={onClick}>{label}</button>;
 /** Ảnh bìa video; mất mạng mà chưa lưu ảnh thì ẩn đi. */
-const Thumb = ({ id }: { id: string }) => { const [bad, setBad] = useState(false); return bad ? null : <img src={thumb(id)} alt="" width={320} height={180} loading="lazy" onError={() => setBad(true)} />; };
+export const Thumb = ({ id }: { id: string }) => { const [bad, setBad] = useState(false); return bad ? null : <img src={thumb(id)} alt="" width={320} height={180} loading="lazy" onError={() => setBad(true)} />; };
 
-export function FoodRow({ spot, km, onOpen }: { spot: Spot; km: number; onOpen: () => void }) {
-  return <li><button onClick={onOpen}><strong>{spot.name}</strong><span>{[spot.pick && 'Trong video', spot.group && GROUPS[spot.group], spot.address].filter(Boolean).join(' · ')}</span><em>{formatDistance(km)}</em></button></li>;
+export function FoodRow({ spot, km, sum, onOpen }: { spot: Spot; km: number; sum?: Summary; onOpen: () => void }) {
+  const dish = spot.dish || dishOf(spot.name) || sum?.dish;
+  return <li><button onClick={onOpen}><strong>{spot.name}</strong><span>{dish && <><b>{dish}</b>{' '}</>}{[sum && `${String(sum.avg).replace('.', ',')}/5 (${sum.n})`, spot.pick && 'Reviewer', spot.group && GROUPS[spot.group], spot.address].filter(Boolean).join(' · ')}</span><em>{formatDistance(km)}</em></button></li>;
 }
 
 export function PickCard({ pick, km, onOpen }: { pick: Pick; km: number; onOpen: () => void }) {
-  return <button className="card" onClick={onOpen}>{pick.videoId && <Thumb id={pick.videoId} />}<strong>{pick.name}</strong><span>{formatDistance(km)}{pick.address && ` · ${pick.address}`}</span></button>;
-}
-
-export function PlaceCard(p: { spot: Spot; km: number | null; fav: boolean; online: boolean; onFav: () => void; onGo: () => void; onAdd: () => void; onClose: () => void; onRemove?: () => void }) {
-  const { spot, km } = p, v = spot.pick, free = spot.id.startsWith('diem-');
-  const ask = encodeURIComponent(free ? `${spot.lat},${spot.lng}` : `${spot.name} ${spot.address}`);
-  return (
-    <section className="place">
-      <header><h2>{spot.name}</h2><Close onClick={p.onClose} /></header>
-      <p className="meta">{[spot.group && GROUPS[spot.group], km !== null && formatDistance(km), spot.address || (free && `${spot.lat.toFixed(5)}, ${spot.lng.toFixed(5)}`)].filter(Boolean).join(' · ')}</p>
-      {v?.videoId && <a className="video" href={videoUrl(v)} target="_blank" rel="noreferrer"><Thumb id={v.videoId} /><span>{v.videoTitle || 'Xem video trên YouTube'}</span></a>}
-      {v?.note && <p>{v.note}</p>}
-      <div className="actions">
-        <button className="primary" onClick={p.onGo}>Chỉ đường</button>
-        {!free && <button aria-pressed={p.fav} onClick={p.onFav}>{p.fav ? 'Đã lưu' : 'Lưu quán'}</button>}
-        {!v && <button onClick={p.onAdd}>Gắn video</button>}
-        {p.onRemove && <button onClick={p.onRemove}>Xoá</button>}
-      </div>
-      {p.online && <a className="more" href={`https://www.google.com/maps/search/?api=1&query=${ask}`} target="_blank" rel="noreferrer">Xem đánh giá trên Google Maps</a>}
-    </section>
-  );
+  return <button className="card" onClick={onOpen}>{pick.videos?.[0] && <Thumb id={pick.videos[0].videoId} />}<strong>{pick.name}</strong><span>{formatDistance(km)}{pick.address && ` · ${pick.address}`}</span></button>;
 }
 
 const MODES: TravelMode[] = ['motorbike', 'car', 'bike', 'foot'];
@@ -106,12 +88,12 @@ export function PacksPanel(p: { packs: Pack[]; states: Record<string, PackState>
   );
 }
 
-export function AddForm({ at, onSave, onClose }: { at: Spot | null; onSave: (p: Pick) => void; onClose: () => void }) {
+export function AddForm({ at, from, onSave, onClose }: { at: Spot | null; from: Unplaced | null; onSave: (p: Pick) => void; onClose: () => void }) {
   const known = at && !at.id.startsWith('diem-') ? at : null;
-  const [name, setName] = useState<string | null>(null), [address, setAddress] = useState<string | null>(null), [link, setLink] = useState(''), [note, setNote] = useState('');
+  const [name, setName] = useState<string | null>(from?.name ?? null), [address, setAddress] = useState<string | null>(null), [link, setLink] = useState(from ? `https://youtu.be/${from.videoId}?t=${from.startS ?? 0}` : ''), [note, setNote] = useState('');
   const n = name ?? known?.name ?? '', a = address ?? known?.address ?? '', yt = link ? parseYouTube(link) : null;
   return (
-    <form className="add" onSubmit={(e) => { e.preventDefault(); if (at && n.trim() && (!link || yt)) onSave({ id: `minh-${Date.now()}`, name: n.trim(), address: a.trim(), lng: at.lng, lat: at.lat, note: note.trim(), mine: true, ...yt }); }}>
+    <form className="add" onSubmit={(e) => { e.preventDefault(); if (at && n.trim() && (!link || yt)) onSave({ id: `minh-${Date.now()}`, name: n.trim(), address: a.trim(), lng: at.lng, lat: at.lat, note: note.trim(), mine: true, ...(yt ? { videos: [{ ...yt, videoTitle: from?.videoTitle ?? 'Xem video trên YouTube', published: from?.published }] } : {}) }); }}>
       <header><h2>Thêm quán</h2><Close onClick={onClose} /></header>
       <p className="note">{at ? `Vị trí: ${known?.name ?? `${at.lat.toFixed(5)}, ${at.lng.toFixed(5)}`}. Chạm chỗ khác trên bản đồ để đổi.` : 'Chạm vào bản đồ để chọn vị trí quán.'}</p>
       <label htmlFor="a-link">Link video YouTube</label>

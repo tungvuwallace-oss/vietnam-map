@@ -2,7 +2,7 @@ import type { LayerSpecification, StyleSpecification } from 'maplibre-gl';
 import labels from '../../../../pipeline/boundaries/sovereignty-labels.geojson?raw';
 import type { Pack } from './packs';
 
-const C = { land: '#f3f5f1', water: '#a9cfdc', park: '#d3e3c4', casing: '#d3d8d0', road: '#ffffff', major: '#fbdf9d', motorway: '#f2b46b', text: '#3b4440', halo: '#ffffff' };
+const C = { land: '#0c0a1a', water: '#0b2340', park: '#0f2623', casing: '#07060f', road: '#2b2752', major: '#4b3a94', motorway: '#a3278f', text: '#b7b2e3', halo: '#07060f' };
 const REG = ['Noto Sans Regular'], MED = ['Noto Sans Medium'];
 const BIG = ['motorway', 'trunk'], MID = ['primary', 'secondary'];
 
@@ -22,8 +22,8 @@ function group(p: Pack): { base: LayerSpecification[]; text: LayerSpecification[
       L('park', { type: 'fill', 'source-layer': 'landuse', minzoom: min, filter: ['in', ['get', 'c'], ['literal', ['park', 'recreation', 'golf', 'protected', 'cemetery']]], paint: { 'fill-color': C.park, 'fill-opacity': p.national ? 0.6 : 1 } }),
       L('water', { type: 'fill', 'source-layer': 'water', minzoom: min, filter: ['==', ['geometry-type'], 'Polygon'], paint: { 'fill-color': C.water } }),
       L('stream', { type: 'line', 'source-layer': 'water', minzoom: Math.max(min, 9), filter: ['==', ['geometry-type'], 'LineString'], paint: { 'line-color': C.water, 'line-width': 1.2 } }),
-      ...(p.national ? [L('admin', { type: 'line', 'source-layer': 'admin', filter: ['==', ['get', 'c'], 'region'], paint: { 'line-color': '#a3aca4', 'line-width': 0.8, 'line-dasharray': [3, 2] } })] : []),
-      L('ferry', { type: 'line', 'source-layer': 'roads', minzoom: min, filter: ['==', ['get', 'c'], 'ferry'], paint: { 'line-color': '#5f94a8', 'line-width': 1.2, 'line-dasharray': [3, 3] } }),
+      ...(p.national ? [L('admin', { type: 'line', 'source-layer': 'admin', filter: ['==', ['get', 'c'], 'region'], paint: { 'line-color': '#5d5599', 'line-width': 0.8, 'line-dasharray': [3, 2] } })] : []),
+      L('ferry', { type: 'line', 'source-layer': 'roads', minzoom: min, filter: ['==', ['get', 'c'], 'ferry'], paint: { 'line-color': '#2b7fa8', 'line-width': 1.2, 'line-dasharray': [3, 3] } }),
       L('casing', { type: 'line', 'source-layer': 'roads', minzoom: Math.max(min, 9), filter: solid, layout: line, paint: { 'line-color': C.casing, 'line-width': width(1.25) } }),
       L('road', { type: 'line', 'source-layer': 'roads', minzoom: min, filter: solid, layout: line,
         paint: { 'line-color': ['match', ['get', 'c'], ['motorway'], C.motorway, ['trunk', 'primary'], C.major, C.road], 'line-width': width(1) } }),
@@ -62,7 +62,7 @@ export function buildStyle(packs: Pack[]): StyleSpecification {
       ...groups.flatMap((g) => g.text),
       { id: 'sovereignty', type: 'symbol', source: 'sovereignty',
         layout: { 'text-field': ['case', ['==', ['get', 'sublabel'], ''], ['get', 'label'], ['concat', ['get', 'label'], '\n', ['get', 'sublabel']]], 'text-font': MED, 'text-size': 13, 'text-allow-overlap': true },
-        paint: { 'text-color': '#2f6176', 'text-halo-color': '#e3f0f4', 'text-halo-width': 1.5 } },
+        paint: { 'text-color': '#7fdcf5', 'text-halo-color': '#0b2340', 'text-halo-width': 1.5 } },
     ],
   };
 }

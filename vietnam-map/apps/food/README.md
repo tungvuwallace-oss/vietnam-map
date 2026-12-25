@@ -1,6 +1,6 @@
 # Bản đồ quán ăn Việt Nam
 
-Web app (PWA) cài được lên điện thoại: tìm quán, xem quán trong video, chỉ đường và dẫn đường bằng giọng nói. Dùng được cả khi **không có mạng** sau khi tải gói khu vực. Không cần máy chủ riêng: chỉ là file tĩnh.
+Web app (PWA) cài được lên điện thoại: tìm quán, xem quán trong video, chỉ đường và dẫn đường bằng giọng nói. Dùng được cả khi **không có mạng** sau khi tải gói khu vực. Bản đồ và chỉ đường chỉ là file tĩnh; chỉ phần chia sẻ đánh giá mới cần máy chủ.
 
 ```bash
 npm install                      # ở thư mục vietnam-map/
@@ -22,7 +22,7 @@ npm test -w @vnmap/food
 | `public/packs/vn.*` | Quốc lộ, tỉnh lộ cả nước, dùng để nối giữa các thành phố |
 | `public/picks.json` | Quán trong video YouTube |
 
-Nguồn: [Overture Maps](https://overturemaps.org) bản 2026-12-16 (đường, sông hồ từ © OpenStreetMap, ODbL; địa điểm theo giấy phép ghi ở từng bản ghi nguồn). Nguồn này **không có điểm đánh giá**, nên app không xếp hạng quán.
+Nguồn: [Overture Maps](https://overturemaps.org) bản 2026-12-16 (đường, sông hồ từ © OpenStreetMap, ODbL; địa điểm theo giấy phép ghi ở từng bản ghi nguồn). Nguồn này **không có điểm đánh giá**, điểm trong app chỉ đến từ người dùng app.
 
 Thêm khu vực: thêm một dòng vào `pipeline/areas.json` rồi chạy:
 
@@ -35,13 +35,29 @@ for t in place segment water land_use division division_area; do .venv/bin/pytho
 
 Khi đổi bản Overture, sửa số phiên bản trong `fetch_overture.py`, `build_sea.py` và `build_all.py`; người dùng sẽ thấy "có bản mới".
 
+## Món đặc trưng và đánh giá
+
+Món đặc trưng hiện trên bản đồ được đọc từ **tên quán** (`src/lib/dish.ts`, ví dụ "Phở Hoà Pasteur" → Phở). Tên không nói món thì lấy món được nhắc nhiều nhất trong đánh giá; không có nữa thì để trống.
+
+Đánh giá chia theo khách du lịch, người địa phương, reviewer. Viết được khi không có mạng, tự gửi khi có mạng. Muốn mọi người thấy đánh giá của nhau thì chạy máy chủ `services/food-reviews` rồi build với địa chỉ của nó:
+
+```bash
+VITE_REVIEWS_URL=https://dia-chi-may-chu npm run build -w @vnmap/food
+```
+
+Không đặt biến này thì đánh giá chỉ nằm trên máy người viết. App không kèm đánh giá mẫu nào.
+
 ## Thêm quán trong video cho mọi người
 
-Mỗi quán là một mục trong `items` của `public/picks.json`:
+`public/picks.json` có `items` (quán đã có vị trí) và `unplaced` (tên quán trong video, chưa có vị trí). Một mục trong `items`:
 
 ```json
-{ "id": "…", "name": "…", "address": "…", "lat": 0, "lng": 0, "videoId": "11 ký tự", "videoTitle": "…", "startS": 0, "note": "…" }
+{ "id": "mã địa điểm Overture", "name": "…", "address": "…", "lat": 0, "lng": 0, "checked": false, "videos": [{ "videoId": "11 ký tự", "videoTitle": "…", "startS": 0, "published": "…" }] }
 ```
+
+`checked: false` nghĩa là vị trí ghép theo tên, chưa đối chiếu với video; app sẽ ghi rõ điều đó. Xem lại video rồi đổi thành `true`.
+
+`pipeline/youtube_candidates.py` đọc danh sách video mới của kênh (tối đa 60 video qua RSS) và gợi ý quán khớp tên để người duyệt chọn. Không tự đưa kết quả vào app.
 
 Tên, địa chỉ và toạ độ phải lấy từ video hoặc phần mô tả và đã đối chiếu. Không điền phỏng đoán. Ảnh là ảnh bìa video, hiển thị từ YouTube kèm link về video gốc.
 

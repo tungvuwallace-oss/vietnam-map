@@ -4,21 +4,28 @@ import { PMTiles, Protocol } from 'pmtiles';
 import type { TravelMode } from '@vnmap/core';
 import { buildStyle } from './lib/style';
 import { inPack, loadIndex, PackSource, packState, type Pack, type PackState } from './lib/packs';
-import { fold, GROUPS, loadFood, searchFood, type Food, type Group, type Pick } from './lib/food';
+import { fold, GROUPS, loadFood, searchFood, type Food, type Group, type Pick, type Unplaced } from './lib/food';
 import { distM, type LL, type Route } from './lib/graph';
 import { findRoute } from './lib/routing';
 import { store, type Saved } from './lib/store';
-import { AddForm, FoodRow, PacksPanel, PickCard, PlaceCard, RouteCard } from './components';
+import { summaries, sync, type Summary } from './lib/reviews';
+import { dishOf } from './lib/dish';
+import { AddForm, FoodRow, PacksPanel, PickCard, RouteCard } from './components';
+import { PlaceCard } from './PlaceCard';
 import { useNavigation } from './useNavigation';
 
-export interface Spot { id: string; name: string; address: string; lng: number; lat: number; group?: Group; pick?: Pick }
+export interface Spot { id: string; name: string; address: string; lng: number; lat: number; group?: Group; dish?: string; pick?: Pick }
 type View = 'home' | 'packs' | 'add';
+const GLOW: any = ['match', ['get', 'g'], 'cafe', '#ffb43c', 'chay', '#3dffa0', 'haisan', '#3ca0ff', 'bar', '#f7ff3c', 'banh', '#ff9ae8', 'quocte', '#b07bff', '#ff2bd6'];
 const EMPTY = { type: 'FeatureCollection' as const, features: [] };
+
+const browsePadding = () => ({ top: 40, bottom: innerHeight * 0.5, left: 0, right: 0 });
 
 export function App() {
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<MlMap | null>(null);
   const geo = useRef<maplibregl.GeolocateControl | null>(null);
+  const follow = useRef(true);
   const sources = useRef(new Map<string, PackSource>());
   const [ready, setReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -29,6 +36,9 @@ export function App() {
   const [foods, setFoods] = useState<Record<string, Food[]>>({});
   const [picks, setPicks] = useState<Pick[]>([]);
   const [channel, setChannel] = useState({ name: '', url: '' });
+  const [unplaced, setUnplaced] = useState<Unplaced[]>([]);
+  const [pinning, setPinning] = useState<Unplaced | null>(null);
+  const [sums, setSums] = useState<Record<string, Summary>>({});
   const [mine, setMine] = useState(store.mine);
   const [favs, setFavs] = useState(store.favs);
   const [group, setGroup] = useState<Group | 'video' | 'fav' | null>(null);
@@ -38,9 +48,11 @@ export function App() {
   const [me, setMe] = useState<LL | null>(null);
   const [trip, setTrip] = useState<{ from: Spot | null; to: Spot; mode: TravelMode } | null>(null);
   const [route, setRoute] = useState<Route | null>(null);
+  const [geoMsg, setGeoMsg] = useState<string | null>(null);
   const [routeMsg, setRouteMsg] = useState<string | null>(null);
 
   const allPicks = useMemo(() => [...picks, ...mine], [picks, mine]);
+  const pickIds = useMemo(() => new Set(allPicks.map((p) => p.id)), [allPicks]);
   const live = useRef({ trip, view, foods, allPicks });
   live.current = { trip, view, foods, allPicks };
 
@@ -48,6 +60,9 @@ export function App() {
     setStates(Object.fromEntries(await Promise.all(list.map(async (p) => [p.id, await packState(p)]))));
     sources.current.forEach((s) => s.reset());
   }, []);
+
+  const reload = useCallback(() => { summaries().then(setSums); }, []);
+  useEffect(() => { if (online) sync().then(reload); else reload(); }, [online, reload]);
 
   // Khởi tạo
   useEffect(() => {
@@ -62,37 +77,50 @@ export function App() {
       }
       maplibregl.addProtocol('pmtiles', proto.tile);
       setPacks(idx.packs); refresh(idx.packs);
-      fetch(new URL('picks.json', document.baseURI)).then((r) => r.json()).then((d) => { setPicks(d.items); setChannel(d.channel); }).catch(() => {});
+      fetch(new URL('picks.json', document.baseURI)).then((r) => r.json()).then((d) => { setPicks(d.items); setUnplaced(d.unplaced ?? []); setChannel(d.channel); }).catch(() => {});
 
       const m = new maplibregl.Map({
         container: box.current, style: buildStyle(idx.packs), center: [106.698, 10.774], zoom: 13, minZoom: 4,
         maxBounds: [[95, 2], [125, 27]], hash: true, attributionControl: { compact: true }, pitchWithRotate: false,
       });
       map.current = m;
-      const g = (geo.current = new maplibregl.GeolocateControl({ trackUserLocation: true, positionOptions: { enableHighAccuracy: true }, fitBoundsOptions: { maxZoom: 16 } }));
-      g.on('geolocate', (e: any) => setMe([e.coords.longitude, e.coords.latitude]));
-      g.on('error', () => setRouteMsg('Chưa lấy được vị trí. Hãy cho phép trình duyệt dùng vị trí, hoặc chạm vào bản đồ để chọn điểm xuất phát.'));
+      // Điện thoại: bảng thông tin che nửa dưới, nên tâm bản đồ nằm ở nửa trên
+      if (innerWidth <= 720) m.setPadding(browsePadding());
+      const g = (geo.current = new maplibregl.GeolocateControl({ trackUserLocation: true, positionOptions: { enableHighAccuracy: true }, fitBoundsOptions: { maxZoom: 16.5 } }));
+      g.on('geolocate', (e: any) => { setMe([e.coords.longitude, e.coords.latitude]); setGeoMsg(null); });
+      g.on('error', () => setGeoMsg('Chưa lấy được vị trí. Hãy cho phép trình duyệt dùng vị trí, hoặc chạm vào bản đồ để chọn điểm xuất phát.'));
+      g.on('trackuserlocationstart', () => { follow.current = true; });
+      m.on('dragstart', () => { follow.current = false; });
       m.addControl(g, 'top-right');
       m.addControl(new maplibregl.NavigationControl({ showCompass: true }), 'top-right');
       const moved = () => { const c = m.getCenter(); setCenter({ lng: c.lng, lat: c.lat, zoom: m.getZoom() }); };
       m.on('moveend', moved); moved();
 
-      m.on('load', () => {
+      m.once('style.load', () => { // không đợi tải xong ô bản đồ
         m.addSource('route', { type: 'geojson', data: EMPTY });
-        m.addLayer({ id: 'route-case', type: 'line', source: 'route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#0d4f9e', 'line-width': 9 } });
-        m.addLayer({ id: 'route', type: 'line', source: 'route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#2f86eb', 'line-width': 6 } });
-        m.addSource('food', { type: 'geojson', data: EMPTY, cluster: true, clusterRadius: 46, clusterMaxZoom: 15 });
+        m.addLayer({ id: 'route-case', type: 'line', source: 'route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#ff2bd6', 'line-width': 12, 'line-blur': 6 } });
+        m.addLayer({ id: 'route', type: 'line', source: 'route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#19f0ff', 'line-width': 5 } });
+        m.addSource('food', { type: 'geojson', data: EMPTY, cluster: true, clusterRadius: 46, clusterMaxZoom: 14 });
         m.addLayer({ id: 'cluster', type: 'circle', source: 'food', minzoom: 11, filter: ['has', 'point_count'],
-          paint: { 'circle-color': '#ffffff', 'circle-stroke-color': '#c9241b', 'circle-stroke-width': 1.5, 'circle-radius': ['step', ['get', 'point_count'], 12, 20, 15, 200, 19] } });
+          paint: { 'circle-color': '#160f33', 'circle-stroke-color': '#19f0ff', 'circle-stroke-width': 1.5, 'circle-radius': ['step', ['get', 'point_count'], 12, 20, 15, 200, 19] } });
         m.addLayer({ id: 'cluster-n', type: 'symbol', source: 'food', minzoom: 11, filter: ['has', 'point_count'],
-          layout: { 'text-field': ['get', 'point_count_abbreviated'], 'text-font': ['Noto Sans Medium'], 'text-size': 11.5, 'text-allow-overlap': true }, paint: { 'text-color': '#a81b13' } });
-        m.addLayer({ id: 'food', type: 'circle', source: 'food', minzoom: 11, filter: ['!', ['has', 'point_count']],
-          paint: { 'circle-color': ['match', ['get', 'g'], 'cafe', '#7a4a2b', 'chay', '#2e7d4f', 'haisan', '#1f6f9f', 'bar', '#8a5a00', 'banh', '#a43c78', '#c9241b'],
-            'circle-radius': ['interpolate', ['linear'], ['zoom'], 12, 4, 17, 7], 'circle-stroke-color': '#fff', 'circle-stroke-width': 1.5 } });
-        m.addLayer({ id: 'food-name', type: 'symbol', source: 'food', minzoom: 15, filter: ['!', ['has', 'point_count']],
-          layout: { 'text-field': ['get', 'name'], 'text-font': ['Noto Sans Medium'], 'text-size': 12, 'text-anchor': 'top', 'text-offset': [0, 0.7], 'text-max-width': 9, 'text-optional': true },
-          paint: { 'text-color': '#5c1712', 'text-halo-color': '#fff', 'text-halo-width': 1.5 } });
+          layout: { 'text-field': ['get', 'point_count_abbreviated'], 'text-font': ['Noto Sans Medium'], 'text-size': 11.5, 'text-allow-overlap': true }, paint: { 'text-color': '#c9fbff' } });
+        const one: any = ['!', ['has', 'point_count']];
+        m.addLayer({ id: 'food-glow', type: 'circle', source: 'food', minzoom: 11, filter: one,
+          paint: { 'circle-color': GLOW, 'circle-blur': 1, 'circle-opacity': 0.55, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 12, 8, 17, 18] } });
+        m.addLayer({ id: 'food', type: 'circle', source: 'food', minzoom: 11, filter: one,
+          paint: { 'circle-color': GLOW, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 12, 3, 17, 5.5], 'circle-stroke-color': '#0c0a1a', 'circle-stroke-width': 1.5 } });
+        // Tên quán, dòng dưới là món đặc trưng và điểm (nếu đã có người đánh giá)
+        m.addLayer({ id: 'food-name', type: 'symbol', source: 'food', minzoom: 14.5, filter: one,
+          layout: {
+            'text-field': ['format', ['get', 'name'], {}, ['case', ['==', ['get', 'sub'], ''], '', ['concat', '\n', ['get', 'sub']]], { 'font-scale': 0.95, 'text-color': '#f7ff3c' }],
+            'text-font': ['Noto Sans Medium'], 'text-size': 12.5, 'text-variable-anchor': ['top', 'bottom', 'left', 'right'], 'text-radial-offset': 0.8, 'text-justify': 'auto', 'text-max-width': 11,
+            'symbol-sort-key': ['get', 'rank'],
+          },
+          paint: { 'text-color': '#f3f0ff', 'text-halo-color': '#07060f', 'text-halo-width': 1.8 } });
         setReady(true);
+        // Đã từng cho phép vị trí thì bật luôn, không bắt bấm lại
+        navigator.permissions?.query({ name: 'geolocation' }).then((x) => { if (x.state === 'granted') g.trigger(); }).catch(() => {});
       });
       m.on('click', async (e) => {
         const f = m.queryRenderedFeatures([[e.point.x - 8, e.point.y - 8], [e.point.x + 8, e.point.y + 8]], { layers: ['food', 'cluster'].filter((l) => m.getLayer(l)) })[0];
@@ -128,11 +156,13 @@ export function App() {
 
   useEffect(() => {
     if (!ready) return;
-    const features = group === 'video' || group === 'fav' ? [] : Object.entries(foods).flatMap(([p, l]) => l.flatMap((x, i) => (group && x.group !== group ? [] : [{
-      type: 'Feature' as const, properties: { p, i, g: x.group, name: x.name }, geometry: { type: 'Point' as const, coordinates: [x.lng, x.lat] },
+    // Quán có đánh giá, rồi quán rõ món, được ưu tiên hiện tên khi bản đồ chật
+    const tag = (x: Food) => { const s = sums[x.id], d = x.dish || s?.dish; return { sub: [d, s && `${String(s.avg).replace('.', ',')}/5`].filter(Boolean).join(' · '), rank: s ? 0 : d ? 1 : 2 }; };
+    const features = group === 'video' || group === 'fav' ? [] : Object.entries(foods).flatMap(([p, l]) => l.flatMap((x, i) => ((group && x.group !== group) || pickIds.has(x.id) ? [] : [{
+      type: 'Feature' as const, properties: { p, i, g: x.group, name: x.name, ...tag(x) }, geometry: { type: 'Point' as const, coordinates: [x.lng, x.lat] },
     }])));
     (map.current!.getSource('food') as GeoJSONSource).setData({ type: 'FeatureCollection', features });
-  }, [foods, group, ready]);
+  }, [foods, group, ready, sums, pickIds]);
 
   const open = useCallback((s: Spot) => {
     setSpot(s); setView('home'); setQ('');
@@ -148,21 +178,23 @@ export function App() {
       el.className = `pin ${cls}`; el.setAttribute('aria-label', s.name);
       if (img) { const i = new Image(); i.src = img; i.alt = ''; i.onerror = () => i.remove(); el.append(i); }
       el.onclick = (e) => { e.stopPropagation(); open(s); };
+      const t = document.createElement('span'), d = document.createElement('b');
+      t.textContent = s.name; d.textContent = dishOf(s.name); t.append(d); el.append(t);
       ms.push(new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat([s.lng, s.lat]).addTo(map.current!));
     };
-    if (group === null || group === 'video') allPicks.forEach((p) => pin({ ...p, pick: p }, 'video', p.videoId && thumb(p.videoId)));
+    if (group === null || group === 'video') allPicks.forEach((p) => pin({ ...p, pick: p }, 'video', p.videos?.[0] && thumb(p.videos[0].videoId)));
     if (group === 'fav') favs.forEach((f) => pin(f, 'fav'));
     return () => ms.forEach((m) => m.remove());
   }, [allPicks, favs, group, ready, open]);
 
   const routing = !!trip;
   useEffect(() => { // đang chỉ đường thì ẩn các quán khác cho dễ nhìn
-    if (ready) for (const l of ['cluster', 'cluster-n', 'food', 'food-name']) map.current!.setLayoutProperty(l, 'visibility', routing ? 'none' : 'visible');
+    if (ready) for (const l of ['cluster', 'cluster-n', 'food-glow', 'food', 'food-name']) map.current!.setLayoutProperty(l, 'visibility', routing ? 'none' : 'visible');
   }, [routing, ready]);
 
   useEffect(() => { // ghim điểm đang chọn
     if (!ready || !spot || spot.pick) return;
-    const m = new maplibregl.Marker({ color: '#c9241b' }).setLngLat([spot.lng, spot.lat]).addTo(map.current!);
+    const m = new maplibregl.Marker({ color: '#ff2bd6' }).setLngLat([spot.lng, spot.lat]).addTo(map.current!);
     return () => { m.remove(); };
   }, [spot, ready]);
 
@@ -188,10 +220,14 @@ export function App() {
     if (route && !nav.on) {
       const b = new maplibregl.LngLatBounds(); route.geometry.forEach((c) => b.extend(c));
       const wide = innerWidth > 720;
-      map.current!.fitBounds(b, { padding: wide ? { top: 60, bottom: 60, left: 440, right: 70 } : { top: 50, bottom: innerHeight * 0.52, left: 40, right: 60 }, maxZoom: 16 });
+      map.current!.fitBounds(b, { padding: wide ? { top: 60, bottom: 60, left: 440, right: 70 } : { top: 20, bottom: 30, left: 40, right: 60 }, maxZoom: 16 });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [route, ready]);
+
+  // Đang dẫn đường: bản đồ chạy theo người đi, trừ khi họ tự kéo bản đồ (bấm nút định vị để bám lại)
+  useEffect(() => { if (ready && innerWidth <= 720) map.current!.setPadding(nav.on ? { top: 110, bottom: 130, left: 0, right: 0 } : browsePadding()); }, [nav.on, ready]);
+  useEffect(() => { if (nav.on && me && follow.current) map.current?.easeTo({ center: me, zoom: Math.max(map.current.getZoom(), 16.5), duration: 600 }); }, [nav.on, me]);
 
   const HERE: Spot = { id: 'toi', name: 'Vị trí của bạn', address: '', lng: 0, lat: 0 };
   const askLocation = () => { if (!me) geo.current?.trigger(); };
@@ -209,8 +245,17 @@ export function App() {
   const results: Spot[] = useMemo(() => {
     if (q.trim().length < 2) return [];
     const f = fold(q), vids = allPicks.filter((p) => fold(`${p.name} ${p.address}`).includes(f)).map((p) => ({ ...p, pick: p }));
-    return [...vids, ...searchFood(group && group in GROUPS ? list.filter((x) => x.group === group) : list, q, center)];
-  }, [q, list, allPicks, group, center]);
+    return [...vids, ...searchFood(group && group in GROUPS ? list.filter((x) => x.group === group) : list, q, center).filter((x) => !pickIds.has(x.id))];
+  }, [q, list, allPicks, pickIds, group, center]);
+
+  const around: Spot[] = useMemo(() => {
+    if (!me) return [];
+    const m = (x: { lng: number; lat: number }) => distM(me[0], me[1], x.lng, x.lat);
+    return [...allPicks.filter((p) => m(p) < 2000).map((p) => ({ ...p, pick: p })), ...list.filter((x) => (!group || x.group === group) && !pickIds.has(x.id) && Math.abs(x.lat - me[1]) < 0.01 && m(x) < 1000)]
+      .sort((a, b) => m(a) - m(b)).slice(0, 40);
+  }, [me, list, allPicks, pickIds, group]);
+  const todo = useMemo(() => unplaced.filter((u) => !mine.some((p) => p.name === u.name)), [unplaced, mine]);
+  const byKm = useMemo(() => [...allPicks].sort((a, b) => distM(near.lng, near.lat, a.lng, a.lat) - distM(near.lng, near.lat, b.lng, b.lat)), [allPicks, near.lng, near.lat]);
 
   const toggleFav = (s: Spot) => {
     const { id, name, address, lng, lat } = s, next: Saved[] = favs.some((f) => f.id === id) ? favs.filter((f) => f.id !== id) : [{ id, name, address, lng, lat }, ...favs];
@@ -222,7 +267,7 @@ export function App() {
   if (error) return <main className="fatal"><h1>Không mở được bản đồ</h1><p>{error}</p><button className="primary" onClick={() => location.reload()}>Thử lại</button></main>;
 
   return (
-    <div className={`app${nav.on ? ' navigating' : ''}`}>
+    <div className={`app${nav.on ? ' navigating' : ''}${center.zoom < 14.5 ? ' far' : ''}${trip ? ' routing' : ''}`}>
       <div ref={box} className="map" />
       {nav.on && nav.now && (
         <div className="nav-banner" role="status"><strong>{nav.now.text}</strong><span>{nav.now.dist}</span></div>
@@ -232,12 +277,12 @@ export function App() {
         {trip ? (
           <RouteCard trip={trip} route={route} message={routeMsg} nav={nav} onMode={(mode) => setTrip({ ...trip, mode })} onLocate={() => geo.current?.trigger()}
             onSwapFrom={() => setTrip({ ...trip, from: null })} onClose={closeTrip}
-            onStart={() => { askLocation(); nav.start(); if (route) map.current?.easeTo({ center: route.geometry[0], zoom: 16.5 }); }} />
+            onStart={() => { follow.current = true; askLocation(); nav.start(); if (route && !me) map.current?.easeTo({ center: route.geometry[0], zoom: 16.5 }); }} />
         ) : view === 'packs' ? (
           <PacksPanel packs={packs} states={states} online={online} onChange={() => refresh(packs)} onClose={() => setView('home')}
             onShow={(p) => { map.current?.fitBounds([[p.bbox[0], p.bbox[1]], [p.bbox[2], p.bbox[3]]]); setView('home'); }} />
         ) : view === 'add' ? (
-          <AddForm at={spot} onClose={() => setView('home')} onSave={(p) => { const n = [p, ...mine]; setMine(n); store.setMine(n); open({ ...p, pick: p }); }} />
+          <AddForm key={pinning?.name} at={spot} from={pinning} onClose={() => { setView('home'); setPinning(null); }} onSave={(p) => { setPinning(null); const n = [p, ...mine]; setMine(n); store.setMine(n); open({ ...p, pick: p }); }} />
         ) : (
           <>
             <div className="search">
@@ -245,31 +290,48 @@ export function App() {
               <button onClick={() => setView('packs')}>Tải offline</button>
             </div>
             <div className="chips" role="group" aria-label="Lọc quán">
-              <Chip on={group === 'video'} onClick={() => setGroup(group === 'video' ? null : 'video')}>Quán trong video</Chip>
+              <Chip on={group === 'video'} onClick={() => setGroup(group === 'video' ? null : 'video')}>Reviewer</Chip>
               <Chip on={group === 'fav'} onClick={() => setGroup(group === 'fav' ? null : 'fav')}>Đã lưu</Chip>
               {(Object.keys(GROUPS) as Group[]).map((g) => <Chip key={g} on={group === g} onClick={() => setGroup(group === g ? null : g)}>{GROUPS[g]}</Chip>)}
             </div>
             {q.trim().length > 1 ? (
               <ul className="list">
-                {results.map((r) => <FoodRow key={r.id} spot={r} km={km(r)} onOpen={() => open(r)} />)}
+                {results.map((r) => <FoodRow key={r.id} spot={r} km={km(r)} sum={sums[r.id]} onOpen={() => open(r)} />)}
                 {!results.length && <li className="empty">{here ? `Không thấy quán nào khớp ở ${here.name}. Thử gõ ngắn hơn, có dấu hay không dấu đều được.` : 'Hãy đưa bản đồ tới một thành phố có dữ liệu rồi tìm lại. Xem danh sách ở "Tải offline".'}</li>}
               </ul>
             ) : spot ? (
-              <PlaceCard spot={spot} km={me ? km(spot) : null} fav={favs.some((f) => f.id === spot.id)} online={online} onFav={() => toggleFav(spot)} onGo={() => goTo(spot)}
-                onAdd={() => setView('add')} onClose={() => setSpot(null)}
+              <PlaceCard key={spot.id} spot={spot} km={me ? km(spot) : null} me={me} fav={favs.some((f) => f.id === spot.id)} online={online} channel={channel.name} onFav={() => toggleFav(spot)} onGo={() => goTo(spot)}
+                onReviewed={reload} onAdd={() => setView('add')} onClose={() => setSpot(null)}
                 onRemove={spot.pick?.mine ? () => { const n = mine.filter((p) => p.id !== spot.id); setMine(n); store.setMine(n); setSpot(null); } : undefined} />
             ) : group === 'fav' ? (
               <ul className="list">
-                {favs.map((f) => <FoodRow key={f.id} spot={f} km={km(f)} onOpen={() => open(f)} />)}
+                {favs.map((f) => <FoodRow key={f.id} spot={f} km={km(f)} sum={sums[f.id]} onOpen={() => open(f)} />)}
                 {!favs.length && <li className="empty">Chưa lưu quán nào. Mở một quán rồi bấm "Lưu quán".</li>}
               </ul>
             ) : (
-              <section className="videos">
-                <header><h2>Quán trong video</h2><button onClick={() => { setSpot(null); setView('add'); }}>Thêm quán</button></header>
-                {allPicks.length ? <div className="cards">{allPicks.map((p) => <PickCard key={p.id} pick={p} km={km(p)} onOpen={() => open({ ...p, pick: p })} />)}</div> : (
-                  <p className="empty">Chưa có quán nào từ kênh {channel.url ? <a href={channel.url} target="_blank" rel="noreferrer">{channel.name}</a> : 'YouTube'}. Dán link video và chọn vị trí để thêm quán đầu tiên.</p>
+              <>
+                {group !== 'video' && (
+                  <section>
+                    <header><h2>Quanh bạn</h2>{!me && <button className="primary" onClick={() => geo.current?.trigger()}>Bật định vị</button>}</header>
+                    {geoMsg && <p className="note" role="alert">{geoMsg}</p>}
+                    {!me ? !geoMsg && <p className="empty">Bật định vị để thấy tên quán và món đặc trưng ngay quanh chỗ bạn đứng.</p>
+                      : around.length ? <ul className="list">{around.map((r) => <FoodRow key={r.id} spot={r} km={km(r)} sum={sums[r.id]} onOpen={() => open(r)} />)}</ul>
+                      : <p className="empty">Chưa có dữ liệu quán trong vòng 1 km quanh bạn.</p>}
+                  </section>
                 )}
-              </section>
+                <section className="videos">
+                  <header><h2>Reviewer đã ghé</h2><button onClick={() => { setSpot(null); setPinning(null); setView('add'); }}>Thêm quán</button></header>
+                  {channel.url && <p className="meta">Từ kênh <a href={channel.url} target="_blank" rel="noreferrer">{channel.name}</a></p>}
+                  <div className="cards">{byKm.slice(0, group === 'video' ? undefined : 12).map((p) => <PickCard key={p.id} pick={p} km={km(p)} onOpen={() => open({ ...p, pick: p })} />)}</div>
+                  {group === 'video' && todo.length > 0 && <>
+                    <h3>Chưa có vị trí ({todo.length})</h3>
+                    <ul className="list todo">{todo.map((u) => (
+                      <li key={u.name + u.videoId}><a href={`https://www.youtube.com/watch?v=${u.videoId}&t=${u.startS ?? 0}s`} target="_blank" rel="noreferrer"><strong>{u.name}</strong><span>{u.videoTitle}</span></a>
+                        <button onClick={() => { setSpot(null); setPinning(u); setView('add'); }}>Ghim</button></li>
+                    ))}</ul>
+                  </>}
+                </section>
+              </>
             )}
           </>
         )}

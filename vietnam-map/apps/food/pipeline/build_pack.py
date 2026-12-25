@@ -1,6 +1,6 @@
 """Đóng gói một khu vực: bản đồ (PMTiles) + mạng đường (.graph.gz) + quán ăn (.food.json.gz).
 
-  python build_pack.py <thư mục overture> <thư mục xuất> <id> <tây,nam,đông,bắc> [--national]
+  python build_pack.py <thư mục overture> <thư mục xuất> <id> <tây,nam,đông,bắc> [--national | --food-only]
 """
 import gzip, json, os, re, struct, subprocess, sys, tempfile
 from collections import Counter, defaultdict
@@ -243,6 +243,7 @@ def build_tiles(roads):
 # Nhóm món hiển thị trên bộ lọc. Lấy từ phân loại của Overture, không đoán theo tên quán.
 GROUPS = {'vietnamese_restaurant': 'viet', 'seafood_restaurant': 'haisan', 'barbecue_restaurant': 'nuong', 'bar_and_grill_restaurant': 'nuong',
           'vegetarian_restaurant': 'chay', 'vegan_restaurant': 'chay', 'buddhist_restaurant': 'chay'}
+FOREIGN = {f'{x}_restaurant' for x in 'chinese korean japanese thai indian italian pizza sushi ramen french american mexican burger turkish spanish german taiwanese malaysian singaporean indonesian mediterranean middle_eastern halal greek russian filipino cantonese dim_sum hot_pot european international udon korean_barbecue tapas kebab'.split()} | {'steakhouse', 'pizzeria'}
 def group(h):
     for k in reversed(h):
         if k in GROUPS: return GROUPS[k]
@@ -250,7 +251,7 @@ def group(h):
     if s & {'coffee_shop', 'cafe', 'tea_room', 'bubble_tea_shop', 'smoothie_juice_bar'}: return 'cafe'
     if s & {'bakery', 'dessert_shop', 'ice_cream_shop', 'cupcake_shop', 'frozen_yogurt_shop', 'candy_store'}: return 'banh'
     if s & {'bar', 'pub', 'beer_bar', 'beer_garden', 'lounge', 'cocktail_bar', 'wine_bar', 'gastropub'}: return 'bar'
-    if any(x.endswith('_restaurant') and x != 'fast_food_restaurant' for x in h): return 'quocte'
+    if s & FOREIGN: return 'quocte'
     return 'quan'
 
 
@@ -275,6 +276,8 @@ def build_food():
 
 
 OUT.mkdir(parents=True, exist_ok=True)
+if '--food-only' in sys.argv:
+    build_food(); sys.exit()
 def want(t):
     sub, cls = t['subtype'], pc.fill_null(t['class'], '')
     ferry = pc.equal(sub, 'water')

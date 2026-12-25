@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { gunzipSync } from 'node:zlib';
+import { dishOf } from './dish.ts';
+import { arrange, type Review, type Role, type Sort } from './reviews.ts';
 import { parseYouTube, searchFood, type Food } from './food.ts';
 import { distM, nearestOnLine, parseGraph, Router, type GraphData, type LL } from './graph.ts';
 
@@ -75,7 +77,7 @@ test('dữ liệu thật: TP.HCM → Hà Nội nối qua trục quốc gia', () 
   assert.ok(r.endGapM < 200); // toạ độ nằm giữa hồ
 });
 
-const food = (name: string, address = '', lng = 106.7): Food => ({ id: name, name, address, lng, lat: 10.77, group: 'quan', pack: 'hcm', key: name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase() });
+const food = (name: string, address = '', lng = 106.7): Food => ({ id: name, name, address, lng, lat: 10.77, group: 'quan', dish: '', pack: 'hcm', key: name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase() });
 test('tìm không dấu, ưu tiên khớp tên', () => {
   const l = [food('Phở Hoà Pasteur', '260C Pasteur'), food('Bún Bò Đông Ba'), food('Cơm Tấm Phở Mai')];
   assert.equal(searchFood(l, 'pho hoa', pos)[0]!.name, 'Phở Hoà Pasteur');
@@ -90,4 +92,16 @@ test('đọc link YouTube', () => {
   assert.deepEqual(parseYouTube('https://youtube.com/shorts/abcdefghijk'), { videoId: 'abcdefghijk' });
   assert.equal(parseYouTube('https://example.com/watch?v=abcdefghijk'), null);
   assert.equal(parseYouTube('abc'), null);
+});
+
+test('món đặc trưng lấy từ tên quán, không đoán', () => {
+  for (const [n, d] of [['Phở Hòa Pasteur', 'Phở'], ['Bun Bo Hue Ut Hung', 'Bún bò Huế'], ['Cơm Tấm Ba Ghiền', 'Cơm tấm'], ['Mỳ Quảng Bà Mua', 'Mì Quảng'], ['Trung Nguyên E-Coffee', 'Cà phê'],
+    ['Phố Đình Thảo Điền', ''], ['Nhà hàng Tuấn & Tú', ''], ['Lau 5 Ngon', ''], ['Quán Ốc Đào', 'Ốc']] as const) assert.equal(dishOf(n), d, n);
+});
+
+test('xếp đánh giá: mới nhất đứng đầu, cao nhất, thấp nhất, lọc theo người viết', () => {
+  const r = (id: string, stars: number | null, createdAt: string, role: Role = 'tourist', photos: string[] = []): Review => ({ id, stars, createdAt, role, photos, placeId: 'q', placeName: 'q', author: '', dish: '', text: '', onSite: false });
+  const l = [r('a', 5, '2026-01-01'), r('b', 1, '2026-03-01', 'local', ['x']), r('c', null, '2026-02-01', 'reviewer'), r('d', 3, '2026-04-01')];
+  const ids = (s: Sort, w: Role | null = null) => arrange(l, s, w).map((x) => x.id).join('');
+  assert.deepEqual([ids('new'), ids('high'), ids('low'), ids('photo'), ids('new', 'local')], ['dbca', 'adbc', 'bdac', 'b', 'b']);
 });

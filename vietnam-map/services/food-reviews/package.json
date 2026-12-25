@@ -1,0 +1,12 @@
+{
+  "name": "@vnmap/food-reviews",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --import tsx --watch src/server.ts",
+    "start": "node --import tsx src/server.ts",
+    "test": "node --import tsx --test src/*.test.ts"
+  },
+  "engines": { "node": ">=22.13" }
+}
