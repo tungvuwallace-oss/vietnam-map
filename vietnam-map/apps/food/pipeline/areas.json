@@ -1,0 +1,17 @@
+{
+  "vn": { "name": "Trục đường toàn quốc", "bbox": [102.0, 8.3, 109.6, 23.5], "national": true },
+  "hcm": { "name": "TP. Hồ Chí Minh", "bbox": [106.55, 10.68, 106.88, 10.92] },
+  "hanoi": { "name": "Hà Nội", "bbox": [105.72, 20.93, 105.95, 21.12] },
+  "danang": { "name": "Đà Nẵng – Hội An", "bbox": [108.10, 15.85, 108.42, 16.15] },
+  "hue": { "name": "Huế", "bbox": [107.50, 16.38, 107.68, 16.52] },
+  "haiphong": { "name": "Hải Phòng", "bbox": [106.60, 20.78, 106.80, 20.92] },
+  "halong": { "name": "Hạ Long", "bbox": [106.95, 20.92, 107.15, 21.00] },
+  "ninhbinh": { "name": "Ninh Bình", "bbox": [105.88, 20.20, 106.02, 20.30] },
+  "quynhon": { "name": "Quy Nhơn", "bbox": [109.15, 13.70, 109.30, 13.85] },
+  "nhatrang": { "name": "Nha Trang", "bbox": [109.13, 12.18, 109.26, 12.32] },
+  "buonmathuot": { "name": "Buôn Ma Thuột", "bbox": [108.00, 12.62, 108.12, 12.73] },
+  "dalat": { "name": "Đà Lạt", "bbox": [108.38, 11.88, 108.52, 12.00] },
+  "vungtau": { "name": "Vũng Tàu", "bbox": [107.05, 10.32, 107.28, 10.45] },
+  "cantho": { "name": "Cần Thơ", "bbox": [105.68, 9.98, 105.84, 10.10] },
+  "phuquoc": { "name": "Phú Quốc", "bbox": [103.83, 10.00, 104.10, 10.42] }
+}

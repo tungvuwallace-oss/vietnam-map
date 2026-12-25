@@ -1,0 +1,59 @@
+import { removeDiacritics } from '@vnmap/core';
+import { distM } from './graph';
+import { readFile } from './packs';
+
+export const GROUPS = {
+  viet: 'Món Việt', quan: 'Quán ăn', haisan: 'Hải sản', nuong: 'Nướng', chay: 'Chay', cafe: 'Cà phê, trà',
+  banh: 'Bánh, kem', bar: 'Bia, bar', quocte: 'Món nước ngoài',
+} as const;
+export type Group = keyof typeof GROUPS;
+
+export interface Food { id: string; name: string; group: Group; address: string; lng: number; lat: number; pack: string; key: string }
+
+/** Quán có trong video: tên, địa chỉ, toạ độ phải lấy từ video/mô tả và đã đối chiếu, không điền phỏng đoán. */
+export interface Pick {
+  id: string; name: string; address: string; lat: number; lng: number;
+  videoId?: string; videoTitle?: string; startS?: number; note?: string; mine?: boolean;
+}
+
+export const fold = (s: string) => removeDiacritics(s).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+
+export async function loadFood(pack: string): Promise<Food[]> {
+  const rows = JSON.parse(new TextDecoder().decode(await readFile(`${pack}.food.json.gz`))) as Array<[string, string, Group, string, number, number, number]>;
+  return rows.map(([id, name, group, address, lng, lat]) => ({ id, name, group, address, lng, lat, pack, key: fold(name) }));
+}
+
+/** Tìm không dấu theo tên (và địa chỉ), ưu tiên khớp tên rồi tới gần. */
+export function searchFood(all: Food[], q: string, near: { lng: number; lat: number }, limit = 30): Food[] {
+  const f = fold(q), words = f.split(' ').filter(Boolean);
+  if (!words.length) return [];
+  const hits: Array<[number, Food]> = [];
+  for (const x of all) {
+    let s: number;
+    if (x.key === f) s = 0;
+    else if (x.key.startsWith(f)) s = 1;
+    else if (` ${x.key} `.includes(` ${f} `)) s = 2;
+    else if (words.every((w) => x.key.includes(w))) s = 4;
+    else {
+      if (words.length < 2) continue;
+      const addr = fold(x.address);
+      if (!words.every((w) => x.key.includes(w) || addr.includes(w)) || !words.some((w) => x.key.includes(w))) continue;
+      s = 5;
+    }
+    hits.push([s + distM(near.lng, near.lat, x.lng, x.lat) / 3000, x]);
+  }
+  return hits.sort((a, b) => a[0] - b[0]).slice(0, limit).map((h) => h[1]);
+}
+
+/** Lấy mã video từ link YouTube (watch, youtu.be, shorts, live) và mốc thời gian nếu có. */
+export function parseYouTube(link: string): { videoId: string; startS?: number } | null {
+  let u: URL;
+  try { u = new URL(link.trim()); } catch { return null; }
+  const host = u.hostname.replace(/^(www|m)\./, '');
+  const id = host === 'youtu.be' ? u.pathname.slice(1)
+    : host === 'youtube.com' ? (u.searchParams.get('v') ?? u.pathname.match(/^\/(?:shorts|live|embed)\/([^/]+)/)?.[1] ?? '') : '';
+  if (!/^[\w-]{11}$/.test(id)) return null;
+  const t = u.searchParams.get('t')?.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/);
+  const startS = t ? +(t[1] ?? 0) * 3600 + +(t[2] ?? 0) * 60 + +(t[3] ?? 0) : 0;
+  return { videoId: id, ...(startS ? { startS } : {}) };
+}

@@ -18,6 +18,7 @@ OpenStreetMap (Geofabrik)
 | `packages/core` | Thư viện dùng chung web ↔ API ↔ (sau này) mobile: bỏ dấu, chuẩn hoá viết tắt, tách địa chỉ VN, polyline, phương tiện, câu chỉ đường tiếng Việt, chấm rủi ro đóng góp |
 | `services/api` | API Fastify: `/search`, `/reverse`, `/places`, `/route`, `/contributions`, `/admin/contributions` |
 | `apps/web` | Web app React + MapLibre: tìm kiếm, thẻ địa điểm, chỉ đường 4 phương tiện, góp ý, trang duyệt `/#/admin` |
+| `apps/food` | Bản đồ quán ăn, dùng được khi không có mạng; độc lập với API ([README](apps/food/README.md)) |
 | `infra/` | Cấu hình tile server (Caddy) |
 
 ## Chạy lần đầu
