@@ -52,7 +52,7 @@ export function App() {
   const [routeMsg, setRouteMsg] = useState<string | null>(null);
 
   const allPicks = useMemo(() => [...picks, ...mine], [picks, mine]);
-  const pickIds = useMemo(() => new Set(allPicks.map((p) => p.id)), [allPicks]);
+  const pickIds = useMemo(() => new Set(allPicks.flatMap((p) => [p.id, p.matchId ?? p.id])), [allPicks]);
   const live = useRef({ trip, view, foods, allPicks });
   live.current = { trip, view, foods, allPicks };
 

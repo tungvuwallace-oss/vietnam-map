@@ -57,6 +57,8 @@ Không đặt biến này thì đánh giá chỉ nằm trên máy người viế
 
 `checked: false` nghĩa là vị trí ghép theo tên, chưa đối chiếu với video; app sẽ ghi rõ điều đó. Xem lại video rồi đổi thành `true`.
 
+`audit` là kết quả soát địa chỉ với nguồn khác (không phải với video): `status: "ok"` kèm `sources` (trang ghi cùng địa chỉ), hoặc `"unsure"` kèm `note` nêu chỗ chưa rõ. `movedM` là số mét đã dời ghim; khi đó `lat`, `lng` lấy từ bản ghi Overture `coordFrom` (cùng quán, hoặc cùng số nhà), còn `id` giữ nguyên để đánh giá và quán đã lưu không bị mất.
+
 `pipeline/youtube_candidates.py` đọc danh sách video mới của kênh (tối đa 60 video qua RSS) và gợi ý quán khớp tên để người duyệt chọn. Không tự đưa kết quả vào app.
 
 Tên, địa chỉ và toạ độ phải lấy từ video hoặc phần mô tả và đã đối chiếu. Không điền phỏng đoán. Ảnh là ảnh bìa video, hiển thị từ YouTube kèm link về video gốc.

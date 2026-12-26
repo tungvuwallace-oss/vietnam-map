@@ -16,10 +16,21 @@ export interface Pick {
   id: string; name: string; address: string; lat: number; lng: number;
   videos?: PickVideo[]; note?: string; mine?: boolean;
   checked?: boolean; // vị trí đã được người đối chiếu với video chưa
+  matchId?: string; // bản ghi Overture của chính quán này; khác `id` khi bản ghi cũ sai chỗ
+  audit?: { at: string; status: 'ok' | 'unsure'; sources?: string[]; note?: string; movedM?: number; coordFrom?: string };
 }
 export interface PickVideo { videoId: string; videoTitle: string; startS?: number; published?: string }
 /** Quán có trong video nhưng chưa xác định được vị trí. */
 export interface Unplaced extends PickVideo { name: string }
+
+/** Ghi chú độ tin cậy của vị trí; null khi không cần nhắc. */
+export function placeNote(p: Pick): string | null {
+  if (p.mine || p.checked) return null;
+  const a = p.audit, more = a?.note ? ` ${a.note}` : '';
+  if (a?.status === 'ok') return `Địa chỉ khớp với ${a.sources!.join(', ')}. Chưa đối chiếu với video.${more}`;
+  if (a) return `Vị trí chưa chắc.${more} Hãy hỏi quán trước khi đi.`;
+  return 'Vị trí được ghép theo tên quán trong dữ liệu mở, chưa đối chiếu với video. Hãy xem lại địa chỉ trước khi đi.';
+}
 
 export const fold = (s: string) => removeDiacritics(s).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 

@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { gunzipSync } from 'node:zlib';
 import { dishOf } from './dish.ts';
 import { arrange, type Review, type Role, type Sort } from './reviews.ts';
-import { parseYouTube, searchFood, type Food } from './food.ts';
+import { parseYouTube, placeNote, searchFood, type Food, type Pick } from './food.ts';
 import { distM, nearestOnLine, parseGraph, Router, type GraphData, type LL } from './graph.ts';
 
 const file = (n: string) => gunzipSync(readFileSync(new URL(`../../public/packs/${n}`, import.meta.url)));
@@ -104,4 +104,17 @@ test('xếp đánh giá: mới nhất đứng đầu, cao nhất, thấp nhất,
   const l = [r('a', 5, '2026-01-01'), r('b', 1, '2026-03-01', 'local', ['x']), r('c', null, '2026-02-01', 'reviewer'), r('d', 3, '2026-04-01')];
   const ids = (s: Sort, w: Role | null = null) => arrange(l, s, w).map((x) => x.id).join('');
   assert.deepEqual([ids('new'), ids('high'), ids('low'), ids('photo'), ids('new', 'local')], ['dbca', 'adbc', 'bdac', 'b', 'b']);
+});
+
+test('quán trong video: kết quả soát vị trí đủ căn cứ và app nói đúng mức', () => {
+  const { items } = JSON.parse(readFileSync(new URL('../../public/picks.json', import.meta.url), 'utf8')) as { items: Pick[] };
+  for (const p of items) {
+    assert.ok(p.audit, p.name);
+    assert.ok(p.audit.status === 'ok' ? p.audit.sources?.length : p.audit.note, p.name);
+    if (p.audit.movedM) assert.ok(p.audit.coordFrom, p.name);
+    if (!p.checked) assert.match(placeNote(p)!, /Chưa đối chiếu với video|chưa chắc/);
+  }
+  assert.equal(placeNote({ ...items[0]!, checked: true }), null);
+  const minhPhat = items.find((p) => p.name.includes('Minh Phát'))!; // quán ở Quận 5, từng bị ghim nhầm sang Bình Thạnh
+  assert.ok(distM(minhPhat.lng, minhPhat.lat, 106.6767, 10.755) < 100);
 });

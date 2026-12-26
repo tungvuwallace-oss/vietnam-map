@@ -3,7 +3,7 @@ import { formatDistance } from '@vnmap/core';
 import type { Spot } from './App';
 import { Close } from './components';
 import { dishOf } from './lib/dish';
-import { GROUPS } from './lib/food';
+import { GROUPS, placeNote } from './lib/food';
 import type { LL } from './lib/graph';
 import { distM } from './lib/graph';
 import { arrange, placeReviews, removeMine, report, ROLES, saveReview, shared, shrink, videoReviews, type Review, type Role, type Sort } from './lib/reviews';
@@ -45,7 +45,7 @@ export function PlaceCard(p: {
       <p className="meta">{[spot.group && GROUPS[spot.group], km !== null && `cách bạn ${formatDistance(km)}`, spot.address || (free && `${spot.lat.toFixed(5)}, ${spot.lng.toFixed(5)}`)].filter(Boolean).join(' · ')}</p>
       {dishes.length > 0 && <div className="dishes" aria-label="Món đặc trưng">{dishes.map(([d, n]) => <span key={d}>{d}{n > 1 && n < 1000 && ` ×${n}`}</span>)}</div>}
       {v?.note && <p>{v.note}</p>}
-      {v && !v.mine && !v.checked && <p className="note">Vị trí được ghép theo tên quán trong dữ liệu mở, chưa đối chiếu với video. Hãy xem lại địa chỉ trước khi đi.</p>}
+      {v && placeNote(v) && <p className="note">{placeNote(v)}</p>}
       <div className="actions">
         <button className="primary" onClick={p.onGo}>Chỉ đường</button>
         {!free && <button onClick={() => { setWriting(true); setMsg(null); }}>Viết đánh giá</button>}

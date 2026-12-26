@@ -7,9 +7,9 @@
   {
    "id": "5a4c8408-3b2b-426b-a75b-cec2c57cdc54",
    "name": "Hủ tiếu mì Minh Phát",
-   "address": "54-56 Huỳnh Mẫn Đạt",
-   "lat": 10.79043,
-   "lng": 106.70862,
+   "address": "54-56 Huỳnh Mẫn Đạt, Quận 5",
+   "lat": 10.75496,
+   "lng": 106.67672,
    "videos": [
     {
      "videoId": "rBMT78vK8FY",
@@ -18,10 +18,21 @@
      "published": "2026-12-20"
     }
    ],
-   "match": "Hủ Tiếu Minh Phát",
-   "matchId": "5a4c8408-3b2b-426b-a75b-cec2c57cdc54",
+   "match": "Hủ Tiếu Mi Minh Phat",
+   "matchId": "e7cccfbd-fbb2-4c4a-8766-d3b3f120ddb9",
    "pack": "hcm",
-   "checked": false
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "foody.vn",
+     "map.coccoc.com",
+     "queolua.vn"
+    ],
+    "movedM": 5249,
+    "coordFrom": "e7cccfbd-fbb2-4c4a-8766-d3b3f120ddb9"
+   }
   },
   {
    "id": "62e084c4-37fa-403e-8338-66c8cdab9b91",
@@ -46,12 +57,21 @@
    "match": "Mì Cá Ký Con",
    "matchId": "62e084c4-37fa-403e-8338-66c8cdab9b91",
    "pack": "hcm",
-   "checked": false
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "vnexpress.net",
+     "foody.vn",
+     "danviet.vn"
+    ]
+   }
   },
   {
    "id": "8789a3f9-f038-4d25-9f6a-a31d3dd34c37",
    "name": "Hủ Tiếu Nam Vang Hưng Phát",
-   "address": "Nguyễn Trãi",
+   "address": "212 - A66 Nguyễn Trãi",
    "lat": 10.76606,
    "lng": 106.68784,
    "videos": [
@@ -65,7 +85,14 @@
    "match": "Hủ tiếu Nam Vang Hưng Phát",
    "matchId": "8789a3f9-f038-4d25-9f6a-a31d3dd34c37",
    "pack": "hcm",
-   "checked": false
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "shopeefood.vn"
+    ]
+   }
   },
   {
    "id": "5fdddd09-3a7e-497c-8fb7-78144ea35117",
@@ -84,7 +111,14 @@
    "match": "Bánh Mì Anh Phán - Bánh Mì Gà & Thịt Nguội",
    "matchId": "5fdddd09-3a7e-497c-8fb7-78144ea35117",
    "pack": "hcm",
-   "checked": false
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "spinach.guide"
+    ]
+   }
   },
   {
    "id": "f48c05a6-0362-43ae-ad2a-f0256abe0d4e",
@@ -109,7 +143,14 @@
    "match": "Cơm Tấm Múc - Vietnamese Broken Rice Restaurant",
    "matchId": "f48c05a6-0362-43ae-ad2a-f0256abe0d4e",
    "pack": "hcm",
-   "checked": false
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "vietnamairlines.com"
+    ]
+   }
   },
   {
    "id": "738b91cf-8a09-4c99-866d-d74586956775",
@@ -128,7 +169,14 @@
    "match": "Bò Kho Gánh Sài Gòn",
    "matchId": "738b91cf-8a09-4c99-866d-d74586956775",
    "pack": "hcm",
-   "checked": false
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "guide.michelin.com"
+    ]
+   }
   },
   {
    "id": "e9a67b34-2a76-4b4d-bc15-49998c1a3085",
@@ -147,7 +195,14 @@
    "match": "Cà Ri Dê Ấn Độ Musa",
    "matchId": "e9a67b34-2a76-4b4d-bc15-49998c1a3085",
    "pack": "hcm",
-   "checked": false
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "saigoneer.com"
+    ]
+   }
   },
   {
    "id": "958e2159-837e-4722-b1bb-9d3d61b23fd4",
@@ -166,7 +221,16 @@
    "match": "Bún Thịt Nướng Chị Tuyền",
    "matchId": "958e2159-837e-4722-b1bb-9d3d61b23fd4",
    "pack": "hcm",
-   "checked": false
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "timeout.com",
+     "toplist.vn"
+    ],
+    "note": "Có nơi ghi thêm một điểm ở 139 Đề Thám."
+   }
   },
   {
    "id": "073ee7d3-afe8-4ac3-a386-808e01a953cc",
@@ -185,7 +249,14 @@
    "match": "Bun Dau Homemade",
    "matchId": "073ee7d3-afe8-4ac3-a386-808e01a953cc",
    "pack": "hcm",
-   "checked": false
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "mia.vn"
+    ]
+   }
   },
   {
    "id": "268a84b5-09fc-4b2c-beb3-c211b2baf04b",
@@ -204,7 +275,16 @@
    "match": "Bún Đậu Ngõ Nhỏ Phố Nhỏ",
    "matchId": "268a84b5-09fc-4b2c-beb3-c211b2baf04b",
    "pack": "hcm",
-   "checked": false
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "grab.com",
+     "mia.vn",
+     "vtcnews.vn"
+    ]
+   }
   },
   {
    "id": "86737d4a-91cd-4a02-bf1c-5c6586c45117",
@@ -223,7 +303,16 @@
    "match": "Cơm Tấm Sà Bì Chưởng",
    "matchId": "86737d4a-91cd-4a02-bf1c-5c6586c45117",
    "pack": "hcm",
-   "checked": false
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "mia.vn",
+     "foody.vn"
+    ],
+    "note": "Quán có nhiều chi nhánh, đây là điểm Trần Bình Trọng."
+   }
   },
   {
    "id": "7e3e73ce-87b3-4b8f-8556-39a4b58da0de",
@@ -242,7 +331,14 @@
    "match": "Bún ngan Phố Cổ",
    "matchId": "7e3e73ce-87b3-4b8f-8556-39a4b58da0de",
    "pack": "hcm",
-   "checked": false
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "toplist.vn"
+    ]
+   }
   },
   {
    "id": "593f16ab-8f55-4eec-950e-0189b548efc8",
@@ -261,7 +357,15 @@
    "match": "Quán Bún Chả Ánh Hồng - Hàng Mành Hà Nội (Không chi nhánh)",
    "matchId": "593f16ab-8f55-4eec-950e-0189b548efc8",
    "pack": "hcm",
-   "checked": false
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "toplist.vn"
+    ],
+    "note": "Foody còn ghi địa chỉ cũ 140B Lý Chính Thắng."
+   }
   },
   {
    "id": "2f4eac12-54e9-4c88-a928-a250985cbd8a",
@@ -280,7 +384,14 @@
    "match": "Phở bò Phú Gia",
    "matchId": "2f4eac12-54e9-4c88-a928-a250985cbd8a",
    "pack": "hcm",
-   "checked": false
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "guide.michelin.com"
+    ]
+   }
   },
   {
    "id": "0b409f51-cd99-4cf8-bcbc-30e6c05760fe",
@@ -299,7 +410,15 @@
    "match": "Bún chả 74 Hàng Quạt",
    "matchId": "0b409f51-cd99-4cf8-bcbc-30e6c05760fe",
    "pack": "hanoi",
-   "checked": false
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "vietnamairlines.com",
+     "mia.vn"
+    ]
+   }
   },
   {
    "id": "037a30a5-28b5-46eb-8f22-6dec524d457e",
@@ -318,7 +437,15 @@
    "match": "Slo.Villa",
    "matchId": "037a30a5-28b5-46eb-8f22-6dec524d457e",
    "pack": "hanoi",
-   "checked": false
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "tripadvisor.com",
+     "mytour.vn"
+    ]
+   }
   },
   {
    "id": "59b5b726-e353-4534-acd9-8f08224bd0c9",
@@ -343,14 +470,21 @@
    "match": "Matchandeul BBQ Thao Dien",
    "matchId": "59b5b726-e353-4534-acd9-8f08224bd0c9",
    "pack": "hcm",
-   "checked": false
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "toplist.vn"
+    ]
+   }
   },
   {
    "id": "8567ed3c-b7d5-4b73-9cba-e91e567578ac",
    "name": "Belgo Tôn Thất Thiệp",
-   "address": "1 Đường Tôn Thất Thiệp",
-   "lat": 10.77349,
-   "lng": 106.7028,
+   "address": "29-31 Tôn Thất Thiệp",
+   "lat": 10.77327,
+   "lng": 106.702,
    "videos": [
     {
      "videoId": "4CY5rIwrTaQ",
@@ -362,7 +496,17 @@
    "match": "Belgo Belgian Craft Beer Brewery",
    "matchId": "8567ed3c-b7d5-4b73-9cba-e91e567578ac",
    "pack": "hcm",
-   "checked": false
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "belgo.com.vn",
+     "tripadvisor.com"
+    ],
+    "movedM": 91,
+    "coordFrom": "31bf0927-e5cf-40c2-8139-d4342a4c1fc2"
+   }
   },
   {
    "id": "94d27d6d-1f65-4204-99d6-9f66d9c46564",
@@ -381,7 +525,14 @@
    "match": "BBQ kiểu Đông Bắc",
    "matchId": "94d27d6d-1f65-4204-99d6-9f66d9c46564",
    "pack": "hcm",
-   "checked": false
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "tableagent.com"
+    ]
+   }
   },
   {
    "id": "970ed37a-d044-4cf0-8644-cbe20745cfa3",
@@ -400,7 +551,16 @@
    "match": "Shochu Bar Mangetsu",
    "matchId": "970ed37a-d044-4cf0-8644-cbe20745cfa3",
    "pack": "hcm",
-   "checked": false
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "dineout.grab.com",
+     "wanderlog.com"
+    ],
+    "note": "Còn một điểm khác ở 15/3 Lê Thánh Tôn."
+   }
   },
   {
    "id": "b4671ec4-9339-42a2-8f75-269edfc2ea32",
@@ -419,7 +579,14 @@
    "match": "Pho Dinh - Uraetei Thao Dien",
    "matchId": "b4671ec4-9339-42a2-8f75-269edfc2ea32",
    "pack": "hcm",
-   "checked": false
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "mia.vn"
+    ]
+   }
   },
   {
    "id": "47d312c4-1365-4714-ad5e-c0569bd772d9",
@@ -438,7 +605,14 @@
    "match": "Phở Tàu Bay",
    "matchId": "47d312c4-1365-4714-ad5e-c0569bd772d9",
    "pack": "hcm",
-   "checked": false
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "mytour.vn"
+    ]
+   }
   },
   {
    "id": "83d7c47b-6a06-4e96-8adb-23f9fd5d3df7",
@@ -457,7 +631,14 @@
    "match": "Phở Hòa Pasteur",
    "matchId": "83d7c47b-6a06-4e96-8adb-23f9fd5d3df7",
    "pack": "hcm",
-   "checked": false
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "vietnamnet.vn"
+    ]
+   }
   },
   {
    "id": "39178889-184d-4cee-93ec-5cbd320fe527",
@@ -476,7 +657,14 @@
    "match": "Pho Dau",
    "matchId": "39178889-184d-4cee-93ec-5cbd320fe527",
    "pack": "hcm",
-   "checked": false
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "mia.vn"
+    ]
+   }
   },
   {
    "id": "e396504d-8e3d-4986-8571-004f0bccfc4f",
@@ -501,7 +689,15 @@
    "match": "Phở Gà Bò Hương Bình",
    "matchId": "e396504d-8e3d-4986-8571-004f0bccfc4f",
    "pack": "hcm",
-   "checked": false
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "vtcnews.vn",
+     "kyluc.vn"
+    ]
+   }
   },
   {
    "id": "5dcdff53-d989-4a83-81a1-15a48f4268f5",
@@ -520,7 +716,14 @@
    "match": "Phở Cao Vân",
    "matchId": "5dcdff53-d989-4a83-81a1-15a48f4268f5",
    "pack": "hcm",
-   "checked": false
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "toplist.vn"
+    ]
+   }
   },
   {
    "id": "03de6924-6bc1-4c01-9868-b6d6fc761f5c",
@@ -539,7 +742,12 @@
    "match": "Hủ Tiếu Mì Cá Phát Mập",
    "matchId": "03de6924-6bc1-4c01-9868-b6d6fc761f5c",
    "pack": "hcm",
-   "checked": false
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "unsure",
+    "note": "Chưa thấy nguồn nào khác ghi đúng tên và số nhà này."
+   }
   },
   {
    "id": "3808979d-0ac4-4c34-b73a-51ceba47ceeb",
@@ -558,7 +766,12 @@
    "match": "Gạch Since 1988 - Signature",
    "matchId": "3808979d-0ac4-4c34-b73a-51ceba47ceeb",
    "pack": "dalat",
-   "checked": false
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "unsure",
+    "note": "Quán có nhiều chi nhánh: 41 Sương Nguyệt Ánh, Tà Nung và điểm Cam Ly này. Chưa rõ video quay ở đâu."
+   }
   },
   {
    "id": "705f1dc8-9e40-4cb3-87af-f908e9d3b55b",
@@ -577,14 +790,22 @@
    "match": "Bo To Da Chien",
    "matchId": "705f1dc8-9e40-4cb3-87af-f908e9d3b55b",
    "pack": "dalat",
-   "checked": false
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "mytour.vn"
+    ],
+    "note": "Có một đánh giá trên Foody ghi đường Điện Biên Phủ."
+   }
   },
   {
    "id": "66e04529-a253-4df8-81c3-64b4eac7e651",
    "name": "Bún Bò Huế Thiên Trang 2",
-   "address": "1B Đường Hồ Tùng Mậu",
-   "lat": 11.93699,
-   "lng": 108.44606,
+   "address": "2B Hồ Tùng Mậu",
+   "lat": 11.93652,
+   "lng": 108.44567,
    "videos": [
     {
      "videoId": "JaYdZSLDClw",
@@ -593,10 +814,20 @@
      "published": "2025-11-09"
     }
    ],
-   "match": "Bún Bò Huế Thiên Trang 2",
-   "matchId": "66e04529-a253-4df8-81c3-64b4eac7e651",
+   "match": "Bun Bo Thien Trang Da Lat",
+   "matchId": "99a17c12-d67f-4cf9-847d-63847790d180",
    "pack": "dalat",
-   "checked": false
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "facebook.com",
+     "foody.vn"
+    ],
+    "movedM": 67,
+    "coordFrom": "99a17c12-d67f-4cf9-847d-63847790d180"
+   }
   },
   {
    "id": "33f9eb4a-626f-46b6-aa98-a2125e96d864",
@@ -615,7 +846,14 @@
    "match": "Quán Cao Nguyên",
    "matchId": "33f9eb4a-626f-46b6-aa98-a2125e96d864",
    "pack": "dalat",
-   "checked": false
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "caonguyenquandalat.net"
+    ]
+   }
   },
   {
    "id": "d2dbac49-15b9-4796-aeee-bb1ca0ae4701",
@@ -634,14 +872,21 @@
    "match": "Phở Bò Nam Quang -Hoàng Diệu",
    "matchId": "d2dbac49-15b9-4796-aeee-bb1ca0ae4701",
    "pack": "dalat",
-   "checked": false
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "facebook.com"
+    ]
+   }
   },
   {
    "id": "cd46856b-a20e-410d-90c6-8753f937c2e8",
    "name": "Cơm tấm Nguyễn Văn Cừ",
-   "address": "74A3, Nguyễn Văn Cừ",
-   "lat": 10.75944,
-   "lng": 106.68394,
+   "address": "74 Nguyễn Văn Cừ, Quận 1",
+   "lat": 10.75682,
+   "lng": 106.68515,
    "videos": [
     {
      "videoId": "gf0XOD6kKYo",
@@ -656,10 +901,20 @@
      "published": "2025-03-06"
     }
    ],
-   "match": "Quán Cơm Tấm Nguyễn Văn Cừ",
-   "matchId": "cd46856b-a20e-410d-90c6-8753f937c2e8",
+   "match": "Cơm tấm 74 Nguyễn văn cừ, Nguyễn cư trinh, quận 1",
+   "matchId": "efab3296-5841-42a8-b1f9-212b6db9ee24",
    "pack": "hcm",
-   "checked": false
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "foody.vn",
+     "mia.vn"
+    ],
+    "movedM": 318,
+    "coordFrom": "efab3296-5841-42a8-b1f9-212b6db9ee24"
+   }
   },
   {
    "id": "823e9973-cf04-45e8-99a4-f2105dc5b43d",
@@ -684,7 +939,15 @@
    "match": "Cơm Tấm Ba Ghiền",
    "matchId": "823e9973-cf04-45e8-99a4-f2105dc5b43d",
    "pack": "hcm",
-   "checked": false
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "vinwonders.com",
+     "guide.michelin.com"
+    ]
+   }
   },
   {
    "id": "2f1ae892-2c59-4519-8fef-8a7828386432",
@@ -709,7 +972,14 @@
    "match": "Cơm Tấm Ba Há",
    "matchId": "2f1ae892-2c59-4519-8fef-8a7828386432",
    "pack": "hcm",
-   "checked": false
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "grab.com"
+    ]
+   }
   },
   {
    "id": "30f53e7d-49e9-45e3-a25a-48cdc7528b2d",
@@ -728,7 +998,12 @@
    "match": "TiỆM CƠM ViỆT Nam",
    "matchId": "30f53e7d-49e9-45e3-a25a-48cdc7528b2d",
    "pack": "nhatrang",
-   "checked": false
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "unsure",
+    "note": "Dữ liệu mở có hai điểm cùng tên, cách nhau hơn 500 m, và còn một quán số 2."
+   }
   },
   {
    "id": "79dd7f0e-0ea8-49d3-9f29-23ccc2079ed1",
@@ -747,7 +1022,12 @@
    "match": "Hải sản Nhà Tôi",
    "matchId": "79dd7f0e-0ea8-49d3-9f29-23ccc2079ed1",
    "pack": "nhatrang",
-   "checked": false
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "unsure",
+    "note": "Có nguồn ghi 24 Ngô Quyền, có người ghi số 4 Ngô Quyền."
+   }
   },
   {
    "id": "dc20521d-2fa5-44a8-86e7-021c6bc81e5b",
@@ -766,7 +1046,15 @@
    "match": "Tiệm cơm thố Chuyên Ký",
    "matchId": "dc20521d-2fa5-44a8-86e7-021c6bc81e5b",
    "pack": "hcm",
-   "checked": false
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "guide.michelin.com",
+     "mia.vn"
+    ]
+   }
   },
   {
    "id": "1fe5e391-583d-4b17-9510-e2dde9b56d72",
@@ -785,7 +1073,14 @@
    "match": "Bếp Nhà Lục Tỉnh",
    "matchId": "1fe5e391-583d-4b17-9510-e2dde9b56d72",
    "pack": "hcm",
-   "checked": false
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "airbnb.co.uk"
+    ]
+   }
   },
   {
    "id": "b4f72f52-d855-484c-94ab-0f26dfe9b59e",
@@ -804,7 +1099,15 @@
    "match": "Nhà Hàng Tuấn & Tú",
    "matchId": "b4f72f52-d855-484c-94ab-0f26dfe9b59e",
    "pack": "hcm",
-   "checked": false
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "pasgo.vn",
+     "findglocal.com"
+    ]
+   }
   },
   {
    "id": "7be1e519-2ad6-4a34-abd2-16148361983a",
@@ -823,7 +1126,15 @@
    "match": "Bánh Mì Hòa Mã",
    "matchId": "7be1e519-2ad6-4a34-abd2-16148361983a",
    "pack": "hcm",
-   "checked": false
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "mia.vn",
+     "vinwonders.com"
+    ]
+   }
   },
   {
    "id": "4a61e381-ce41-49ae-a7ec-a04b490d870c",
@@ -842,7 +1153,15 @@
    "match": "ICOOL Nguyên Sinh",
    "matchId": "4a61e381-ce41-49ae-a7ec-a04b490d870c",
    "pack": "hcm",
-   "checked": false
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "facebook.com"
+    ],
+    "note": "Trang của quán từng báo tạm đóng để nâng cấp, nên gọi trước."
+   }
   },
   {
    "id": "73bc3fa6-e619-45a5-92ed-899c4c65d0e9",
@@ -861,7 +1180,15 @@
    "match": "Nguyên Sinh Bistro",
    "matchId": "73bc3fa6-e619-45a5-92ed-899c4c65d0e9",
    "pack": "hcm",
-   "checked": false
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "toplist.vn",
+     "mia.vn"
+    ]
+   }
   },
   {
    "id": "4a5fb1c1-1efe-47b9-a3bf-4517c24dff4c",
@@ -880,7 +1207,15 @@
    "match": "Bò Né Bà Nũi",
    "matchId": "4a5fb1c1-1efe-47b9-a3bf-4517c24dff4c",
    "pack": "hcm",
-   "checked": false
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "toplist.vn"
+    ],
+    "note": "Còn một chi nhánh ở 57A Hùng Vương, Quận 5."
+   }
   },
   {
    "id": "4b5e09a6-9f19-4cfd-8554-8b9b9feae916",
@@ -899,7 +1234,15 @@
    "match": "Banh Mi Cu Ly",
    "matchId": "4b5e09a6-9f19-4cfd-8554-8b9b9feae916",
    "pack": "hcm",
-   "checked": false
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "vnexpress.net"
+    ],
+    "note": "Có nơi ghi số 187, sát bên."
+   }
   },
   {
    "id": "ad56e691-cd85-406c-915d-2a5bc3635839",
@@ -924,7 +1267,12 @@
    "match": "Pho Ha",
    "matchId": "ad56e691-cd85-406c-915d-2a5bc3635839",
    "pack": "hcm",
-   "checked": false
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "unsure",
+    "note": "Có nguồn ghi số 31, có nguồn ghi số 19 Hải Triều. Hai số nhà gần nhau."
+   }
   },
   {
    "id": "8c568d8a-565d-415d-a722-04565821fe16",
@@ -949,7 +1297,12 @@
    "match": "Phở Hà",
    "matchId": "8c568d8a-565d-415d-a722-04565821fe16",
    "pack": "hcm",
-   "checked": false
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "unsure",
+    "note": "Đúng đường Hàm Nghi nhưng số nhà 61 chưa thấy nguồn khác xác nhận."
+   }
   },
   {
    "id": "a5d211cc-64fd-42a5-a492-604037b14992",
@@ -968,7 +1321,14 @@
    "match": "Bún Bò Huế 31",
    "matchId": "a5d211cc-64fd-42a5-a492-604037b14992",
    "pack": "hcm",
-   "checked": false
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "foody.vn"
+    ]
+   }
   },
   {
    "id": "922e8aa0-c307-471b-95ae-338a52970f99",
@@ -987,7 +1347,12 @@
    "match": "Bun Bo Hue Ut Hung",
    "matchId": "922e8aa0-c307-471b-95ae-338a52970f99",
    "pack": "hcm",
-   "checked": false
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "unsure",
+    "note": "Phần lớn nguồn ghi 109 Trần Quốc Toản, Foody ghi 6C Tú Xương, có video nói đã dời sang 106 Trần Quốc Toản."
+   }
   },
   {
    "id": "39816ba3-2a44-440d-ba88-63c510ca03a5",
@@ -1006,7 +1371,12 @@
    "match": "Cơm Sạch Bà Liên",
    "matchId": "39816ba3-2a44-440d-ba88-63c510ca03a5",
    "pack": "halong",
-   "checked": false
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "unsure",
+    "note": "Các nguồn chỉ ghi phố Phan Chu Trinh, Bãi Cháy, không có số nhà."
+   }
   },
   {
    "id": "92ed9717-ce41-4e8f-ab25-52e369cd88be",
@@ -1025,7 +1395,15 @@
    "match": "Nha Hang Hong Hanh 3",
    "matchId": "92ed9717-ce41-4e8f-ab25-52e369cd88be",
    "pack": "halong",
-   "checked": false
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "foody.vn",
+     "mia.vn"
+    ]
+   }
   },
   {
    "id": "ac3d75c1-317d-476d-9d74-4e4222e28540",
@@ -1044,7 +1422,15 @@
    "match": "Hủ Tiếu Mì Cật",
    "matchId": "ac3d75c1-317d-476d-9d74-4e4222e28540",
    "pack": "hcm",
-   "checked": false
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "mia.vn",
+     "eatingsaigon.com"
+    ]
+   }
   },
   {
    "id": "15209db0-0a10-43fa-804f-6a47105aa765",
@@ -1063,7 +1449,15 @@
    "match": "Hủ tiếu mì Nam Lợi",
    "matchId": "15209db0-0a10-43fa-804f-6a47105aa765",
    "pack": "hcm",
-   "checked": false
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "grab.com",
+     "vietnamnet.vn"
+    ]
+   }
   },
   {
    "id": "2f488cfd-3f0a-40d0-a65a-5ba557245abc",
@@ -1082,7 +1476,15 @@
    "match": "Bún Bò Huế O Phượng",
    "matchId": "2f488cfd-3f0a-40d0-a65a-5ba557245abc",
    "pack": "hue",
-   "checked": false
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "restaurantguru.com",
+     "wanderlog.com"
+    ]
+   }
   },
   {
    "id": "7d0346b0-a5c1-4b09-b8aa-a8f64ee658ec",
@@ -1101,7 +1503,14 @@
    "match": "Quán Cơm Chị Tẹo",
    "matchId": "7d0346b0-a5c1-4b09-b8aa-a8f64ee658ec",
    "pack": "hue",
-   "checked": false
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "vinpearl.com"
+    ]
+   }
   },
   {
    "id": "463c7ec7-1db6-4499-943a-f5ff8e2b773f",
@@ -1120,7 +1529,16 @@
    "match": "Cơm Gà Hồng Ngọc",
    "matchId": "463c7ec7-1db6-4499-943a-f5ff8e2b773f",
    "pack": "danang",
-   "checked": false
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "mia.vn",
+     "vinwonders.com",
+     "foody.vn"
+    ]
+   }
   },
   {
    "id": "9bec5cdd-9b68-41ad-bdb7-3a91b4be542a",
@@ -1139,7 +1557,15 @@
    "match": "Bún bò Huế bà Diệu - 17 Trần Tống, Đà nẵng",
    "matchId": "9bec5cdd-9b68-41ad-bdb7-3a91b4be542a",
    "pack": "danang",
-   "checked": false
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "guide.michelin.com"
+    ],
+    "note": "Còn một cơ sở ở 02 Trường Thi 1."
+   }
   }
  ],
  "unplaced": [
