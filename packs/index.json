@@ -1,0 +1,362 @@
+{
+ "version": "2026-12-16",
+ "packs": [
+  {
+   "id": "vn",
+   "name": "Trục đường toàn quốc",
+   "bbox": [
+    102.0,
+    8.3,
+    109.6,
+    23.5
+   ],
+   "national": true,
+   "files": [
+    {
+     "name": "vn.pmtiles",
+     "size": 8601381
+    },
+    {
+     "name": "vn.graph.gz",
+     "size": 5711495
+    }
+   ]
+  },
+  {
+   "id": "hcm",
+   "name": "TP. Hồ Chí Minh",
+   "bbox": [
+    106.55,
+    10.68,
+    106.88,
+    10.92
+   ],
+   "files": [
+    {
+     "name": "hcm.pmtiles",
+     "size": 5677730
+    },
+    {
+     "name": "hcm.graph.gz",
+     "size": 3645637
+    },
+    {
+     "name": "hcm.food.json.gz",
+     "size": 2347520
+    }
+   ]
+  },
+  {
+   "id": "hanoi",
+   "name": "Hà Nội",
+   "bbox": [
+    105.72,
+    20.93,
+    105.95,
+    21.12
+   ],
+   "files": [
+    {
+     "name": "hanoi.pmtiles",
+     "size": 3518506
+    },
+    {
+     "name": "hanoi.graph.gz",
+     "size": 2344346
+    },
+    {
+     "name": "hanoi.food.json.gz",
+     "size": 1539545
+    }
+   ]
+  },
+  {
+   "id": "danang",
+   "name": "Đà Nẵng – Hội An",
+   "bbox": [
+    108.1,
+    15.85,
+    108.42,
+    16.15
+   ],
+   "files": [
+    {
+     "name": "danang.pmtiles",
+     "size": 1886723
+    },
+    {
+     "name": "danang.graph.gz",
+     "size": 1079604
+    },
+    {
+     "name": "danang.food.json.gz",
+     "size": 614379
+    }
+   ]
+  },
+  {
+   "id": "hue",
+   "name": "Huế",
+   "bbox": [
+    107.5,
+    16.38,
+    107.68,
+    16.52
+   ],
+   "files": [
+    {
+     "name": "hue.pmtiles",
+     "size": 675184
+    },
+    {
+     "name": "hue.graph.gz",
+     "size": 380665
+    },
+    {
+     "name": "hue.food.json.gz",
+     "size": 152730
+    }
+   ]
+  },
+  {
+   "id": "haiphong",
+   "name": "Hải Phòng",
+   "bbox": [
+    106.6,
+    20.78,
+    106.8,
+    20.92
+   ],
+   "files": [
+    {
+     "name": "haiphong.pmtiles",
+     "size": 783762
+    },
+    {
+     "name": "haiphong.graph.gz",
+     "size": 535646
+    },
+    {
+     "name": "haiphong.food.json.gz",
+     "size": 200968
+    }
+   ]
+  },
+  {
+   "id": "halong",
+   "name": "Hạ Long",
+   "bbox": [
+    106.95,
+    20.92,
+    107.15,
+    21.0
+   ],
+   "files": [
+    {
+     "name": "halong.pmtiles",
+     "size": 377353
+    },
+    {
+     "name": "halong.graph.gz",
+     "size": 223023
+    },
+    {
+     "name": "halong.food.json.gz",
+     "size": 85660
+    }
+   ]
+  },
+  {
+   "id": "ninhbinh",
+   "name": "Ninh Bình",
+   "bbox": [
+    105.88,
+    20.2,
+    106.02,
+    20.3
+   ],
+   "files": [
+    {
+     "name": "ninhbinh.pmtiles",
+     "size": 334894
+    },
+    {
+     "name": "ninhbinh.graph.gz",
+     "size": 168738
+    },
+    {
+     "name": "ninhbinh.food.json.gz",
+     "size": 48829
+    }
+   ]
+  },
+  {
+   "id": "quynhon",
+   "name": "Quy Nhơn",
+   "bbox": [
+    109.15,
+    13.7,
+    109.3,
+    13.85
+   ],
+   "files": [
+    {
+     "name": "quynhon.pmtiles",
+     "size": 383243
+    },
+    {
+     "name": "quynhon.graph.gz",
+     "size": 226649
+    },
+    {
+     "name": "quynhon.food.json.gz",
+     "size": 88287
+    }
+   ]
+  },
+  {
+   "id": "nhatrang",
+   "name": "Nha Trang",
+   "bbox": [
+    109.13,
+    12.18,
+    109.26,
+    12.32
+   ],
+   "files": [
+    {
+     "name": "nhatrang.pmtiles",
+     "size": 455120
+    },
+    {
+     "name": "nhatrang.graph.gz",
+     "size": 282276
+    },
+    {
+     "name": "nhatrang.food.json.gz",
+     "size": 208621
+    }
+   ]
+  },
+  {
+   "id": "buonmathuot",
+   "name": "Buôn Ma Thuột",
+   "bbox": [
+    108.0,
+    12.62,
+    108.12,
+    12.73
+   ],
+   "files": [
+    {
+     "name": "buonmathuot.pmtiles",
+     "size": 342720
+    },
+    {
+     "name": "buonmathuot.graph.gz",
+     "size": 191456
+    },
+    {
+     "name": "buonmathuot.food.json.gz",
+     "size": 117905
+    }
+   ]
+  },
+  {
+   "id": "dalat",
+   "name": "Đà Lạt",
+   "bbox": [
+    108.38,
+    11.88,
+    108.52,
+    12.0
+   ],
+   "files": [
+    {
+     "name": "dalat.pmtiles",
+     "size": 314471
+    },
+    {
+     "name": "dalat.graph.gz",
+     "size": 215080
+    },
+    {
+     "name": "dalat.food.json.gz",
+     "size": 187296
+    }
+   ]
+  },
+  {
+   "id": "vungtau",
+   "name": "Vũng Tàu",
+   "bbox": [
+    107.05,
+    10.32,
+    107.28,
+    10.45
+   ],
+   "files": [
+    {
+     "name": "vungtau.pmtiles",
+     "size": 548452
+    },
+    {
+     "name": "vungtau.graph.gz",
+     "size": 253354
+    },
+    {
+     "name": "vungtau.food.json.gz",
+     "size": 129843
+    }
+   ]
+  },
+  {
+   "id": "cantho",
+   "name": "Cần Thơ",
+   "bbox": [
+    105.68,
+    9.98,
+    105.84,
+    10.1
+   ],
+   "files": [
+    {
+     "name": "cantho.pmtiles",
+     "size": 528646
+    },
+    {
+     "name": "cantho.graph.gz",
+     "size": 247422
+    },
+    {
+     "name": "cantho.food.json.gz",
+     "size": 181147
+    }
+   ]
+  },
+  {
+   "id": "phuquoc",
+   "name": "Phú Quốc",
+   "bbox": [
+    103.83,
+    10.0,
+    104.1,
+    10.42
+   ],
+   "files": [
+    {
+     "name": "phuquoc.pmtiles",
+     "size": 469115
+    },
+    {
+     "name": "phuquoc.graph.gz",
+     "size": 256357
+    },
+    {
+     "name": "phuquoc.food.json.gz",
+     "size": 72657
+    }
+   ]
+  }
+ ]
+}
