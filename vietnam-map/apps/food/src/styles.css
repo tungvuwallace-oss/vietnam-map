@@ -102,3 +102,4 @@ fieldset { margin: 12px 0 0; padding: 0; border: 0; } legend { padding: 0 0 6px;
   .nav-banner { left: 424px; right: auto; width: 380px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+.install { margin: 12px 0; } .install p { margin: 0 0 10px; }

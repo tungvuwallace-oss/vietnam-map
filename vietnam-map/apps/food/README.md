@@ -12,6 +12,10 @@ npm test -w @vnmap/food
 
 Đưa `dist/` lên bất kỳ nơi chứa web tĩnh nào có **HTTPS** và hỗ trợ **Range request**. GPS và chế độ offline chỉ chạy trên HTTPS (hoặc localhost).
 
+Bản thử nằm ở nhánh `gh-pages`, chỉ chứa `dist/` và file `.nojekyll` (GitHub Pages: Settings → Pages → `gh-pages`, thư mục gốc). `index.html` có thẻ `noindex` cho đến khi lớp ranh giới được duyệt.
+
+iPhone, iPad: mở bằng Safari → Chia sẻ → Thêm vào MH chính. Chưa có bản App Store.
+
 ## Dữ liệu
 
 | File | Nội dung |

@@ -12,6 +12,7 @@ import { summaries, sync, type Summary } from './lib/reviews';
 import { dishOf } from './lib/dish';
 import { AddForm, FoodRow, PacksPanel, PickCard, RouteCard } from './components';
 import { PlaceCard } from './PlaceCard';
+import { InstallHint } from './InstallHint';
 import { useNavigation } from './useNavigation';
 
 export interface Spot { id: string; name: string; address: string; lng: number; lat: number; group?: Group; dish?: string; pick?: Pick }
@@ -310,6 +311,7 @@ export function App() {
               </ul>
             ) : (
               <>
+                <InstallHint />
                 {group !== 'video' && (
                   <section>
                     <header><h2>Quanh bạn</h2>{!me && <button className="primary" onClick={() => geo.current?.trigger()}>Bật định vị</button>}</header>
