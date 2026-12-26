@@ -108,6 +108,7 @@ test('xếp đánh giá: mới nhất đứng đầu, cao nhất, thấp nhất,
 
 test('quán trong video: kết quả soát vị trí đủ căn cứ và app nói đúng mức', () => {
   const { items } = JSON.parse(readFileSync(new URL('../../public/picks.json', import.meta.url), 'utf8')) as { items: Pick[] };
+  assert.equal(new Set(items.map((p) => p.id)).size, items.length);
   for (const p of items) {
     assert.ok(p.audit, p.name);
     assert.ok(p.audit.status === 'ok' ? p.audit.sources?.length : p.audit.note, p.name);

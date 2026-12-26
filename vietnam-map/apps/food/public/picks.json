@@ -1596,6 +1596,826 @@
     ],
     "note": "Còn một cơ sở ở 02 Trường Thi 1."
    }
+  },
+  {
+   "id": "c5e2ba57-a391-46c2-a76e-67fe56ced853",
+   "name": "Hẻm Đậu - Bún Đậu Mắm Tôm",
+   "address": "140E Lý Chính Thắng",
+   "lat": 10.78716,
+   "lng": 106.68471,
+   "videos": [
+    {
+     "videoId": "mDwENhzMYrA",
+     "videoTitle": "Quán Ăn Ngon Phường Xuân Hoà",
+     "startS": 874,
+     "published": "2026-11-26"
+    },
+    {
+     "videoId": "DkVUBtE9wSM",
+     "videoTitle": "Đi Ăn Bún Đậu Mắm Tôm Ở Sài Gòn",
+     "startS": 270,
+     "published": "2026-11-29"
+    }
+   ],
+   "match": "Bún Đậu Mắm Tôm",
+   "matchId": "c5e2ba57-a391-46c2-a76e-67fe56ced853",
+   "pack": "hcm",
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "toplist.vn",
+     "greensm.com"
+    ],
+    "coordFrom": "c5e2ba57-a391-46c2-a76e-67fe56ced853"
+   }
+  },
+  {
+   "id": "d7a8185e-8253-438b-91cb-cdb216a69920",
+   "name": "Phở Miến Gà Kỳ Đồng",
+   "address": "14/5 Bis Kỳ Đồng",
+   "lat": 10.78393,
+   "lng": 106.68197,
+   "videos": [
+    {
+     "videoId": "arQ356dXzKU",
+     "videoTitle": "Các Quán Phở Gà Ngon ở Sài Gòn #1",
+     "startS": 814,
+     "published": "2024-11-21"
+    }
+   ],
+   "match": "Miến Gà Kỳ Đồng",
+   "matchId": "d7a8185e-8253-438b-91cb-cdb216a69920",
+   "pack": "hcm",
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "guide.michelin.com",
+     "mia.vn"
+    ],
+    "note": "Quán nằm trong hẻm.",
+    "coordFrom": "d7a8185e-8253-438b-91cb-cdb216a69920"
+   }
+  },
+  {
+   "id": "video-z6pShQlYbX8-974",
+   "name": "Cơm Niêu Thiên Lý Sala",
+   "address": "72 Nguyễn Cơ Thạch, khu Sala",
+   "lat": 10.77024,
+   "lng": 106.72452,
+   "videos": [
+    {
+     "videoId": "z6pShQlYbX8",
+     "videoTitle": "Tổng Hợp Các Quán Ăn Trưa Saigon #2",
+     "startS": 974,
+     "published": "2025-02-20"
+    }
+   ],
+   "pack": "hcm",
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "foody.vn",
+     "vinwonders.com"
+    ],
+    "note": "Ghim đặt theo số nhà của cả khối nhà, quán có thể lệch vài chục mét.",
+    "coordFrom": "cf543a32-2565-4e51-a6ec-7ffb24e55f4c"
+   }
+  },
+  {
+   "id": "ea918e6e-e9da-4116-a504-590e311312df",
+   "name": "Mì Khô Quảng Châu",
+   "address": "133 Nguyễn Hữu Cầu",
+   "lat": 10.78969,
+   "lng": 106.69016,
+   "videos": [
+    {
+     "videoId": "rBMT78vK8FY",
+     "videoTitle": "Hủ Tiếu Mì Ngon Mới Biết",
+     "startS": 543,
+     "published": "2026-12-20"
+    }
+   ],
+   "match": "Mì Khô Quảng Châu",
+   "matchId": "ea918e6e-e9da-4116-a504-590e311312df",
+   "pack": "hcm",
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "foody.vn"
+    ],
+    "note": "Nguồn chỉ xác nhận tên đường.",
+    "coordFrom": "ea918e6e-e9da-4116-a504-590e311312df"
+   }
+  },
+  {
+   "id": "677f2be0-a28b-4309-a9b3-67f2cf624fea",
+   "name": "Cháo Lòng Dì Tư Sài Gòn",
+   "address": "187 Cô Giang",
+   "lat": 10.7616,
+   "lng": 106.69327,
+   "videos": [
+    {
+     "videoId": "yeYZmKAFvQA",
+     "videoTitle": "Foodtour Món Ngon Trên Đường Cô Giang",
+     "startS": 15,
+     "published": "2026-12-03"
+    }
+   ],
+   "match": "Cháo lòng Dì Tư Sài Gòn - Bánh Mì Chảo 187",
+   "matchId": "677f2be0-a28b-4309-a9b3-67f2cf624fea",
+   "pack": "hcm",
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "mytour.vn"
+    ],
+    "coordFrom": "677f2be0-a28b-4309-a9b3-67f2cf624fea"
+   }
+  },
+  {
+   "id": "6c0999bb-c9d8-4afe-9096-6fa395865a1a",
+   "name": "Bánh Cuốn Tây Hồ",
+   "address": "127 Đinh Tiên Hoàng",
+   "lat": 10.79071,
+   "lng": 106.69695,
+   "videos": [
+    {
+     "videoId": "JObB2-BHTz4",
+     "videoTitle": "Bánh Cuốn Tây Hồ",
+     "startS": 0,
+     "published": "2026-11-26"
+    }
+   ],
+   "match": "Bánh Cuốn Tây Hồ 127",
+   "matchId": "6c0999bb-c9d8-4afe-9096-6fa395865a1a",
+   "pack": "hcm",
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "mia.vn",
+     "baomoi.com"
+    ],
+    "note": "Quán có nhiều chi nhánh, đây là địa chỉ được nhắc nhiều nhất.",
+    "coordFrom": "6c0999bb-c9d8-4afe-9096-6fa395865a1a"
+   }
+  },
+  {
+   "id": "0eaf9cc9-466b-4e42-ae71-16f491a67b51",
+   "name": "Hàng Dương Quán",
+   "address": "32-34 Ngô Đức Kế",
+   "lat": 10.77357,
+   "lng": 106.70544,
+   "videos": [
+    {
+     "videoId": "4CY5rIwrTaQ",
+     "videoTitle": "3 Quán Lai Rai Ở Sài Gòn",
+     "startS": 421,
+     "published": "2026-11-19"
+    }
+   ],
+   "match": "Hàng Dương Quán",
+   "matchId": "0eaf9cc9-466b-4e42-ae71-16f491a67b51",
+   "pack": "hcm",
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "toplist.vn",
+     "mytour.vn"
+    ],
+    "note": "Quán còn chi nhánh ở Quận 4 và Quận 7.",
+    "coordFrom": "0eaf9cc9-466b-4e42-ae71-16f491a67b51"
+   }
+  },
+  {
+   "id": "72bfea1e-ebc7-4f94-beba-bfc799bce875",
+   "name": "Bún Mắm Phượng",
+   "address": "Hẻm 251 Nguyễn Thiện Thuật",
+   "lat": 10.76843,
+   "lng": 106.67754,
+   "videos": [
+    {
+     "videoId": "yTWf0WNEE_8",
+     "videoTitle": "Ăn Gì Khu Nguyễn Thiện Thuật Quận 3?",
+     "startS": 235,
+     "published": "2026-11-15"
+    }
+   ],
+   "match": "Bún Mắm Phượng",
+   "matchId": "72bfea1e-ebc7-4f94-beba-bfc799bce875",
+   "pack": "hcm",
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "toplist.vn",
+     "mytour.vn"
+    ],
+    "coordFrom": "72bfea1e-ebc7-4f94-beba-bfc799bce875"
+   }
+  },
+  {
+   "id": "47d09e97-9fcf-426f-be60-9122b8bb3dcf",
+   "name": "Lẩu Dê Huê Ký Mì Gia",
+   "address": "59C Thuận Kiều",
+   "lat": 10.75717,
+   "lng": 106.65823,
+   "videos": [
+    {
+     "videoId": "bvF25RB8o6I",
+     "videoTitle": "Lẩu Dê Huê Ký Mì Gia",
+     "startS": 0,
+     "published": "2026-11-12"
+    }
+   ],
+   "match": "Huê Ký Mì Gia",
+   "matchId": "47d09e97-9fcf-426f-be60-9122b8bb3dcf",
+   "pack": "hcm",
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "foody.vn"
+    ],
+    "note": "Nguồn chỉ xác nhận tên đường.",
+    "coordFrom": "47d09e97-9fcf-426f-be60-9122b8bb3dcf"
+   }
+  },
+  {
+   "id": "37b09623-3506-48bf-8bd2-acf6b709fe64",
+   "name": "Miến Lươn Thanh Thảo",
+   "address": "176/13 Lý Tự Trọng",
+   "lat": 10.77325,
+   "lng": 106.69547,
+   "videos": [
+    {
+     "videoId": "TPG_7529QR0",
+     "videoTitle": "Món Lươn Ngon Tại Sài Gòn",
+     "startS": 1015,
+     "published": "2026-11-08"
+    }
+   ],
+   "match": "Hộ kinh doanh quán ăn miến lươn Thanh Thảo",
+   "matchId": "37b09623-3506-48bf-8bd2-acf6b709fe64",
+   "pack": "hcm",
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "foody.vn"
+    ],
+    "note": "Nguồn xác nhận quán trong hẻm đường Lý Tự Trọng, không ghi số nhà.",
+    "coordFrom": "37b09623-3506-48bf-8bd2-acf6b709fe64"
+   }
+  },
+  {
+   "id": "3645d9e0-64b5-4594-b0bd-2161452502cd",
+   "name": "Phở Lệ",
+   "address": "413-415 Nguyễn Trãi, Quận 5",
+   "lat": 10.75533,
+   "lng": 106.67349,
+   "videos": [
+    {
+     "videoId": "I3ejA_w9UeY",
+     "videoTitle": "Phở Tàu Bay - Phở lâu đời TPHCM",
+     "startS": 1062,
+     "published": "2025-11-26"
+    }
+   ],
+   "match": "Pho Le",
+   "matchId": "3645d9e0-64b5-4594-b0bd-2161452502cd",
+   "pack": "hcm",
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "guide.michelin.com",
+     "mia.vn"
+    ],
+    "note": "Còn chi nhánh ở 303-305 Võ Văn Tần, Quận 3.",
+    "coordFrom": "3645d9e0-64b5-4594-b0bd-2161452502cd"
+   }
+  },
+  {
+   "id": "d17e4a4e-d329-47ac-bd71-a691f72f3524",
+   "name": "Mì Chú Sè",
+   "address": "52 Calmette",
+   "lat": 10.76724,
+   "lng": 106.69975,
+   "videos": [
+    {
+     "videoId": "US-WzAlkVtc",
+     "videoTitle": "Mì Phát Mập - 80 Năm tại Quận 1",
+     "startS": 281,
+     "published": "2025-11-19"
+    }
+   ],
+   "match": "Hu Tieu Mi Chu Se",
+   "matchId": "d17e4a4e-d329-47ac-bd71-a691f72f3524",
+   "pack": "hcm",
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "saigoneer.com"
+    ],
+    "note": "Còn một quán cùng tên trên đường Hoàng Diệu, Quận 4.",
+    "coordFrom": "d17e4a4e-d329-47ac-bd71-a691f72f3524"
+   }
+  },
+  {
+   "id": "6a59bb46-0764-43da-83ee-ea79d7fd0072",
+   "name": "Cơm tấm Thuỷ",
+   "address": "7/10 Hải Thượng",
+   "lat": 11.94405,
+   "lng": 108.42995,
+   "videos": [
+    {
+     "videoId": "JaYdZSLDClw",
+     "videoTitle": "Quán Ngon Đà Lạt Mùa Mưa",
+     "startS": 144,
+     "published": "2025-11-09"
+    }
+   ],
+   "match": "Cơm tấm Thủy",
+   "matchId": "6a59bb46-0764-43da-83ee-ea79d7fd0072",
+   "pack": "dalat",
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "mytour.vn"
+    ],
+    "note": "Quán nằm trong hẻm.",
+    "coordFrom": "6a59bb46-0764-43da-83ee-ea79d7fd0072"
+   }
+  },
+  {
+   "id": "5e8a085d-c762-4069-9323-b5da88e381a6",
+   "name": "Cơm tấm 419",
+   "address": "419 An Dương Vương",
+   "lat": 10.75848,
+   "lng": 106.67693,
+   "videos": [
+    {
+     "videoId": "gf0XOD6kKYo",
+     "videoTitle": "Cơm tấm Nguyễn Văn Cừ",
+     "startS": 746,
+     "published": "2025-09-13"
+    }
+   ],
+   "match": "Cơm Tấm 419",
+   "matchId": "5e8a085d-c762-4069-9323-b5da88e381a6",
+   "pack": "hcm",
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "mytour.vn"
+    ],
+    "coordFrom": "5e8a085d-c762-4069-9323-b5da88e381a6"
+   }
+  },
+  {
+   "id": "e745e242-80d5-4e48-81b0-2850989a799a",
+   "name": "Quán Góc Huế",
+   "address": "41 Kỳ Đồng, Quận 3",
+   "lat": 10.78046,
+   "lng": 106.68113,
+   "videos": [
+    {
+     "videoId": "z6pShQlYbX8",
+     "videoTitle": "Tổng Hợp Các Quán Ăn Trưa Saigon #2",
+     "startS": 360,
+     "published": "2025-02-20"
+    }
+   ],
+   "match": "Góc Huế",
+   "matchId": "e745e242-80d5-4e48-81b0-2850989a799a",
+   "pack": "hcm",
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "mia.vn"
+    ],
+    "coordFrom": "e745e242-80d5-4e48-81b0-2850989a799a"
+   }
+  },
+  {
+   "id": "7e5c14e6-1186-4e0c-afa3-196c72d7734b",
+   "name": "Tân Hải Vân",
+   "address": "158-164 Nguyễn Trãi, Quận 1",
+   "lat": 10.76934,
+   "lng": 106.69035,
+   "videos": [
+    {
+     "videoId": "BvOpOqU84JE",
+     "videoTitle": "Các Quán Ăn Xuyên Đêm Tại Sài Gòn #1",
+     "startS": 477,
+     "published": "2025-01-12"
+    }
+   ],
+   "match": "Nhà hàng Tân Hải Vân",
+   "matchId": "7e5c14e6-1186-4e0c-afa3-196c72d7734b",
+   "pack": "hcm",
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "grab.com"
+    ],
+    "coordFrom": "7e5c14e6-1186-4e0c-afa3-196c72d7734b"
+   }
+  },
+  {
+   "id": "4b0e4016-3bbe-4e13-a17d-6a24f32f63d9",
+   "name": "Bún cù kỳ Hường Béo",
+   "address": "20 Tấn Mài",
+   "lat": 20.95737,
+   "lng": 107.02215,
+   "videos": [
+    {
+     "videoId": "2kD4t0oVCZc",
+     "videoTitle": "Foodtour Hạ Long - Quảng Ninh #1",
+     "startS": 285,
+     "published": "2024-12-08"
+    }
+   ],
+   "match": "Bún Cù Kỳ Hường Béo",
+   "matchId": "4b0e4016-3bbe-4e13-a17d-6a24f32f63d9",
+   "pack": "halong",
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "vinwonders.com",
+     "mia.vn"
+    ],
+    "note": "Có nguồn ghi số 10-56 Tấn Mài.",
+    "coordFrom": "4b0e4016-3bbe-4e13-a17d-6a24f32f63d9"
+   }
+  },
+  {
+   "id": "e8a8c152-bfd0-4555-ba1d-54464291ed31",
+   "name": "Phở gà Cát Tường",
+   "address": "63 Thủ Khoa Huân",
+   "lat": 10.77455,
+   "lng": 106.69653,
+   "videos": [
+    {
+     "videoId": "arQ356dXzKU",
+     "videoTitle": "Các Quán Phở Gà Ngon ở Sài Gòn #1",
+     "startS": 246,
+     "published": "2024-11-21"
+    }
+   ],
+   "match": "Phuong Cat Tuong",
+   "matchId": "e8a8c152-bfd0-4555-ba1d-54464291ed31",
+   "pack": "hcm",
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "saigoneer.com"
+    ],
+    "note": "Nguồn ghi số 69, cách vài căn.",
+    "coordFrom": "e8a8c152-bfd0-4555-ba1d-54464291ed31"
+   }
+  },
+  {
+   "id": "66b8a6a7-1010-4d9c-a87a-9a818612663b",
+   "name": "Phở gà Mai Xuân Cảnh",
+   "address": "57 Nguyễn Du",
+   "lat": 10.77944,
+   "lng": 106.70025,
+   "videos": [
+    {
+     "videoId": "arQ356dXzKU",
+     "videoTitle": "Các Quán Phở Gà Ngon ở Sài Gòn #1",
+     "startS": 1145,
+     "published": "2024-11-21"
+    }
+   ],
+   "match": "Mai Xuân Cảnh",
+   "matchId": "66b8a6a7-1010-4d9c-a87a-9a818612663b",
+   "pack": "hcm",
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "mytour.vn"
+    ],
+    "note": "Nguồn chỉ xác nhận tên đường.",
+    "coordFrom": "66b8a6a7-1010-4d9c-a87a-9a818612663b"
+   }
+  },
+  {
+   "id": "9a42dfaa-4f13-40a5-b16e-e36c36d5bc58",
+   "name": "Lương Ký Mì Gia - Mì vịt tiềm",
+   "address": "1 Huỳnh Mẫn Đạt, Bình Thạnh",
+   "lat": 10.79187,
+   "lng": 106.70897,
+   "videos": [
+    {
+     "videoId": "mHxTm0NRvj0",
+     "videoTitle": "Các quán Mì ngon tại Sài Gòn #1",
+     "startS": 29,
+     "published": "2024-10-20"
+    }
+   ],
+   "match": "Lương Ký Mì Gia",
+   "matchId": "9a42dfaa-4f13-40a5-b16e-e36c36d5bc58",
+   "pack": "hcm",
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "vnexpress.net",
+     "vinwonders.com"
+    ],
+    "coordFrom": "9a42dfaa-4f13-40a5-b16e-e36c36d5bc58"
+   }
+  },
+  {
+   "id": "4eec6bf8-5eb6-42db-bcd6-94b194b5276f",
+   "name": "Bún bò Bà Gái",
+   "address": "11A Hà Nội",
+   "lat": 16.46388,
+   "lng": 107.58958,
+   "videos": [
+    {
+     "videoId": "me_EMivMwWA",
+     "videoTitle": "Foodtour Huế cùng Đạo Diễn Nguyễn Quang Dũng #1",
+     "startS": 229,
+     "published": "2024-10-03"
+    }
+   ],
+   "match": "Bà Gái",
+   "matchId": "4eec6bf8-5eb6-42db-bcd6-94b194b5276f",
+   "pack": "hue",
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "vinwonders.com",
+     "foody.vn"
+    ],
+    "coordFrom": "4eec6bf8-5eb6-42db-bcd6-94b194b5276f"
+   }
+  },
+  {
+   "id": "f4efefe2-5c00-443c-911e-9e5cd27b3277",
+   "name": "Nhà hàng Cơm Sen",
+   "address": "5 Trần Anh Liên",
+   "lat": 16.46193,
+   "lng": 107.60394,
+   "videos": [
+    {
+     "videoId": "me_EMivMwWA",
+     "videoTitle": "Foodtour Huế cùng Đạo Diễn Nguyễn Quang Dũng #1",
+     "startS": 647,
+     "published": "2024-10-03"
+    }
+   ],
+   "match": "Nhà Hàng Cơm Sen",
+   "matchId": "f4efefe2-5c00-443c-911e-9e5cd27b3277",
+   "pack": "hue",
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "vinwonders.com"
+    ],
+    "note": "Nguồn ghi số 4, sát bên.",
+    "coordFrom": "f4efefe2-5c00-443c-911e-9e5cd27b3277"
+   }
+  },
+  {
+   "id": "ddebe410-54e5-4bbb-a4e0-c2c69fe1756a",
+   "name": "Bún bò Bà Phước",
+   "address": "244 Hùng Vương",
+   "lat": 16.06776,
+   "lng": 108.21623,
+   "videos": [
+    {
+     "videoId": "ODbxTWI4FAQ",
+     "videoTitle": "Foodtour Quán Ngon Đà Nẵng cùng Đạo diễn Nguyễn Quang Dũng",
+     "startS": 1010,
+     "published": "2024-09-29"
+    }
+   ],
+   "match": "Bún Bò",
+   "matchId": "ddebe410-54e5-4bbb-a4e0-c2c69fe1756a",
+   "pack": "danang",
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "vinwonders.com"
+    ],
+    "coordFrom": "ddebe410-54e5-4bbb-a4e0-c2c69fe1756a"
+   }
+  },
+  {
+   "id": "video-zI74-snPK9I-0",
+   "name": "Shang Palace",
+   "address": "Norfolk Mansion, 17-19-21 Lý Tự Trọng",
+   "lat": 10.78098,
+   "lng": 106.70403,
+   "videos": [
+    {
+     "videoId": "zI74-snPK9I",
+     "videoTitle": "Nhà Hàng Hoa Quận 1 - Shang Palace",
+     "startS": 0,
+     "published": "2026-11-11"
+    }
+   ],
+   "pack": "hcm",
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "unsure",
+    "note": "Địa chỉ lấy từ một trang năm 2016, ghim đặt theo số nhà.",
+    "coordFrom": "6d3a2828-0585-4d72-839d-a5809fe892a6"
+   }
+  },
+  {
+   "id": "video-2kD4t0oVCZc-32",
+   "name": "Bánh cuốn mực Gốc Bàng",
+   "address": "Ngõ 1 phố Nhà Hát, Hồng Gai",
+   "lat": 20.95085,
+   "lng": 107.07974,
+   "videos": [
+    {
+     "videoId": "2kD4t0oVCZc",
+     "videoTitle": "Foodtour Hạ Long - Quảng Ninh #1",
+     "startS": 32,
+     "published": "2024-12-08"
+    }
+   ],
+   "pack": "halong",
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "unsure",
+    "note": "Nhiều nguồn ghi đúng ngõ này nhưng chưa rõ vị trí trong ngõ, ghim đặt ở đầu ngõ.",
+    "coordFrom": "543e71fc-1670-455e-a677-5a7f064985b7"
+   }
+  },
+  {
+   "id": "e8ab6d89-d29e-4a00-892c-ca917be7d39b",
+   "name": "Tiệm Ăn Mỹ Vị",
+   "address": "35 Ký Con",
+   "lat": 10.76614,
+   "lng": 106.69937,
+   "videos": [
+    {
+     "videoId": "Bn1IBTFaOC4",
+     "videoTitle": "Món Ngon Trên Đường Ký Con",
+     "startS": 480,
+     "published": "2026-12-17"
+    }
+   ],
+   "match": "Tiệm Ăn Mỹ Vị",
+   "matchId": "e8ab6d89-d29e-4a00-892c-ca917be7d39b",
+   "pack": "hcm",
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "unsure",
+    "note": "Khớp tên và đường Ký Con trong tiêu đề video, chưa có nguồn khác xác nhận.",
+    "coordFrom": "e8ab6d89-d29e-4a00-892c-ca917be7d39b"
+   }
+  },
+  {
+   "id": "7d215efe-2509-4a88-a0dc-744dbc8651ae",
+   "name": "Canh bún 137 Cống Quỳnh",
+   "address": "137 Cống Quỳnh",
+   "lat": 10.76604,
+   "lng": 106.68951,
+   "videos": [
+    {
+     "videoId": "R7OWXryvUU0",
+     "videoTitle": "Quán Ăn Quanh Chợ Thái Bình",
+     "startS": 357,
+     "published": "2026-12-10"
+    }
+   ],
+   "match": "Canh Bún 137 Cống Quỳnh",
+   "matchId": "7d215efe-2509-4a88-a0dc-744dbc8651ae",
+   "pack": "hcm",
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "unsure",
+    "note": "Khớp tên và số nhà trong video, chưa có nguồn khác xác nhận.",
+    "coordFrom": "7d215efe-2509-4a88-a0dc-744dbc8651ae"
+   }
+  },
+  {
+   "id": "40240f85-2872-4492-b5c0-fcbdcc8cdd39",
+   "name": "Quán Mì Tâm Ký",
+   "address": "280 Nguyễn Thiện Thuật",
+   "lat": 10.76979,
+   "lng": 106.67783,
+   "videos": [
+    {
+     "videoId": "yTWf0WNEE_8",
+     "videoTitle": "Ăn Gì Khu Nguyễn Thiện Thuật Quận 3?",
+     "startS": 1066,
+     "published": "2026-11-15"
+    }
+   ],
+   "match": "Mì Tâm Ký",
+   "matchId": "40240f85-2872-4492-b5c0-fcbdcc8cdd39",
+   "pack": "hcm",
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "unsure",
+    "note": "Khớp tên và đường trong tiêu đề video, chưa có nguồn khác xác nhận.",
+    "coordFrom": "40240f85-2872-4492-b5c0-fcbdcc8cdd39"
+   }
+  },
+  {
+   "id": "b4d57ea8-69b8-4a30-9575-bdc31070c316",
+   "name": "Quán Dìn Ký",
+   "address": "137C Nguyễn Trãi, Quận 1",
+   "lat": 10.76934,
+   "lng": 106.69036,
+   "videos": [
+    {
+     "videoId": "BvOpOqU84JE",
+     "videoTitle": "Các Quán Ăn Xuyên Đêm Tại Sài Gòn #1",
+     "startS": 260,
+     "published": "2025-01-12"
+    }
+   ],
+   "match": "Dìn Ký",
+   "matchId": "b4d57ea8-69b8-4a30-9575-bdc31070c316",
+   "pack": "hcm",
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "unsure",
+    "note": "Quán có nhiều chi nhánh, chưa rõ video quay ở đâu.",
+    "coordFrom": "b4d57ea8-69b8-4a30-9575-bdc31070c316"
+   }
+  },
+  {
+   "id": "272c6484-e558-47a0-8da0-36084b6185d3",
+   "name": "Nhà hàng Thuận Tuấn",
+   "address": "69 Hoàng Sa",
+   "lat": 10.79221,
+   "lng": 106.70353,
+   "videos": [
+    {
+     "videoId": "IAw2pAcd3qU",
+     "videoTitle": "Món Nướng Ngon Ở Sài Gòn",
+     "startS": 1698,
+     "published": "2026-11-05"
+    }
+   ],
+   "match": "Nha Hang Thuan Tuan",
+   "matchId": "272c6484-e558-47a0-8da0-36084b6185d3",
+   "pack": "hcm",
+   "checked": false,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "unsure",
+    "note": "Foody ghi quán trong hẻm đường Nguyễn Văn Thủ, đi được từ Hoàng Sa.",
+    "coordFrom": "272c6484-e558-47a0-8da0-36084b6185d3"
+   }
   }
  ],
  "unplaced": [
@@ -1642,13 +2462,6 @@
    "published": "2026-12-20"
   },
   {
-   "name": "Mì Khô Quảng Châu",
-   "videoId": "rBMT78vK8FY",
-   "videoTitle": "Hủ Tiếu Mì Ngon Mới Biết",
-   "startS": 543,
-   "published": "2026-12-20"
-  },
-  {
    "name": "Tiệm Mì Gà Huy Ký",
    "videoId": "rBMT78vK8FY",
    "videoTitle": "Hủ Tiếu Mì Ngon Mới Biết",
@@ -1668,13 +2481,6 @@
    "videoTitle": "Hủ Tiếu Mì Ngon Mới Biết",
    "startS": 1241,
    "published": "2026-12-20"
-  },
-  {
-   "name": "Tiệm Ăn Mỹ Vị",
-   "videoId": "Bn1IBTFaOC4",
-   "videoTitle": "Món Ngon Trên Đường Ký Con",
-   "startS": 480,
-   "published": "2026-12-17"
   },
   {
    "name": "Hà Ký CN 2",
@@ -1703,13 +2509,6 @@
    "videoTitle": "Sức Khoẻ Sau Một Năm Làm Food Reviewer",
    "startS": 1318,
    "published": "2026-12-13"
-  },
-  {
-   "name": "Canh bún 137 Cống Quýnh",
-   "videoId": "R7OWXryvUU0",
-   "videoTitle": "Quán Ăn Quanh Chợ Thái Bình",
-   "startS": 357,
-   "published": "2026-12-10"
   },
   {
    "name": "Phở Vị",
@@ -1754,13 +2553,6 @@
    "published": "2026-12-06"
   },
   {
-   "name": "Cháo Lòng Dì Tư Sài Gòn",
-   "videoId": "yeYZmKAFvQA",
-   "videoTitle": "Foodtour Món Ngon Trên Đường Cô Giang",
-   "startS": 15,
-   "published": "2026-12-03"
-  },
-  {
    "name": "Hủ Tiếu Mì Phát Ký",
    "videoId": "yeYZmKAFvQA",
    "videoTitle": "Foodtour Món Ngon Trên Đường Cô Giang",
@@ -1780,13 +2572,6 @@
    "videoTitle": "Foodtour Món Ngon Trên Đường Cô Giang",
    "startS": 841,
    "published": "2026-12-03"
-  },
-  {
-   "name": "Hẻm Đậu",
-   "videoId": "DkVUBtE9wSM",
-   "videoTitle": "Đi Ăn Bún Đậu Mắm Tôm Ở Sài Gòn",
-   "startS": 270,
-   "published": "2026-11-29"
   },
   {
    "name": "Đậu Homemade - CN Thảo Điền",
@@ -1814,20 +2599,6 @@
    "videoId": "mDwENhzMYrA",
    "videoTitle": "Quán Ăn Ngon Phường Xuân Hoà",
    "startS": 324,
-   "published": "2026-11-26"
-  },
-  {
-   "name": "Hẻm đậu - Bún Đậu Mắm Tôm",
-   "videoId": "mDwENhzMYrA",
-   "videoTitle": "Quán Ăn Ngon Phường Xuân Hoà",
-   "startS": 874,
-   "published": "2026-11-26"
-  },
-  {
-   "name": "Bánh Cuốn Tây Hồ",
-   "videoId": "JObB2-BHTz4",
-   "videoTitle": "Bánh Cuốn Tây Hồ",
-   "startS": 0,
    "published": "2026-11-26"
   },
   {
@@ -1880,24 +2651,10 @@
    "published": "2026-11-19"
   },
   {
-   "name": "Hàng Dương Quán",
-   "videoId": "4CY5rIwrTaQ",
-   "videoTitle": "3 Quán Lai Rai Ở Sài Gòn",
-   "startS": 421,
-   "published": "2026-11-19"
-  },
-  {
    "name": "Hủ Tiếu Nam Vang Mì Hỷ",
    "videoId": "yTWf0WNEE_8",
    "videoTitle": "Ăn Gì Khu Nguyễn Thiện Thuật Quận 3?",
    "startS": 15,
-   "published": "2026-11-15"
-  },
-  {
-   "name": "Bún Mắm Phượng",
-   "videoId": "yTWf0WNEE_8",
-   "videoTitle": "Ăn Gì Khu Nguyễn Thiện Thuật Quận 3?",
-   "startS": 235,
    "published": "2026-11-15"
   },
   {
@@ -1912,13 +2669,6 @@
    "videoId": "yTWf0WNEE_8",
    "videoTitle": "Ăn Gì Khu Nguyễn Thiện Thuật Quận 3?",
    "startS": 642,
-   "published": "2026-11-15"
-  },
-  {
-   "name": "Quán Mì Tâm Ký",
-   "videoId": "yTWf0WNEE_8",
-   "videoTitle": "Ăn Gì Khu Nguyễn Thiện Thuật Quận 3?",
-   "startS": 1066,
    "published": "2026-11-15"
   },
   {
@@ -1964,20 +2714,6 @@
    "published": "2026-11-12"
   },
   {
-   "name": "Lẩu Dê Huê Ký Mì Gia",
-   "videoId": "bvF25RB8o6I",
-   "videoTitle": "Lẩu Dê Huê Ký Mì Gia",
-   "startS": 0,
-   "published": "2026-11-12"
-  },
-  {
-   "name": "Nhà Hàng Hoa Quận 1 - Shang Palace",
-   "videoId": "zI74-snPK9I",
-   "videoTitle": "Nhà Hàng Hoa Quận 1 - Shang Palace",
-   "startS": 0,
-   "published": "2026-11-11"
-  },
-  {
    "name": "Cháo Ngọc Bích HN",
    "videoId": "EyGGAZJl-XA",
    "videoTitle": "Cháo Ngọc Bích HN",
@@ -2003,13 +2739,6 @@
    "videoId": "TPG_7529QR0",
    "videoTitle": "Món Lươn Ngon Tại Sài Gòn",
    "startS": 729,
-   "published": "2026-11-08"
-  },
-  {
-   "name": "Miến Lươn Thanh Thảo",
-   "videoId": "TPG_7529QR0",
-   "videoTitle": "Món Lươn Ngon Tại Sài Gòn",
-   "startS": 1015,
    "published": "2026-11-08"
   },
   {
@@ -2041,13 +2770,6 @@
    "published": "2026-11-05"
   },
   {
-   "name": "Nhà hàng Thuận Tuấn",
-   "videoId": "IAw2pAcd3qU",
-   "videoTitle": "Món Nướng Ngon Ở Sài Gòn",
-   "startS": 1698,
-   "published": "2026-11-05"
-  },
-  {
    "name": "KINGSTONE BBQ Q1",
    "videoId": "IAw2pAcd3qU",
    "videoTitle": "Món Nướng Ngon Ở Sài Gòn",
@@ -2069,32 +2791,11 @@
    "published": "2025-11-26"
   },
   {
-   "name": "Phở Lệ",
-   "videoId": "I3ejA_w9UeY",
-   "videoTitle": "Phở Tàu Bay - Phở lâu đời TPHCM",
-   "startS": 1062,
-   "published": "2025-11-26"
-  },
-  {
-   "name": "Mì Chú Sè",
-   "videoId": "US-WzAlkVtc",
-   "videoTitle": "Mì Phát Mập - 80 Năm tại Quận 1",
-   "startS": 281,
-   "published": "2025-11-19"
-  },
-  {
    "name": "Hủ Tiếu Mì Chú Sè Ký",
    "videoId": "Dw592WZ6g3c",
    "videoTitle": "Hủ Tiếu Mì Chú Sè Ký",
    "startS": 0,
    "published": "2025-11-17"
-  },
-  {
-   "name": "Cơm tấm Thuỷ Đà Lạt",
-   "videoId": "JaYdZSLDClw",
-   "videoTitle": "Quán Ngon Đà Lạt Mùa Mưa",
-   "startS": 144,
-   "published": "2025-11-09"
   },
   {
    "name": "Rừng Thông Quán Bố Điều",
@@ -2125,13 +2826,6 @@
    "published": "2025-11-09"
   },
   {
-   "name": "Cơm tấm 419",
-   "videoId": "gf0XOD6kKYo",
-   "videoTitle": "Cơm tấm Nguyễn Văn Cừ",
-   "startS": 746,
-   "published": "2025-09-13"
-  },
-  {
    "name": "Cơm tấm Thuận Kiều",
    "videoId": "gf0XOD6kKYo",
    "videoTitle": "Cơm tấm Nguyễn Văn Cừ",
@@ -2160,24 +2854,10 @@
    "published": "2025-02-20"
   },
   {
-   "name": "Quán Góc Huế (Chi nhánh Quận 3)",
-   "videoId": "z6pShQlYbX8",
-   "videoTitle": "Tổng Hợp Các Quán Ăn Trưa Saigon #2",
-   "startS": 360,
-   "published": "2025-02-20"
-  },
-  {
    "name": "Quán cơm Bà Béo",
    "videoId": "z6pShQlYbX8",
    "videoTitle": "Tổng Hợp Các Quán Ăn Trưa Saigon #2",
    "startS": 824,
-   "published": "2025-02-20"
-  },
-  {
-   "name": "Cơm Niêu Thiên Lý (Chi nhánh Sala Quận 2)",
-   "videoId": "z6pShQlYbX8",
-   "videoTitle": "Tổng Hợp Các Quán Ăn Trưa Saigon #2",
-   "startS": 974,
    "published": "2025-02-20"
   },
   {
@@ -2258,20 +2938,6 @@
    "published": "2025-01-12"
   },
   {
-   "name": "Quán Dìn Ký",
-   "videoId": "BvOpOqU84JE",
-   "videoTitle": "Các Quán Ăn Xuyên Đêm Tại Sài Gòn #1",
-   "startS": 260,
-   "published": "2025-01-12"
-  },
-  {
-   "name": "Tân Hải Vân",
-   "videoId": "BvOpOqU84JE",
-   "videoTitle": "Các Quán Ăn Xuyên Đêm Tại Sài Gòn #1",
-   "startS": 477,
-   "published": "2025-01-12"
-  },
-  {
    "name": "Bún bò Huế Cô Xuân",
    "videoId": "dlBpKeVcmL0",
    "videoTitle": "Tổng Hợp Các Quán Bún Bò Ngon Tại Sài Gòn #1",
@@ -2291,20 +2957,6 @@
    "videoTitle": "Tổng Hợp Các Quán Bún Bò Ngon Tại Sài Gòn #1",
    "startS": 707,
    "published": "2024-12-12"
-  },
-  {
-   "name": "Bánh cuốn mực Gốc Bàng",
-   "videoId": "2kD4t0oVCZc",
-   "videoTitle": "Foodtour Hạ Long - Quảng Ninh #1",
-   "startS": 32,
-   "published": "2024-12-08"
-  },
-  {
-   "name": "Bún cù kì Hường Béo",
-   "videoId": "2kD4t0oVCZc",
-   "videoTitle": "Foodtour Hạ Long - Quảng Ninh #1",
-   "startS": 285,
-   "published": "2024-12-08"
   },
   {
    "name": "Ốc ngon Hạ Long",
@@ -2328,39 +2980,11 @@
    "published": "2024-11-23"
   },
   {
-   "name": "Phở gà Cát Tường",
-   "videoId": "arQ356dXzKU",
-   "videoTitle": "Các Quán Phở Gà Ngon ở Sài Gòn #1",
-   "startS": 246,
-   "published": "2024-11-21"
-  },
-  {
-   "name": "Miếng gà Kì Đồng",
-   "videoId": "arQ356dXzKU",
-   "videoTitle": "Các Quán Phở Gà Ngon ở Sài Gòn #1",
-   "startS": 814,
-   "published": "2024-11-21"
-  },
-  {
    "name": "Phở gà Phố Cổ",
    "videoId": "arQ356dXzKU",
    "videoTitle": "Các Quán Phở Gà Ngon ở Sài Gòn #1",
    "startS": 952,
    "published": "2024-11-21"
-  },
-  {
-   "name": "Phở gà Mai Xuân Cảnh",
-   "videoId": "arQ356dXzKU",
-   "videoTitle": "Các Quán Phở Gà Ngon ở Sài Gòn #1",
-   "startS": 1145,
-   "published": "2024-11-21"
-  },
-  {
-   "name": "Lương Ký Mì Gia - Mì vịt tiềm",
-   "videoId": "mHxTm0NRvj0",
-   "videoTitle": "Các quán Mì ngon tại Sài Gòn #1",
-   "startS": 29,
-   "published": "2024-10-20"
   },
   {
    "name": "Hà Kí Mì Gia",
@@ -2377,24 +3001,10 @@
    "published": "2024-10-03"
   },
   {
-   "name": "Bún bò Bà Gái",
-   "videoId": "me_EMivMwWA",
-   "videoTitle": "Foodtour Huế cùng Đạo Diễn Nguyễn Quang Dũng #1",
-   "startS": 229,
-   "published": "2024-10-03"
-  },
-  {
    "name": "Bánh Canh o Ánh",
    "videoId": "me_EMivMwWA",
    "videoTitle": "Foodtour Huế cùng Đạo Diễn Nguyễn Quang Dũng #1",
    "startS": 535,
-   "published": "2024-10-03"
-  },
-  {
-   "name": "Nhà hàng Cơm Sen",
-   "videoId": "me_EMivMwWA",
-   "videoTitle": "Foodtour Huế cùng Đạo Diễn Nguyễn Quang Dũng #1",
-   "startS": 647,
    "published": "2024-10-03"
   },
   {
@@ -2437,13 +3047,6 @@
    "videoId": "ODbxTWI4FAQ",
    "videoTitle": "Foodtour Quán Ngon Đà Nẵng cùng Đạo diễn Nguyễn Quang Dũng",
    "startS": 823,
-   "published": "2024-09-29"
-  },
-  {
-   "name": "Bún bò Bà Phước",
-   "videoId": "ODbxTWI4FAQ",
-   "videoTitle": "Foodtour Quán Ngon Đà Nẵng cùng Đạo diễn Nguyễn Quang Dũng",
-   "startS": 1010,
    "published": "2024-09-29"
   },
   {
