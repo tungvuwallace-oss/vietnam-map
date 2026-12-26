@@ -998,11 +998,13 @@
    "match": "TiỆM CƠM ViỆT Nam",
    "matchId": "30f53e7d-49e9-45e3-a25a-48cdc7528b2d",
    "pack": "nhatrang",
-   "checked": false,
+   "checked": true,
    "audit": {
     "at": "2026-12-26",
-    "status": "unsure",
-    "note": "Dữ liệu mở có hai điểm cùng tên, cách nhau hơn 500 m, và còn một quán số 2."
+    "status": "ok",
+    "sources": [
+     "link Google Maps trong mô tả video"
+    ]
    }
   },
   {
@@ -1022,11 +1024,39 @@
    "match": "Hải sản Nhà Tôi",
    "matchId": "79dd7f0e-0ea8-49d3-9f29-23ccc2079ed1",
    "pack": "nhatrang",
-   "checked": false,
+   "checked": true,
    "audit": {
     "at": "2026-12-26",
-    "status": "unsure",
-    "note": "Có nguồn ghi 24 Ngô Quyền, có người ghi số 4 Ngô Quyền."
+    "status": "ok",
+    "sources": [
+     "link Google Maps trong mô tả video"
+    ]
+   }
+  },
+  {
+   "id": "330a5c65-8ecb-44d8-90b9-74b3fc107364",
+   "name": "Làng Ngon Corner",
+   "address": "16 Đặng Tất",
+   "lat": 12.27662,
+   "lng": 109.20042,
+   "videos": [
+    {
+     "videoId": "z5PLw62tr9I",
+     "videoTitle": "Những Quán Ngon Ở Nha Trang",
+     "startS": 1025,
+     "published": "2025-08-31"
+    }
+   ],
+   "match": "Làng Ngon Corner - Vietnamese Cuisine",
+   "matchId": "330a5c65-8ecb-44d8-90b9-74b3fc107364",
+   "pack": "nhatrang",
+   "checked": true,
+   "audit": {
+    "at": "2026-12-26",
+    "status": "ok",
+    "sources": [
+     "link Google Maps trong mô tả video"
+    ]
    }
   },
   {
@@ -2120,13 +2150,6 @@
    "videoId": "z5PLw62tr9I",
    "videoTitle": "Những Quán Ngon Ở Nha Trang",
    "startS": 797,
-   "published": "2025-08-31"
-  },
-  {
-   "name": "Làng ngon Connor",
-   "videoId": "z5PLw62tr9I",
-   "videoTitle": "Những Quán Ngon Ở Nha Trang",
-   "startS": 1025,
    "published": "2025-08-31"
   },
   {
